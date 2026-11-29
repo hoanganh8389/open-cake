@@ -44,6 +44,10 @@ describe.skipIf(!url)('quan sát: traceparent, X-Request-Id, /metrics', () => {
     const spans = memory.getFinishedSpans();
     const action = spans.find((s) => s.name === 'action cake.catalog-item.list');
     expect(action?.spanContext().traceId).toBe(TRACE_ID);
+    // [2026-11-29 11:27 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — bằng chứng PHÂN BIỆT đường chạy: chỉ span do lõi ghi có `bizcity.action.id`
+    //   (thuộc tính `bizcity.action` của đường cũ không qua danh sách cho phép của lõi nên không dùng làm dấu được)
+    const viaCore = /(^|,)\s*(reads|all|cake\.catalog)\s*(,|$)/.test(process.env.CAKE_CORE_RUNTIME ?? '');
+    expect(action?.attributes['bizcity.action.id']).toBe(viaCore ? 'cake.catalog-item.list' : undefined);
     expect(spans.find((s) => s.name === 'HTTP GET /api/v1/catalog/items')?.spanContext().traceId).toBe(TRACE_ID);
   });
 

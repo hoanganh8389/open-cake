@@ -6,6 +6,7 @@
  *   CAKE_CORE_RUNTIME=''               đường cũ (runtime.ts) cho mọi action — mặc định
  *   CAKE_CORE_RUNTIME='cake.catalog'   nhóm đó đi qua lõi (B1); nhiều nhóm cách nhau dấu phẩy
  *   CAKE_CORE_RUNTIME='all'            mọi action (B2)
+ *   CAKE_CORE_RUNTIME='reads'          mọi action ĐỌC (action ghi vẫn đường cũ); kết hợp được: 'reads,cake.catalog'
  *
  * Handler của cake KHÔNG đổi: chữ ký (ctx: Ctx, input) giữ nguyên, cakeCtx() dựng Ctx cũ từ ngữ cảnh lõi.
  * Route REST, phong bì { ok, data, meta } giữ nguyên ⇒ web và bộ giả lập không đổi. Lõi lo: kiểm quyền, kiểm vào / ra, idempotency,
@@ -35,7 +36,10 @@ export function coreRuntimeOn(spec: ActionSpec): boolean {
   const v = (process.env.CAKE_CORE_RUNTIME ?? '').trim();
   if (!v) return false;
   if (v === 'all') return true;
-  return v.split(',').map((s) => s.trim()).includes(spec.capability);
+  // [2026-11-29 11:27 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — 'reads': mọi action ĐỌC qua lõi (không có bằng chứng ⇒ không vướng STD-EVD-5); action ghi vẫn đường cũ
+  const parts = v.split(',').map((s) => s.trim());
+  if (parts.includes('reads') && spec.kind !== 'command') return true;
+  return parts.includes(spec.capability);
 }
 
 /** Ctx cũ của cake dựng từ ngữ cảnh lõi. */
