@@ -39,6 +39,8 @@
 | **B3** lõi 0.8.0 | nâng gói nền lên 0.8.0 (cần lane R phát hành); `mountActions` thêm `core.meta.about` (+ `core.inspect.*` khi `INSPECTOR` bật) | `GET /api/v1/meta/about` chạy; chưa đăng nhập chỉ trả phiên bản Open Silk |
 | **B4** giao diện | `apps/web` thêm `@bizcity/web-shell`: `<OpenSilkFooter call={…} />` + `<DashboardStyles />` trong `Shell.tsx`, trang Tổng quan dùng `DashboardScreen` với action của cake; bộ giả lập thêm `core.meta.about` | ảnh chụp so mockup d1 / d4 (open-silk `docs/ui/mockup-src/dashboard.html`) |
 
+**Mã action (lane T góp ý 2026-11-29).** <!-- [2026-11-29 10:44 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 — đo: 26 / 66 mã cake có gạch dưới; lõi chặn (ID_RE `<module>.<thực-thể>.<động-từ>`, gạch nối) --> Lõi chỉ nhận `<module>.<thực-thể>.<động-từ>` với gạch nối; **26 / 66** mã của cake có gạch dưới (`cake.catalog_item.create`, `cake.order_request.save`…) nên `defineAction` sẽ từ chối. Bộ chuyển đổi đổi mã ở **một chỗ**, quy tắc cố định `_` → `-` (`cake.catalog-item.create`); mã trong hợp đồng cake và đường route **giữ nguyên** (web, bộ giả lập không đổi). Mã lõi đúng dạng sẵn để sau này thay dần spec bằng `defineEntity` (open-core PR #40) không đổi mã. Việc gì B1 cần sửa ở open-core thì giữ chỗ ở LANES / CLAIMS của open-core trước.
+
 **Rủi ro và cách giữ.** Khác biệt hành vi giữa hai bộ chạy (mã lỗi, thứ tự kiểm quyền, idempotency) ⇒ B1 chạy song song sau cờ với test so sánh trước khi bỏ đường cũ. Phiên khác đang làm open-cake ⇒ đợt B làm trên nhánh riêng, nhận việc ở CLAIMS, mỗi đợt một PR.
 
 ## Xong khi
