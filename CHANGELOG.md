@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-### Thêm (R-CORE-10 — Lõi trước)
+### Thêm (Lõi trước — bánh xe đóng góp)
 - 2026-11-29 — <!-- [2026-11-29 01:19 AM Johnny Chu - Chu Hoàng Anh] S005-BX-3 --> khối chung "Lõi trước — bánh xe đóng góp" (`bizcity:loi-truoc@1`, chuẩn `bizcity_core_first@1`) trong AGENTS.md + `.github/pull_request_template.md` có ô "Lõi hay app?". Thứ phổ thông viết ở cake (lớp mềm 0103, outbox, hàng chờ…) đi đường A / B để lõi lớn lên.
 
 ### Added

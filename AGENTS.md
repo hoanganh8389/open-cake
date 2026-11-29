@@ -69,7 +69,7 @@
 Plugin WordPress `open-crm` và `open-cake` **không** chung database, bảng, route. Chung: tên sản phẩm, token UI, luật, hợp đồng. Mỗi phase ghi "áp dụng cho: WP · cake · cả hai".
 
 <!-- bizcity:loi-truoc@1 — khối chung do bizcity-platform phát (bizcity_core_first@1). Sửa ở bizcity-platform/templates/loi-truoc/AGENTS-khoi.md rồi chép lại nguyên khối; SC-STD-4 kiểm dấu này. -->
-## Lõi trước — bánh xe đóng góp (R-CORE-10)
+## Lõi trước — bánh xe đóng góp
 
 Làm app thì lõi lớn lên: tối ưu open-ketoan, open-cake, open-kiot… là đồng thời hoàn thiện **open-core**; app làm sau hưởng toàn bộ thành quả.
 
