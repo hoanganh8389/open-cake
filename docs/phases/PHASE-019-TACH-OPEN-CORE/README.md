@@ -41,6 +41,8 @@
 
 **Mã action (lane T góp ý 2026-11-29).** <!-- [2026-11-29 10:44 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 — đo: 26 / 66 mã cake có gạch dưới; lõi chặn (ID_RE `<module>.<thực-thể>.<động-từ>`, gạch nối) --> Lõi chỉ nhận `<module>.<thực-thể>.<động-từ>` với gạch nối; **26 / 66** mã của cake có gạch dưới (`cake.catalog_item.create`, `cake.order_request.save`…) nên `defineAction` sẽ từ chối. Bộ chuyển đổi đổi mã ở **một chỗ**, quy tắc cố định `_` → `-` (`cake.catalog-item.create`); mã trong hợp đồng cake và đường route **giữ nguyên** (web, bộ giả lập không đổi). Mã lõi đúng dạng sẵn để sau này thay dần spec bằng `defineEntity` (open-core PR #40) không đổi mã. Việc gì B1 cần sửa ở open-core thì giữ chỗ ở LANES / CLAIMS của open-core trước.
 
+**Tiền và số lượng (R-MONEY của lõi, open-core #97 / #99).** <!-- [2026-11-29 10:47 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 — kiểm ca tiền ở test so sánh --> Lõi nay từ chối số sai thay vì làm tròn / về 0 âm thầm (ô trống ⇒ lỗi, quá 2 số lẻ với tiền, hex / số mũ / Infinity, quá 15 chữ số có nghĩa) — áp ở `defineEntity` / `listEngine`. Bộ chuyển đổi dùng `defineAction` với zod của cake nên không tự đổi hành vi; nhưng test so sánh của B2 phải có đủ các ca này cho action có tiền (đơn, giá, công nợ), và khi thay dần bằng `defineEntity` thì hành vi mới của lõi thắng.
+
 **Rủi ro và cách giữ.** Khác biệt hành vi giữa hai bộ chạy (mã lỗi, thứ tự kiểm quyền, idempotency) ⇒ B1 chạy song song sau cờ với test so sánh trước khi bỏ đường cũ. Phiên khác đang làm open-cake ⇒ đợt B làm trên nhánh riêng, nhận việc ở CLAIMS, mỗi đợt một PR.
 
 ## Xong khi
