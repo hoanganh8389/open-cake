@@ -42,7 +42,7 @@ describe.skipIf(!url)('quan sát: traceparent, X-Request-Id, /metrics', () => {
     const okRes = await app.inject({ method: 'GET', url: '/api/v1/catalog/items', headers: { authorization: `Bearer ${token}`, traceparent } });
     expect(okRes.statusCode).toBe(200);
     const spans = memory.getFinishedSpans();
-    const action = spans.find((s) => s.name === 'action cake.catalog_item.list');
+    const action = spans.find((s) => s.name === 'action cake.catalog-item.list');
     expect(action?.spanContext().traceId).toBe(TRACE_ID);
     expect(spans.find((s) => s.name === 'HTTP GET /api/v1/catalog/items')?.spanContext().traceId).toBe(TRACE_ID);
   });
@@ -53,7 +53,7 @@ describe.skipIf(!url)('quan sát: traceparent, X-Request-Id, /metrics', () => {
     expect(m.statusCode).toBe(200);
     expect(m.headers['content-type']).toContain('text/plain');
     for (const name of ['bizcity_http_requests_total', 'bizcity_actions_total', 'bizcity_build_info', 'bizcity_db_pool_connections', 'bizcity_cake_client_errors_total']) expect(m.body).toContain(`# TYPE ${name} `);
-    expect(m.body).toMatch(/bizcity_actions_total\{action="cake\.catalog_item\.list",result="ok",code=""\} \d+/);
+    expect(m.body).toMatch(/bizcity_actions_total\{action="cake.catalog-item.list",result="ok",code=""\} \d+/);
     expect(m.body).not.toMatch(/\{[^}]*\b(tenant|actor|user|contact_id)="/);
 
     process.env.METRICS_TOKEN = 'so-do-bi-mat-0123456789';

@@ -42,8 +42,8 @@ export const linkHandlers: Record<string, (ctx: Ctx, i: Record<string, any>) => 
     const hits = items.map((it) => cache.get(key(it.item_id))!).filter((c) => c?.row);
     return { source: 'ketoan', branchCode: branch, asOf: hits.map((h) => h.asOf).sort()[0] ?? null, rows: hits.map((h) => h.row!) };
   },
-  'cake.pos_link.get': async ({ tx, tenantId }) => linkOf(tx, tenantId),
-  'cake.pos_link.set': async ({ tx, tenantId, actor }, i) => {
+  'cake.pos-link.get': async ({ tx, tenantId }) => linkOf(tx, tenantId),
+  'cake.pos-link.set': async ({ tx, tenantId, actor }, i) => {
     if (!(await ketoanLinked(tx, tenantId))) throw cakeError('CAKE_KETOAN_REQUIRED');
     const prev = await tx.selectFrom('pos_links').selectAll().where('tenant_id', '=', tenantId).executeTakeFirst();
     if (!prev && (!i.key || !i.secret)) throw cakeError('CAKE_POS_NOT_LINKED', 'Lần đầu cần dán cả khoá cửa hàng và bí mật ký.', { field: i.key ? 'secret' : 'key' });
@@ -55,7 +55,7 @@ export const linkHandlers: Record<string, (ctx: Ctx, i: Record<string, any>) => 
     else await tx.insertInto('pos_links').values({ ...v, tenant_id: tenantId }).execute();
     return linkOf(tx, tenantId);
   },
-  'cake.pos_link.test': async ({ tx, tenantId }) => {
+  'cake.pos-link.test': async ({ tx, tenantId }) => {
     const l = await tx.selectFrom('pos_links').selectAll().where('tenant_id', '=', tenantId).executeTakeFirst();
     if (!l) throw cakeError('CAKE_POS_NOT_LINKED');
     // Đọc trạng thái một docRef không có: máy nhận đúng khoá + chữ ký trả 200 (danh sách rỗng); sai khoá ⇒ 401.

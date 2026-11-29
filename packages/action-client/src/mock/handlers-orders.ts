@@ -52,8 +52,8 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
       }),
     };
   },
-  'cake.order_request.list': (st, i) => orders(st as S).filter((o) => (i.contactId ? o.contactId === i.contactId : true) && (i.conversationId ? o.conversationId === i.conversationId : true)),
-  'cake.order_request.save': (st, i) => {
+  'cake.order-request.list': (st, i) => orders(st as S).filter((o) => (i.contactId ? o.contactId === i.contactId : true) && (i.conversationId ? o.conversationId === i.conversationId : true)),
+  'cake.order-request.save': (st, i) => {
     const s = st as S;
     const prev = i.orderRequestId ? find(s, i.orderRequestId) : null;
     if (prev && prev.status !== 'draft') throw reason('CAKE_ORDER_LOCKED', 'Yêu cầu đã gửi cửa hàng — huỷ rồi tạo yêu cầu mới nếu cần đổi.');
@@ -76,7 +76,7 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (prev) Object.assign(prev, o); else orders(s).unshift(o);
     return prev ?? o;
   },
-  'cake.order_request.send': (st, i) => {
+  'cake.order-request.send': (st, i) => {
     const s = st as S;
     const o = find(s, i.orderRequestId);
     if (o.status !== 'draft') throw reason('CAKE_ORDER_LOCKED', 'Yêu cầu đã tới cửa hàng.');
@@ -86,7 +86,7 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     Object.assign(o, { status: 'pending', sendState: 'sent', posRef: `pos.order_request:${++s.seq}`, updatedAt: at, events: [...o.events, { type: 'cake.sent', at, data: {} }] });
     return o;
   },
-  'cake.order_request.cancel': (st, i) => {
+  'cake.order-request.cancel': (st, i) => {
     const o = find(st as S, i.orderRequestId);
     if (!['draft', 'pending', 'cancelled'].includes(o.status)) throw reason('CAKE_ORDER_LOCKED', 'Cửa hàng đã xác nhận — huỷ ở Open POS.');
     const at = iso(st.now());
@@ -104,15 +104,15 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (!links.some((l) => l.app === 'ketoan' && l.kind === 'partner')) links.push({ app: 'ketoan', kind: 'partner', refCode: code, refId: null });
     return partnerView(s, i.contactId);
   },
-  'cake.pos_link.get': (st) => ({ ...link(st as S), ketoanLinked: st.catalog.source === 'ketoan' }),
-  'cake.pos_link.set': (st, i) => {
+  'cake.pos-link.get': (st) => ({ ...link(st as S), ketoanLinked: st.catalog.source === 'ketoan' }),
+  'cake.pos-link.set': (st, i) => {
     const s = st as S;
     if (s.catalog.source !== 'ketoan') throw reason('CAKE_KETOAN_REQUIRED', 'Gửi đơn sang cửa hàng cần nối Kế Toán trước.');
     if (!link(s).hasSecret && (!i.key || !i.secret)) throw reason('CAKE_POS_NOT_LINKED', 'Lần đầu cần dán cả khoá cửa hàng và bí mật ký.');
     Object.assign(link(s), { baseUrl: i.baseUrl, branchCode: i.branchCode, keyPrefix: i.key ? i.key.slice(0, 10) : link(s).keyPrefix, hasSecret: true, ketoanLinked: true });
     return link(s);
   },
-  'cake.pos_link.test': (st) => {
+  'cake.pos-link.test': (st) => {
     const s = st as S;
     if (!link(s).hasSecret) throw reason('CAKE_POS_NOT_LINKED', 'Chưa kết nối cửa hàng (Open POS).');
     return Object.assign(link(s), { lastOkAt: iso(s.now()), lastError: null });

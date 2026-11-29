@@ -19,7 +19,7 @@ async function assertAccount({ tx, tenantId }: Ctx, channelAccountId: string) {
 
 export const memberHandlers: Record<string, Handler> = {
   'cake.channel.members': async (ctx, i) => { await assertAccount(ctx, i.channelAccountId); return list(ctx, i.channelAccountId); },
-  'cake.channel.members_set': async (ctx, i) => {
+  'cake.channel.members-set': async (ctx, i) => {
     await assertAccount(ctx, i.channelAccountId);
     const ids = [...new Set<string>(i.userIds)];
     if (ids.length) {

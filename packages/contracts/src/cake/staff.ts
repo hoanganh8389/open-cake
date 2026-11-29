@@ -42,7 +42,7 @@ export const staffUpdate = defineActionSpec({
   output: StaffSchema, permission: 'users:write', risk: 'high', idempotent: true, emits: ['bizcity.cake.staff.changed'], expose: { rest: 'PATCH /api/v1/staff/:userId', ui: true },
 });
 export const staffSetActive = defineActionSpec({
-  id: 'cake.staff.set_active', capability: 'cake.staff.manage', title: 'Ngưng / bật lại nhân viên', kind: 'command',
+  id: 'cake.staff.set-active', capability: 'cake.staff.manage', title: 'Ngưng / bật lại nhân viên', kind: 'command',
   input: z.object({ ...staffPath, active: z.boolean() }),
   output: z.object({ staff: StaffSchema, removedAccounts: z.number().int(), releasedConversations: z.number().int() }),
   permission: 'users:write', risk: 'high', idempotent: true, emits: ['bizcity.cake.staff.changed'], expose: { rest: 'PUT /api/v1/staff/:userId/active', ui: true },
@@ -64,7 +64,7 @@ export const roleUpdate = defineActionSpec({
   output: RoleSchema, permission: 'settings:write', risk: 'high', idempotent: true, emits: ['bizcity.cake.role.changed'], expose: { rest: 'PATCH /api/v1/roles/:roleKey', ui: true },
 });
 export const roleRuleSet = defineActionSpec({
-  id: 'cake.role.rule_set', capability: 'cake.role.manage', title: 'Cho / Cấm một quyền của vai riêng', kind: 'command',
+  id: 'cake.role.rule-set', capability: 'cake.role.manage', title: 'Cho / Cấm một quyền của vai riêng', kind: 'command',
   input: z.object({ roleKey: RoleKeySchema, permission: PermissionKeySchema, effect: z.enum(['allow', 'deny', 'none']) }),
   output: RoleSchema, permission: 'settings:write', risk: 'high', idempotent: true, emits: ['bizcity.cake.role.changed'], expose: { rest: 'PUT /api/v1/roles/:roleKey/rules', ui: true },
 });

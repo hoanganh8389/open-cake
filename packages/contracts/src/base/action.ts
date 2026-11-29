@@ -37,7 +37,9 @@ export interface ActionSpec<I extends z.ZodTypeAny = z.ZodTypeAny, O extends z.Z
   expose: ActionExpose;
 }
 
-const ACTION_ID_RE = /^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/;
+// [2026-11-29 10:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — khớp bizcity_action@1 (ví dụ chuẩn `hop-dong.installment.record-payment`) và ID_RE của lõi Open Silk:
+//   gạch NỐI, không gạch dưới; đúng ba phần <module>.<thực-thể>.<động-từ>. Mã cũ có gạch dưới: xem cake/legacy-action-ids.ts.
+const ACTION_ID_RE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
 const PERMISSION_RE = /^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$/;
 
 /** Khai một action spec — kiểm khuôn ngay khi nạp module (lỗi khai báo = lỗi lập trình, ném luôn). */

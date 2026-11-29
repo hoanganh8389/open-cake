@@ -15,7 +15,7 @@ import { metrics } from '@bizcity/platform/core/metrics';
 import { withSpan } from '@bizcity/platform/core/tracing';
 import { KernelError } from '@open-cake/care-kernel';
 import { notifyChanged } from './stream.js';
-import { CAKE_REASONS, ERROR_CATALOG, type ActionSpec, type CakeReason, type ErrorCode } from '@open-cake/contracts';
+import { CAKE_REASONS, ERROR_CATALOG, actionIdAliases, type ActionSpec, type CakeReason, type ErrorCode } from '@open-cake/contracts';
 
 // [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — ngữ cảnh mang NGƯỜI THAO TÁC thật (authPlugin của nền): actor ghi sổ / bằng chứng, userId cho "của tôi".
 // [2026-11-24 09:51 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5 — can(): quyền của người thao tác, cho phạm vi xem (care/scope.ts).
@@ -104,7 +104,8 @@ async function runCommand(spec: ActionSpec, req: FastifyRequest, input: Any, h: 
   try {
     return await db.transaction().execute(async (tx) => {
       if (key) {
-        const prev = await tx.selectFrom('action_requests').select(['request_hash', 'response']).where('tenant_id', '=', tenantId).where('action_id', '=', spec.id).where('idem_key', '=', key).executeTakeFirst();
+        // [2026-11-29 10:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — mã action đổi _ → - (2026-11-29): tìm khoá theo CẢ tên cũ, để yêu cầu gửi trước lúc nâng cấp và gửi lại sau đó không chạy lần hai
+        const prev = await tx.selectFrom('action_requests').select(['request_hash', 'response']).where('tenant_id', '=', tenantId).where('action_id', 'in', actionIdAliases(spec.id)).where('idem_key', '=', key).executeTakeFirst();
         if (prev) {
           if (prev.request_hash !== inputHash) { metrics.idempotency.inc({ result: 'conflict' }); throw failure('IDEMPOTENCY_CONFLICT', 'Khoá chống gửi lặp đã dùng cho một yêu cầu khác.'); }
           metrics.idempotency.inc({ result: 'replayed' });

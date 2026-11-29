@@ -190,13 +190,13 @@ export async function reconcileSentOrders(limit = 20, olderThanMs = 15 * 60_000)
 }
 
 export const orderHandlers: Record<string,(ctx: Ctx, i: Record<string, any>) => Promise<unknown>> = { // eslint-disable-line @typescript-eslint/no-explicit-any -- input đã qua zod của spec
-  'cake.order_request.list': async ({ tx, tenantId }, i) => {
+  'cake.order-request.list': async ({ tx, tenantId }, i) => {
     let q = tx.selectFrom('order_requests').selectAll().where('tenant_id', '=', tenantId);
     if (i.contactId) q = q.where('contact_id', '=', i.contactId);
     if (i.conversationId) q = q.where('conversation_id', '=', i.conversationId);
     return toOrders(tx, tenantId, await q.orderBy('created_at', 'desc').limit(100).execute());
   },
-  'cake.order_request.save': async ({ tx, tenantId, actor }, i) => {
+  'cake.order-request.save': async ({ tx, tenantId, actor }, i) => {
     const id = i.orderRequestId ?? newUlid();
     const prev = i.orderRequestId ? await loadRow(tx, tenantId, id) : undefined;
     if (i.orderRequestId && !prev) throw failure('NOT_FOUND', 'Không tìm thấy yêu cầu đặt hàng.');
@@ -213,7 +213,7 @@ export const orderHandlers: Record<string,(ctx: Ctx, i: Record<string, any>) => 
     await mirrorOrderRequest(tx, tenantId, id, actor); // [2026-11-28 08:18 PM Johnny Chu - Chu Hoàng Anh] S003-14b — đầu phiếu lên trục chứng từ chung
     return one(tx, tenantId, id);
   },
-  'cake.order_request.send': async ({ tx, tenantId, actor }, i) => {
+  'cake.order-request.send': async ({ tx, tenantId, actor }, i) => {
     const r = await loadRow(tx, tenantId, i.orderRequestId);
     if (!r) throw failure('NOT_FOUND', 'Không tìm thấy yêu cầu đặt hàng.');
     if (!(r.status === 'draft' || (r.status === 'pending' && r.send_state === 'queued'))) throw cakeError('CAKE_ORDER_LOCKED', 'Yêu cầu đã tới cửa hàng.');
@@ -222,7 +222,7 @@ export const orderHandlers: Record<string,(ctx: Ctx, i: Record<string, any>) => 
     await deliver(tx, tenantId, r, actor);
     return one(tx, tenantId, r.order_request_id);
   },
-  'cake.order_request.cancel': async ({ tx, tenantId, actor }, i) => {
+  'cake.order-request.cancel': async ({ tx, tenantId, actor }, i) => {
     const r = await loadRow(tx, tenantId, i.orderRequestId);
     if (!r) throw failure('NOT_FOUND', 'Không tìm thấy yêu cầu đặt hàng.');
     if (r.status === 'cancelled') return one(tx, tenantId, r.order_request_id);

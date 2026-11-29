@@ -72,7 +72,7 @@ const putPrice = (s: Store, it: Row, listCode: string, unit: string, price: numb
 };
 
 export const catalogHandlers: Record<string, (s: Store, input: Any) => unknown> = {
-  'cake.catalog_item.list': (s, i) => {
+  'cake.catalog-item.list': (s, i) => {
     const q = String(i.q ?? '').toLowerCase();
     const xs = s.catalog.items.filter((x) => (i.includeRetired || x.status !== 'retired') && (!i.categoryCode || x.categoryCode === i.categoryCode)
       && (!q || x.name.toLowerCase().includes(q) || x.sku.toLowerCase().includes(q) || (localOf(s, x.itemId).displayName ?? '').toLowerCase().includes(q))
@@ -80,8 +80,8 @@ export const catalogHandlers: Record<string, (s: Store, input: Any) => unknown> 
     const start = (i.page - 1) * i.pageSize;
     return paged(xs.slice(start, start + i.pageSize).map((x) => view(s, x)), { page: i.page, pageSize: i.pageSize, total: xs.length });
   },
-  'cake.catalog_item.get': (s, i) => ({ item: view(s, find(s, i.itemId)), prices: s.catalog.prices.filter((p) => p.itemId === i.itemId) }),
-  'cake.catalog_item.create': (s, i) => {
+  'cake.catalog-item.get': (s, i) => ({ item: view(s, find(s, i.itemId)), prices: s.catalog.prices.filter((p) => p.itemId === i.itemId) }),
+  'cake.catalog-item.create': (s, i) => {
     readonly(s, ['sku', 'name']);
     if (s.catalog.items.some((x) => x.codes.some((c) => c.kind === 'sku' && c.code === i.sku))) throw ApiError.reason('CAKE_SKU_TAKEN');
     if (s.catalog.items.some((x) => x.name.toLowerCase() === String(i.name).toLowerCase())) throw ApiError.reason('CAKE_ITEM_NAME_TAKEN');
@@ -96,7 +96,7 @@ export const catalogHandlers: Record<string, (s: Store, input: Any) => unknown> 
     if (i.price !== undefined) putPrice(s, it, COMPANY, (i.units.find((u: Any) => u.isDefaultSale) ?? i.units.find((u: Any) => u.ratio === 1)).unit, i.price);
     return view(s, it);
   },
-  'cake.catalog_item.update': (s, i) => {
+  'cake.catalog-item.update': (s, i) => {
     const it = find(s, i.itemId);
     const { local, ...erp } = i.patch;
     readonly(s, Object.keys(erp));
@@ -105,20 +105,20 @@ export const catalogHandlers: Record<string, (s: Store, input: Any) => unknown> 
     if (local) setLocal(s, it.itemId, local);
     return view(s, it);
   },
-  'cake.catalog_category.list': (s) => [
+  'cake.catalog-category.list': (s) => [
     ['10', 'Thời trang', null, 1], ['1010', 'Váy', '10', 2], ['101010', 'Váy hoa', '1010', 3], ['1020', 'Phụ kiện', '10', 2], ['102020', 'Phụ kiện tóc', '1020', 3],
   ].map(([code, name, parentCode, level]) => ({ code, name, parentCode, level, isActive: true, sync: sync(s.catalog.source) })),
-  'cake.catalog_price_list.list': (s) => [{ code: COMPANY, name: 'Bảng giá công ty', isCompany: true, isActive: true, sync: sync(s.catalog.source) }],
-  'cake.catalog_price.set': (s, i) => {
+  'cake.catalog-price-list.list': (s) => [{ code: COMPANY, name: 'Bảng giá công ty', isCompany: true, isActive: true, sync: sync(s.catalog.source) }],
+  'cake.catalog-price.set': (s, i) => {
     readonly(s, ['price']);
     return putPrice(s, find(s, i.itemId), i.priceListCode, i.unit, i.price);
   },
-  'cake.catalog_price.list': (s, i) => {
+  'cake.catalog-price.list': (s, i) => {
     const xs = s.catalog.prices.filter((p) => p.priceListCode === i.priceListCode);
     const start = (i.page - 1) * i.pageSize;
     return paged(xs.slice(start, start + i.pageSize), { page: i.page, pageSize: i.pageSize, total: xs.length });
   },
-  'cake.catalog_source.get': (s) => ({
+  'cake.catalog-source.get': (s) => ({
     tenant: 'hoa-mai', catalogSource: s.catalog.source, branchCode: s.catalog.source === 'ketoan' ? 'CN01' : null,
     ketoan: s.catalog.source === 'ketoan' ? { baseUrl: 'https://ketoan.hoamai.example', connectedAt: T, lastSyncAt: iso(s.now()), paused: false } : null,
   }),

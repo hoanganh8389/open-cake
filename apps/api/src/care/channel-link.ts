@@ -56,7 +56,7 @@ async function connectorCall<T>(tx: Db, tenantId: string, method: 'GET' | 'POST'
 type QrView = { status: string; qrDataUri?: string; error?: string };
 const qrOut = (flowId: string, q: QrView) => ({ flowId, status: (q.status ?? 'idle') as never, qrRef: q.qrDataUri ?? null, error: q.error ?? null });
 
-/** Sinh khoá nối + bí mật mới của đơn vị (đã mã hoá cho CSDL + bản rõ để trả MỘT lần). Dùng ở cake.channel_link.set và ở cấp khoá lúc cài (connector-link.ts). */
+/** Sinh khoá nối + bí mật mới của đơn vị (đã mã hoá cho CSDL + bản rõ để trả MỘT lần). Dùng ở cake.channel-link.set và ở cấp khoá lúc cài (connector-link.ts). */
 export function issueConnectorKey(tenantId: string) {
   const issued = { key: `ckn.${tenantId}.${randomBytes(24).toString('base64url')}`, secret: randomBytes(32).toString('base64url') };
   return { issued, row: { key_sealed: seal(issued.key), key_prefix: `${issued.key.slice(0, issued.key.indexOf('.', 4) + 5)}…`, secret_sealed: seal(issued.secret) } };
@@ -72,8 +72,8 @@ async function view(tx: Db, tenantId: string, issued: ChannelLink['issued'] = nu
 }
 
 export const channelLinkHandlers: Record<string, Handler> = {
-  'cake.channel_link.get': ({ tx, tenantId }: Ctx) => view(tx, tenantId),
-  'cake.channel_link.set': async ({ tx, tenantId, actor }: Ctx, i) => {
+  'cake.channel-link.get': ({ tx, tenantId }: Ctx) => view(tx, tenantId),
+  'cake.channel-link.set': async ({ tx, tenantId, actor }: Ctx, i) => {
     const prev = await tx.selectFrom('channel_links').selectAll().where('tenant_id', '=', tenantId).executeTakeFirst();
     let issued: ChannelLink['issued'] = null;
     const v: Record<string, unknown> = { mode: i.mode, updated_by: actor, updated_at: new Date() };
@@ -89,7 +89,7 @@ export const channelLinkHandlers: Record<string, Handler> = {
     else await tx.insertInto('channel_links').values({ ...v, tenant_id: tenantId } as never).execute();
     return view(tx, tenantId, issued);
   },
-  'cake.channel.connect_start': async ({ tx, tenantId }: Ctx, i) => {
+  'cake.channel.connect-start': async ({ tx, tenantId }: Ctx, i) => {
     if (i.channel !== 'zalo_personal' && i.channel !== 'facebook_personal') throw failure('CONFLICT', 'Máy kết nối chỉ có Zalo cá nhân và Facebook cá nhân; kênh khác kết nối qua BizCity Hub.', { reason: 'CAKE_CHANNEL_NOT_CONNECTED' });
     const fb = i.channel === 'facebook_personal';
     const id = i.flowId ?? (await connectorCall<{ account: { id: string } }>(tx, tenantId, 'POST', '/accounts', { label: i.label, ...(fb ? { platform: 'facebook_personal' } : {}) })).account.id;
@@ -97,8 +97,8 @@ export const channelLinkHandlers: Record<string, Handler> = {
     const q = await connectorCall<QrView>(tx, tenantId, 'POST', `/accounts/${encodeURIComponent(id)}/qr`, {});
     return { flowId: id, nextStep: 'qr' as const, qrRef: q.qrDataUri ?? null };
   },
-  'cake.channel.connect_status': async ({ tx, tenantId }: Ctx, i) => qrOut(i.flowId, await connectorCall<QrView>(tx, tenantId, 'GET', `/accounts/${encodeURIComponent(i.flowId)}/qr`)),
-  'cake.channel.connect_finish': async ({ tx, tenantId, userId }: Ctx, i) => {
+  'cake.channel.connect-status': async ({ tx, tenantId }: Ctx, i) => qrOut(i.flowId, await connectorCall<QrView>(tx, tenantId, 'GET', `/accounts/${encodeURIComponent(i.flowId)}/qr`)),
+  'cake.channel.connect-finish': async ({ tx, tenantId, userId }: Ctx, i) => {
     const list = await connectorCall<{ accounts: { id: string; label: string; platform?: string; zaloUid: string | null; fbUid?: string | null; running: boolean }[] }>(tx, tenantId, 'GET', '/accounts');
     const a = list.accounts.find((x) => x.id === i.flowId);
     const fb = a?.platform === 'facebook_personal';
@@ -114,13 +114,13 @@ export const channelLinkHandlers: Record<string, Handler> = {
     return { channelAccountId: id, externalAccountId: uid, label: a.label, status: 'connected' as const };
   },
   // [2026-11-26 10:39 PM Johnny Chu - Chu Hoàng Anh] KN W4b-2 — một bước đăng nhập Facebook; thân đi nguyên sang máy kết nối (không giữ lại), kết quả chỉ gồm trạng thái / ô cần nhập.
-  'cake.channel.fb_login': async ({ tx, tenantId }: Ctx, i) => {
+  'cake.channel.fb-login': async ({ tx, tenantId }: Ctx, i) => {
     const body = i.action === 'start' ? { action: 'start', identifier: i.identifier, password: i.password } : i.action === 'submit' ? { action: 'submit', input: i.answers } : i.action === 'cookies' ? { action: 'cookies', cookies: i.cookies } : { action: i.action };
     const r = await connectorCall<{ login: { status: string; message?: string; fields?: { id: string; type: string; name?: string; description?: string; options?: string[] }[]; uid?: string } }>(tx, tenantId, 'POST', `/accounts/${encodeURIComponent(i.flowId)}/fb-login`, body);
     const l = r.login;
     return { status: l.status as never, message: l.message ?? null, uid: l.uid ?? null, fields: l.fields?.map((f) => ({ id: f.id, type: f.type, name: f.name ?? null, description: f.description ?? null, options: f.options ?? null })) ?? null };
   },
-  'cake.channel_link.test': async ({ tx, tenantId }: Ctx) => {
+  'cake.channel-link.test': async ({ tx, tenantId }: Ctx) => {
     const t = await channelTarget(tx, tenantId);
     if (t.kind !== 'self') throw failure('VALIDATION_ERROR', 'Kiểm máy kết nối chỉ dùng khi đơn vị chọn Tự cài.');
     let status = 0;

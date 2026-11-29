@@ -84,7 +84,7 @@ export const staffHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (i.channelAccountIds !== undefined) setAccounts(s, u.userId, i.channelAccountIds);
     return view(s, u);
   },
-  'cake.staff.set_active': (s, i) => {
+  'cake.staff.set-active': (s, i) => {
     const u = target(s, i.userId);
     let removedAccounts = 0, releasedConversations = 0;
     if (!i.active && u.active) {
@@ -113,7 +113,7 @@ export const staffHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (i.active !== undefined) r.active = i.active;
     return customView(r);
   },
-  'cake.role.rule_set': (s, i) => {
+  'cake.role.rule-set': (s, i) => {
     const r = custom(s, i.roleKey);
     r.allow = r.allow.filter((p) => p !== i.permission);
     r.deny = r.deny.filter((p) => p !== i.permission);

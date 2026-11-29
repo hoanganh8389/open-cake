@@ -153,7 +153,7 @@ export const staffHandlers: Record<string, Handler> = {
     if (i.channelAccountIds !== undefined) await setAccounts(ctx, u.id, i.channelAccountIds);
     return toStaff(await one(ctx, u.id));
   },
-  'cake.staff.set_active': async (ctx, i) => {
+  'cake.staff.set-active': async (ctx, i) => {
     const u = await target(ctx, i.userId);
     let removedAccounts = 0, releasedConversations = 0;
     if (!i.active && u.is_active) {
@@ -193,7 +193,7 @@ export const staffHandlers: Record<string, Handler> = {
     forgetAllRoles();
     return customInfo(await customRole(ctx, r.code));
   },
-  'cake.role.rule_set': async (ctx, i) => {
+  'cake.role.rule-set': async (ctx, i) => {
     const r = await customRole(ctx, i.roleKey);
     if (!permissionList().some((p) => p.key === i.permission)) throw failure('VALIDATION_ERROR', `Không có quyền ${i.permission} trong sổ quyền.`, { field: 'permission' });
     if (i.effect === 'allow') assertWithin(ctx, [i.permission], 'Quyền này');

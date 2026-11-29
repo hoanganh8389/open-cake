@@ -35,7 +35,7 @@ describe.skipIf(!url)('bằng chứng mỗi lệnh ghi', () => {
     const ra = a.json().meta.receipt, rb = b.json().meta.receipt;
     expect(ra).toMatchObject({ evidenceId: expect.any(String), hash: expect.stringMatching(/.+/), at: expect.any(String) });
     const ev = (await app.inject({ method: 'GET', url: `/api/v1/evidence/${rb.evidenceId}`, headers: { authorization: `Bearer ${token}` } })).json().data;
-    expect(ev).toMatchObject({ action: 'cake.catalog_item.create', object_type: 'cake.catalog', result_ok: true, idempotency_key: 'bang-chung-0002', input_hash: expect.stringMatching(/^sha256:[0-9a-f]{64}$/), hash: rb.hash });
+    expect(ev).toMatchObject({ action: 'cake.catalog-item.create', object_type: 'cake.catalog', result_ok: true, idempotency_key: 'bang-chung-0002', input_hash: expect.stringMatching(/^sha256:[0-9a-f]{64}$/), hash: rb.hash });
     expect(ev.object_id).toBe(b.json().data.itemId);
     expect(ev.prev_hash).toBe(ra.hash); // chuỗi băm nối tiếp (trigger của nền)
     const { rows: [row] } = await q(`SELECT before_data, after_data FROM audit_logs WHERE id = ${rb.evidenceId}`);
@@ -52,7 +52,16 @@ describe.skipIf(!url)('bằng chứng mỗi lệnh ghi', () => {
     expect(dup.statusCode).toBe(409);
     expect(await n()).toBe(before + 1);
     const { rows: [last] } = await q(`SELECT action, result_ok, result_code FROM audit_logs ORDER BY id DESC LIMIT 1`);
-    expect(last).toEqual({ action: 'cake.catalog_item.create', result_ok: false, result_code: 'CONFLICT' });
+    expect(last).toEqual({ action: 'cake.catalog-item.create', result_ok: false, result_code: 'CONFLICT' });
     expect(Number((await q(`SELECT count(*) AS n FROM catalog_items WHERE name = 'Tên khác hẳn'`)).rows[0]!.n)).toBe(0); // lệnh lỗi đã quay lui
+  });
+  // [2026-11-29 10:53 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — mã action đổi _ → -: khoá chống gửi lặp ghi bằng TÊN CŨ (trước nâng cấp) vẫn chặn được yêu cầu gửi lại sau nâng cấp
+  it('khoá ghi bằng tên action cũ (trước khi đổi _ → -) ⇒ gửi lại vẫn replayed, không tạo thêm', async () => {
+    const dem = async () => Number((await q(`SELECT count(*) AS n FROM catalog_items WHERE name = 'Váy nâng cấp'`)).rows[0]!.n);
+    expect((await post('/api/v1/catalog/items', item('101010009', 'Váy nâng cấp'), 'bang-chung-0009')).statusCode).toBe(200);
+    await q(`UPDATE action_requests SET action_id = 'cake.catalog_item.create' WHERE idem_key = 'bang-chung-0009'`); // như dòng ghi trước khi nâng cấp
+    const lai = await post('/api/v1/catalog/items', item('101010009', 'Váy nâng cấp'), 'bang-chung-0009');
+    expect(lai.json().meta).toMatchObject({ replayed: true });
+    expect(await dem()).toBe(1);
   });
 });
