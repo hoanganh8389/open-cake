@@ -2,19 +2,19 @@
 
 <!-- Tệp sinh tự động bởi bizcity-platform tools/bang-viec.mjs (R-STD-DLV-6) — không sửa tay; đổi trạng thái ở checklist / README của phase rồi sinh lại. -->
 
-> **Tệp sinh tự động — không sửa tay.** Sinh lại: `node ../bizcity-platform/tools/bang-viec.mjs --repo . --write` · ngày sinh 2026-11-28
+> **Tệp sinh tự động — không sửa tay.** Sinh lại: `node ../bizcity-platform/tools/bang-viec.mjs --repo . --write` · ngày sinh 2026-11-29
 
 | Cột | Số việc |
 |---|---|
-| Đang làm / có mã | 20 |
-| Bị chặn | 1 |
-| Chưa làm | 52 |
+| Đang làm / có mã | 21 |
+| Bị chặn | 0 |
+| Chưa làm | 53 |
 | Hoãn | 0 |
 | Xong | 56 |
 | Huỷ | 0 |
 | Đã chuyển | 0 |
 | Theo dõi ở repo khác | 1 |
-| **Tổng** | **130** |
+| **Tổng** | **131** |
 
 > 1 việc ghi trạng thái ở **repo điều phối** (một nguồn trạng thái — ví dụ chương trình OKT ở [bizcity-open-setup](https://github.com/hoanganh8389/bizcity-open-setup/blob/main/docs/chuong-trinh/OKT/40-CHECKLIST.md)); bảng này chỉ trỏ sang, không đếm lại.
 
@@ -40,9 +40,9 @@
 | [PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/) | Đang làm / có mã | 7 | 4 | 0 | 5 | 16 |
 | [PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA](PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/) | Xong | 8 | 0 | 0 | 0 | 8 |
 | [PHASE-018-NOI-LUU-TEP](PHASE-018-NOI-LUU-TEP/) | Đang làm / có mã | 4 | 0 | 0 | 4 | 8 |
-| [PHASE-019-TACH-OPEN-CORE](PHASE-019-TACH-OPEN-CORE/) | Đang làm / có mã | 1 | 0 | 1 | 6 | 8 |
+| [PHASE-019-TACH-OPEN-CORE](PHASE-019-TACH-OPEN-CORE/) | Đang làm / có mã | 1 | 1 | 0 | 7 | 9 |
 
-## Đang làm / có mã (20)
+## Đang làm / có mã (21)
 
 | Mã | Phase | Việc |
 |---|---|---|
@@ -66,14 +66,9 @@
 | [S016-2](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L10) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | phụ thuộc @bizcity/platform, @bizcity/contracts, @bizcity/module-sdk, @bizcity/ui-kit, @bizcity/cli, @bizcity/conformance **theo phiên bản*… |
 | [S016-5](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L14) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | /api/v1/system/health, /health/ready, /capabilities; phong bì + Errors.* |
 | [S016-Q4](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L22) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | nối bộ giám sát chung của máy chủ (infrastructure/monitoring: đoạn scrape + OTLP) |
-
-## Bị chặn (1)
-
-| Mã | Phase | Việc |
-|---|---|---|
 | [S019-3](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L11) | PHASE-019-TACH-OPEN-CORE | open-core |
 
-## Chưa làm (52)
+## Chưa làm (53)
 
 | Mã | Phase | Việc |
 |---|---|---|
@@ -129,3 +124,4 @@
 | [S019-6](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L14) | PHASE-019-TACH-OPEN-CORE | open-core |
 | [S019-7](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L15) | PHASE-019-TACH-OPEN-CORE | cake |
 | [S019-8](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L16) | PHASE-019-TACH-OPEN-CORE | open-setup |
+| [S019-9](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L17) | PHASE-019-TACH-OPEN-CORE | cake |
