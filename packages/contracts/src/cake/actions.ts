@@ -23,7 +23,7 @@ export const channelList = defineActionSpec({
   permission: 'cake:channels-xem', risk: 'read', expose: { rest: 'GET /api/v1/channels', mcp: 'read', ui: true },
 });
 export const channelConnectStart = defineActionSpec({
-  id: 'cake.channel.connect_start', capability: 'cake.channel.manage', title: 'Bắt đầu kết nối kênh', kind: 'command',
+  id: 'cake.channel.connect-start', capability: 'cake.channel.manage', title: 'Bắt đầu kết nối kênh', kind: 'command',
   // [2026-11-26 10:13 PM Johnny Chu - Chu Hoàng Anh] KN K7 — flowId (tuỳ chọn): "Tạo mã mới" cho ĐÚNG số đang quét, không thêm số mới trên máy kết nối.
   input: z.object({ channel: AccountChannelSchema, label: z.string().min(1).max(100), flowId: z.string().min(1).max(64).optional() }),
   output: z.object({ flowId: z.string(), nextStep: z.enum(['qr', 'oauth', 'approve_on_device', 'choose_page', 'choose_group']), qrRef: z.string().nullable() }),
@@ -45,7 +45,7 @@ export const channelMembers = defineActionSpec({
   permission: 'cake:channels-xem', risk: 'read', expose: { rest: 'GET /api/v1/channels/:channelAccountId/members', ui: true },
 });
 export const channelMembersSet = defineActionSpec({
-  id: 'cake.channel.members_set', capability: 'cake.channel.manage', title: 'Giao tài khoản kênh cho nhân viên', kind: 'command',
+  id: 'cake.channel.members-set', capability: 'cake.channel.manage', title: 'Giao tài khoản kênh cho nhân viên', kind: 'command',
   input: z.object({ channelAccountId: ChannelAccountIdSchema, userIds: z.array(z.string().regex(/^[1-9][0-9]{0,18}$/)).max(200) }),
   output: z.array(ChannelMemberSchema), permission: 'users:write', risk: 'high', idempotent: true, /* [2026-11-24 10:15 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-7 — quyền nền users:write (chủ, quản lý), 40-SECURITY §2. */
   emits: ['bizcity.cake.channel.members_changed'], expose: { rest: 'PUT /api/v1/channels/:channelAccountId/members', ui: true },

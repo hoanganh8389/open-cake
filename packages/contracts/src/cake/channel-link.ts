@@ -20,11 +20,11 @@ export const ChannelLinkSchema = z.object({
 export type ChannelLink = z.infer<typeof ChannelLinkSchema>;
 
 export const channelLinkGet = defineActionSpec({
-  id: 'cake.channel_link.get', capability: 'cake.channel.manage', title: 'Cách kết nối kênh', kind: 'query',
+  id: 'cake.channel-link.get', capability: 'cake.channel.manage', title: 'Cách kết nối kênh', kind: 'query',
   input: z.object({}), output: ChannelLinkSchema, permission: 'settings:write', risk: 'read', expose: { rest: 'GET /api/v1/channel-link', ui: true },
 });
 export const channelLinkSet = defineActionSpec({
-  id: 'cake.channel_link.set', capability: 'cake.channel.manage', title: 'Đổi cách kết nối kênh', kind: 'command',
+  id: 'cake.channel-link.set', capability: 'cake.channel.manage', title: 'Đổi cách kết nối kênh', kind: 'command',
   input: z.object({
     mode: z.enum(['hub', 'self']),
     connectorUrl: z.string().url().regex(/^https?:\/\//).max(200).optional(),
@@ -35,14 +35,14 @@ export const channelLinkSet = defineActionSpec({
   emits: ['bizcity.cake.channel_link.saved'], expose: { rest: 'POST /api/v1/channel-link', ui: true },
 });
 export const channelLinkTest = defineActionSpec({
-  id: 'cake.channel_link.test', capability: 'cake.channel.manage', title: 'Kiểm máy kết nối', kind: 'command',
+  id: 'cake.channel-link.test', capability: 'cake.channel.manage', title: 'Kiểm máy kết nối', kind: 'command',
   input: z.object({}), output: ChannelLinkSchema, permission: 'settings:write', risk: 'low', reasons: ['CAKE_CHANNEL_NOT_CONNECTED'],
   expose: { rest: 'POST /api/v1/channel-link/test', ui: true },
 });
 
 export const CHANNEL_LINK_ACTIONS = [channelLinkGet, channelLinkSet, channelLinkTest] as const;
 
-// [2026-11-26 10:06 PM Johnny Chu - Chu Hoàng Anh] KN K7 — bước ③ của 4 bước (Tự cài): cake.channel.connect_start (đã có) tạo số trên máy kết nối + bắt đầu QR ⇒
+// [2026-11-26 10:06 PM Johnny Chu - Chu Hoàng Anh] KN K7 — bước ③ của 4 bước (Tự cài): cake.channel.connect-start (đã có) tạo số trên máy kết nối + bắt đầu QR ⇒
 //   connect_status (chỉ đọc, giao diện hỏi lại) ⇒ quét xong ⇒ connect_finish ghi channel_accounts (uid Zalo, cell_ref = id số trên máy kết nối, người phụ trách = người đang đăng nhập).
 export const ConnectStatusSchema = z.object({
   flowId: z.string(),
@@ -53,12 +53,12 @@ export const ConnectStatusSchema = z.object({
 });
 export type ConnectStatus = z.infer<typeof ConnectStatusSchema>;
 export const channelConnectStatus = defineActionSpec({
-  id: 'cake.channel.connect_status', capability: 'cake.channel.manage', title: 'Trạng thái quét QR', kind: 'query',
+  id: 'cake.channel.connect-status', capability: 'cake.channel.manage', title: 'Trạng thái quét QR', kind: 'query',
   input: z.object({ flowId: z.string().min(1).max(64) }), output: ConnectStatusSchema, permission: 'cake:channels-lap', risk: 'read',
   expose: { rest: 'GET /api/v1/channels/connect/:flowId', ui: true },
 });
 export const channelConnectFinish = defineActionSpec({
-  id: 'cake.channel.connect_finish', capability: 'cake.channel.manage', title: 'Hoàn tất kết nối số', kind: 'command',
+  id: 'cake.channel.connect-finish', capability: 'cake.channel.manage', title: 'Hoàn tất kết nối số', kind: 'command',
   input: z.object({ flowId: z.string().min(1).max(64) }),
   output: z.object({ channelAccountId: z.string(), externalAccountId: z.string(), label: z.string(), status: z.enum(['connected', 'connecting']) }),
   permission: 'cake:channels-lap', risk: 'medium', idempotent: true, reasons: ['CAKE_CHANNEL_NOT_CONNECTED'],
@@ -77,7 +77,7 @@ export const FbLoginViewSchema = z.object({
 export type FbLoginView = z.infer<typeof FbLoginViewSchema>;
 const flow = z.string().min(1).max(64);
 export const channelFbLogin = defineActionSpec({
-  id: 'cake.channel.fb_login', capability: 'cake.channel.manage', title: 'Đăng nhập Facebook cá nhân', kind: 'command',
+  id: 'cake.channel.fb-login', capability: 'cake.channel.manage', title: 'Đăng nhập Facebook cá nhân', kind: 'command',
   input: z.discriminatedUnion('action', [
     z.object({ flowId: flow, action: z.literal('start'), identifier: z.string().min(3).max(200), password: z.string().min(1).max(200) }),
     z.object({ flowId: flow, action: z.literal('submit'), answers: z.record(z.string().max(64), z.string().max(200)).refine((o) => Object.keys(o).length > 0) }),

@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Đổi — PHÁ VỠ (PHASE-019 S019-3 B1: mã action theo khuôn Open Silk)
+- 2026-11-29 — <!-- [2026-11-29 10:53 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — chủ chốt "đổi hẳn" --> **26 mã action đổi gạch dưới → gạch nối** (`cake.catalog_item.create` → `cake.catalog-item.create`, `cake.order_request.save` → `cake.order-request.save`…), khớp `bizcity_action@1` và `ID_RE` của lõi; `ACTION_ID_RE` của hợp đồng nay chỉ nhận gạch nối. **Phá vỡ** với bên gọi theo **mã** (MCP, công cụ ngoài) — theo STD-ACT-6 đây là thay đổi lớn của module, cần nâng phiên bản ở lần phát hành tới. **Không đổi:** đường REST, phong bì, tên sự kiện (`bizcity.cake.order_request.saved`… theo `bizcity_event@1`).
+  - Dữ liệu cũ: dòng `audit_logs` giữ nguyên tên cũ (bảng có chuỗi băm); báo cáo gộp tên qua `LEGACY_ACTION_IDS` / `actionIdAliases()` (`@open-cake/contracts`).
+  - Chống gửi lặp lúc nâng cấp: `runtime.ts` tìm khoá `action_requests` theo cả tên mới và cũ — yêu cầu gửi trước lúc nâng cấp, gửi lại sau đó, không chạy lần hai (test `evidence.http.test.ts`).
+
 ### Thêm (Lõi trước — bánh xe đóng góp)
 - 2026-11-29 — <!-- [2026-11-29 01:19 AM Johnny Chu - Chu Hoàng Anh] S005-BX-3 --> khối chung "Lõi trước — bánh xe đóng góp" (`bizcity:loi-truoc@1`, chuẩn `bizcity_core_first@1`) trong AGENTS.md + `.github/pull_request_template.md` có ô "Lõi hay app?". Thứ phổ thông viết ở cake (lớp mềm 0103, outbox, hàng chờ…) đi đường A / B để lõi lớn lên.
 

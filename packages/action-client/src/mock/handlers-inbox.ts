@@ -56,26 +56,26 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
   'cake.channel.list': (s) => s.accounts,
   // [2026-11-24 09:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5 — thành viên tài khoản kênh trên nhân viên mẫu GIẢ LẬP.
   'cake.channel.members': (s, i) => (s.members[i.channelAccountId] ?? []).map((id) => people(s).find((x) => x.userId === id)!),
-  'cake.channel.members_set': (s, i) => {
+  'cake.channel.members-set': (s, i) => {
     const bad = i.userIds.filter((id: string) => !people(s).some((x) => x.userId === id));
     if (bad.length) throw new ApiError({ code: 'VALIDATION_ERROR', message: `Không có nhân viên ${bad.join(', ')}.`, field: 'userIds' });
     s.members[i.channelAccountId] = [...new Set<string>(i.userIds)];
     return s.members[i.channelAccountId]!.map((id) => people(s).find((x) => x.userId === id)!);
   },
-  'cake.channel.connect_start': (s, i) => {
+  'cake.channel.connect-start': (s, i) => {
     const flowId = i.flowId && FLOWS.has(i.flowId) ? i.flowId : `flow-${++s.seq}`;
     FLOWS.set(flowId, { label: i.label, polls: 0 });
     if (i.channel === 'facebook_personal') return { flowId, nextStep: NEXT_STEP.facebook_personal, qrRef: null };
     return { flowId, nextStep: NEXT_STEP[i.channel as keyof typeof NEXT_STEP], qrRef: i.channel === 'zalo_personal' ? 'demo://qr' : null };
   },
   // [2026-11-26 10:09 PM Johnny Chu - Chu Hoàng Anh] KN K7 — QR giả lập: mỗi lần hỏi tiến một nấc chờ quét → đã quét → xong; hoàn tất ⇒ thêm số vào danh sách.
-  'cake.channel.connect_status': (_s, i) => {
+  'cake.channel.connect-status': (_s, i) => {
     const f = flow(i.flowId);
     const status = (['waiting_scan', 'scanned', 'success'] as const)[Math.min(f.polls++, 2)];
     return { flowId: i.flowId, status, qrRef: status === 'waiting_scan' ? 'demo://qr' : null, error: null };
   },
   // [2026-11-26 10:41 PM Johnny Chu - Chu Hoàng Anh] KN W4b-2 — Facebook giả lập: start ⇒ hỏi mã 2FA ⇒ submit mã "123456" ⇒ xong (mã khác ⇒ lỗi, mật khẩu "checkpoint" ⇒ Facebook kiểm tra). Không nhớ mật khẩu / mã.
-  'cake.channel.fb_login': (_s, i) => {
+  'cake.channel.fb-login': (_s, i) => {
     const f = flow(i.flowId);
     const view = (status: string, extra: Record<string, unknown> = {}) => ({ status, message: null, fields: null, uid: null, ...extra });
     if (i.action === 'cancel') { delete f.fbUid; return view('idle'); }
@@ -87,7 +87,7 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     f.fbUid = '100089000000001';
     return view('success', { uid: f.fbUid });
   },
-  'cake.channel.connect_finish': (s, i) => {
+  'cake.channel.connect-finish': (s, i) => {
     const f = flow(i.flowId);
     const fb = f.fbUid !== undefined;
     if (fb ? !f.fbUid : f.polls < 3) throw ApiError.reason('CAKE_CHANNEL_NOT_CONNECTED');
@@ -138,8 +138,8 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     return { commandKey: `cake:0:react:${++s.seq}`, state: 'accepted' };
   },
   // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 — cách kết nối kênh; giả lập mặc định Tự cài (25-KET-NOI-KENH §4: Tự cài chạy sẵn sau khi cài)
-  'cake.channel_link.get': (s) => link(s),
-  'cake.channel_link.set': (s, i) => {
+  'cake.channel-link.get': (s) => link(s),
+  'cake.channel-link.set': (s, i) => {
     const l = link(s);
     const issue = i.mode === 'self' && (i.rotate || !l.hasSecret);
     Object.assign(l, { mode: i.mode, connectorUrl: i.mode === 'self' ? i.connectorUrl : l.connectorUrl, ...(issue ? { keyPrefix: 'ckn.1.gia-lap…', hasSecret: true } : {}) });
@@ -153,7 +153,7 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (size > (image ? 10 : 25) * 1024 * 1024) throw new ApiError({ code: 'VALIDATION_ERROR', message: `Vượt giới hạn ${image ? 10 : 25} MB.`, field: 'file' });
     return { fileId: demo.fid('M', ++s.seq), area: i.area, kind: image ? 'image' : 'file', contentType: image ? 'image/jpeg' : 'application/octet-stream', size, name: i.name, sha256: '0'.repeat(64), createdAt: iso(s.now()), deduped: false };
   },
-  'cake.channel_link.test': (s) => Object.assign(link(s), { lastOkAt: iso(s.now()), lastError: null }),
+  'cake.channel-link.test': (s) => Object.assign(link(s), { lastOkAt: iso(s.now()), lastError: null }),
   'cake.directory.sync': (s) => ({ commandKey: `cake:0:directory_sync:${++s.seq}`, state: 'accepted' }),
   'cake.contact.find': (s) => ({ commandKey: `cake:0:contact_find:${++s.seq}`, state: 'accepted' }),
   'cake.message.draft': (s, i) => ({ draftId: `draft-${++s.seq}`, text: i.text }),

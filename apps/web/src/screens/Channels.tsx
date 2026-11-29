@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-11-24 04:00 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-7: Kênh (màn mới) — tài khoản kênh của doanh nghiệp (cake.channel.list) + sheet Kết nối kênh 4 bước
-//   (architecture/60-UI §3): ① khoá biz-… ② chọn kênh ③ cake.channel.connect_start ④ thắng nhỏ cake.channel.test — "Đã kết nối" chỉ khi có bằng chứng hai chiều.
+//   (architecture/60-UI §3): ① khoá biz-… ② chọn kênh ③ cake.channel.connect-start ④ thắng nhỏ cake.channel.test — "Đã kết nối" chỉ khi có bằng chứng hai chiều.
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/catalog.ts.
 import { channelList, channelTest } from '@open-cake/contracts';
 import { useAction, useQueryAction } from '@open-cake/action-client';

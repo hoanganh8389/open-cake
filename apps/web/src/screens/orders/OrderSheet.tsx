@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/8 — sheet "Yêu cầu đặt hàng" (mockup-tao-don đã duyệt): dòng hàng + tồn Kế Toán, vượt tồn chỉ CẢNH BÁO
-//   (cửa hàng kiểm lại khi xác nhận), giá công ty KHÔNG sửa ở CRM, COD / chuyển khoản, hãng / lấy tại shop; Lưu nháp (cake.order_request.save) · Gửi (save rồi send).
+//   (cửa hàng kiểm lại khi xác nhận), giá công ty KHÔNG sửa ở CRM, COD / chuyển khoản, hãng / lấy tại shop; Lưu nháp (cake.order-request.save) · Gửi (save rồi send).
 import { useState } from 'react';
 import { orderRequestSave, orderRequestSend, type OrderRequest } from '@open-cake/contracts';
 import { useAction } from '@open-cake/action-client';

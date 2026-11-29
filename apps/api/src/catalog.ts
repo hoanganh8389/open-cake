@@ -76,7 +76,7 @@ const nameTaken = (ctx: Ctx, name: string, except?: string) => {
 };
 
 export const catalogHandlers: Record<string, Handler> = {
-  'cake.catalog_item.list': async (ctx, i) => {
+  'cake.catalog-item.list': async (ctx, i) => {
     let q = ctx.tx.selectFrom('catalog_items as i');
     if (!i.includeRetired) q = q.where('i.status', '<>', 'retired');
     if (i.categoryCode) q = q.where('i.category_code', '=', i.categoryCode);
@@ -87,13 +87,13 @@ export const catalogHandlers: Record<string, Handler> = {
     const ids = (await q.select('i.item_id').orderBy('i.sku').limit(i.pageSize).offset((i.page - 1) * i.pageSize).execute()).map((r) => r.item_id);
     return paged(await view(ctx, ids), { page: i.page, pageSize: i.pageSize, total: Number(n) });
   },
-  'cake.catalog_item.get': async (ctx, i) => {
+  'cake.catalog-item.get': async (ctx, i) => {
     const [item] = await view(ctx, [i.itemId]);
     if (!item) throw failure('NOT_FOUND', 'Không tìm thấy hàng.');
     const prices = await ctx.tx.selectFrom('catalog_prices').selectAll().where('item_id', '=', i.itemId).execute();
     return { item, prices: prices.map((p) => ({ priceListCode: p.price_list_code, itemId: p.item_id, skuSnapshot: item.sku, unit: p.unit, price: Number(p.price), isDefaultUnit: item.units.find((u) => u.unit === p.unit)?.isDefaultSale ?? false })) };
   },
-  'cake.catalog_item.create': async (ctx, i) => {
+  'cake.catalog-item.create': async (ctx, i) => {
     await gate(ctx, ['sku', 'name']);
     if (await ctx.tx.selectFrom('catalog_item_codes').select('code').where('kind', '=', 'sku').where('code', '=', i.sku).executeTakeFirst()) throw cakeError('CAKE_SKU_TAKEN');
     if (await nameTaken(ctx, i.name)) throw cakeError('CAKE_ITEM_NAME_TAKEN');
@@ -109,7 +109,7 @@ export const catalogHandlers: Record<string, Handler> = {
     if (i.price !== undefined) await putPrice(ctx, itemId, COMPANY, (i.units.find((u: { isDefaultSale: boolean }) => u.isDefaultSale) ?? base).unit, i.price);
     return (await view(ctx, [itemId]))[0];
   },
-  'cake.catalog_item.update': async (ctx, i) => {
+  'cake.catalog-item.update': async (ctx, i) => {
     const { local, units, ...erp } = i.patch as Record<string, unknown> & { local?: Partial<ItemLocal>; units?: { unit: string; ratio: number; isDefaultSale: boolean; weightKg?: number | null }[] };
     await gate(ctx, [...Object.keys(erp), ...(units ? ['units'] : [])]);
     if (!(await view(ctx, [i.itemId])).length) throw failure('NOT_FOUND', 'Không tìm thấy hàng.');
@@ -125,19 +125,19 @@ export const catalogHandlers: Record<string, Handler> = {
     if (local) await setLocal(ctx, i.itemId, local);
     return (await view(ctx, [i.itemId]))[0];
   },
-  'cake.catalog_category.list': async ({ tx }) => (await tx.selectFrom('catalog_categories').selectAll().where('is_active', '=', true).orderBy('code').execute())
+  'cake.catalog-category.list': async ({ tx }) => (await tx.selectFrom('catalog_categories').selectAll().where('is_active', '=', true).orderBy('code').execute())
     .map((c) => ({ code: c.code, name: c.name, parentCode: c.parent_code, level: c.level, isActive: c.is_active, sync: syncOf(c) })),
-  'cake.catalog_price_list.list': async ({ tx }) => (await tx.selectFrom('catalog_price_lists').selectAll().orderBy('code').execute())
+  'cake.catalog-price-list.list': async ({ tx }) => (await tx.selectFrom('catalog_price_lists').selectAll().orderBy('code').execute())
     .map((p) => ({ code: p.code, name: p.name, isCompany: p.is_company, isActive: p.is_active, sync: syncOf(p) })),
-  'cake.catalog_price.set': async (ctx, i) => { await gate(ctx, ['price']); return putPrice(ctx, i.itemId, i.priceListCode, i.unit, i.price); },
-  'cake.catalog_price.list': async ({ tx }, i) => {
+  'cake.catalog-price.set': async (ctx, i) => { await gate(ctx, ['price']); return putPrice(ctx, i.itemId, i.priceListCode, i.unit, i.price); },
+  'cake.catalog-price.list': async ({ tx }, i) => {
     const q = tx.selectFrom('catalog_prices as p').innerJoin('catalog_items as i', 'i.item_id', 'p.item_id').innerJoin('catalog_item_units as u', (j) => j.onRef('u.item_id', '=', 'p.item_id').onRef('u.unit', '=', 'p.unit'))
       .where('p.price_list_code', '=', i.priceListCode);
     const [{ n }] = await q.select((e) => e.fn.countAll<string>().as('n')).execute() as [{ n: string }];
     const rows = await q.select(['p.price_list_code', 'p.item_id', 'i.sku', 'p.unit', 'p.price', 'u.is_default_sale']).orderBy('i.sku').limit(i.pageSize).offset((i.page - 1) * i.pageSize).execute();
     return paged(rows.map((r) => ({ priceListCode: r.price_list_code, itemId: r.item_id, skuSnapshot: r.sku, unit: r.unit, price: Number(r.price), isDefaultUnit: r.is_default_sale })), { page: i.page, pageSize: i.pageSize, total: Number(n) });
   },
-  'cake.catalog_source.get': async ({ tx, tenantId }) => {
+  'cake.catalog-source.get': async ({ tx, tenantId }) => {
     const t = await tx.selectFrom('tenants').select('code').where('id', '=', tenantId).executeTakeFirstOrThrow();
     const l = await tx.selectFrom('tenant_links').selectAll().where('tenant_id', '=', tenantId).executeTakeFirst();
     const ketoan = l?.catalog_source === 'ketoan' && l.okt_base_url && l.connected_at ? { baseUrl: l.okt_base_url, connectedAt: iso(l.connected_at)!, lastSyncAt: iso(l.last_health_ok_at), paused: l.paused } : null;

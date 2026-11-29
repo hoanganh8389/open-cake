@@ -64,12 +64,12 @@ export const stockRead = defineActionSpec({
   output: StockReadSchema, permission: 'cake:catalog-xem', risk: 'read', expose: { rest: 'GET /api/v1/stock', mcp: 'read', ui: true },
 });
 export const orderRequestList = defineActionSpec({
-  id: 'cake.order_request.list', capability: 'cake.order.manage', title: 'Yêu cầu đặt hàng', kind: 'query',
+  id: 'cake.order-request.list', capability: 'cake.order.manage', title: 'Yêu cầu đặt hàng', kind: 'query',
   input: z.object({ contactId: Ulid.optional(), conversationId: Ulid.optional() }).refine((v) => !!(v.contactId ?? v.conversationId), { message: 'cần contactId hoặc conversationId' }),
   output: z.array(OrderRequestSchema), permission: 'cake:don-xem', risk: 'read', expose: { rest: 'GET /api/v1/order-requests', mcp: 'read', ui: true },
 });
 export const orderRequestSave = defineActionSpec({
-  id: 'cake.order_request.save', capability: 'cake.order.manage', title: 'Lưu yêu cầu đặt hàng (nháp)', kind: 'command',
+  id: 'cake.order-request.save', capability: 'cake.order.manage', title: 'Lưu yêu cầu đặt hàng (nháp)', kind: 'command',
   input: z.object({
     orderRequestId: Ulid.optional(), contactId: Ulid, conversationId: Ulid.optional(),
     lines: z.array(z.object({ itemId: Ulid, qty: z.number().positive().max(100000), note: z.string().max(200).optional() })).min(1).max(200),
@@ -80,22 +80,22 @@ export const orderRequestSave = defineActionSpec({
   emits: ['bizcity.cake.order_request.saved'], expose: { rest: 'POST /api/v1/order-requests', mcp: 'propose', ui: true },
 });
 export const orderRequestSend = defineActionSpec({
-  id: 'cake.order_request.send', capability: 'cake.order.manage', title: 'Gửi yêu cầu đặt hàng sang cửa hàng', kind: 'command',
+  id: 'cake.order-request.send', capability: 'cake.order.manage', title: 'Gửi yêu cầu đặt hàng sang cửa hàng', kind: 'command',
   input: z.object({ orderRequestId: Ulid }), output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true,
   reasons: ['CAKE_ORDER_LOCKED', 'CAKE_POS_NOT_LINKED', 'CAKE_KETOAN_REQUIRED'], emits: ['bizcity.cake.order_request.sent'],
   expose: { rest: 'POST /api/v1/order-requests/:orderRequestId/send', ui: true },
 });
 export const orderRequestCancel = defineActionSpec({
-  id: 'cake.order_request.cancel', capability: 'cake.order.manage', title: 'Huỷ yêu cầu đặt hàng', kind: 'command',
+  id: 'cake.order-request.cancel', capability: 'cake.order.manage', title: 'Huỷ yêu cầu đặt hàng', kind: 'command',
   input: z.object({ orderRequestId: Ulid, reason: z.string().max(300).default('') }), output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true,
   reasons: ['CAKE_ORDER_LOCKED'], emits: ['bizcity.cake.order_request.cancelled'], expose: { rest: 'POST /api/v1/order-requests/:orderRequestId/cancel', ui: true },
 });
 export const posLinkGet = defineActionSpec({
-  id: 'cake.pos_link.get', capability: 'cake.order.manage', title: 'Kết nối cửa hàng', kind: 'query',
+  id: 'cake.pos-link.get', capability: 'cake.order.manage', title: 'Kết nối cửa hàng', kind: 'query',
   input: z.object({}), output: PosLinkSchema, permission: 'settings:write', risk: 'read', expose: { rest: 'GET /api/v1/pos-link', ui: true },
 });
 export const posLinkSet = defineActionSpec({
-  id: 'cake.pos_link.set', capability: 'cake.order.manage', title: 'Lưu kết nối cửa hàng', kind: 'command',
+  id: 'cake.pos-link.set', capability: 'cake.order.manage', title: 'Lưu kết nối cửa hàng', kind: 'command',
   input: z.object({
     baseUrl: z.string().url().regex(/^https?:\/\//).max(200), branchCode: BranchCode,
     /** bỏ trống = giữ khoá / bí mật cũ. */
@@ -105,7 +105,7 @@ export const posLinkSet = defineActionSpec({
   emits: ['bizcity.cake.pos_link.saved'], expose: { rest: 'POST /api/v1/pos-link', ui: true },
 });
 export const posLinkTest = defineActionSpec({
-  id: 'cake.pos_link.test', capability: 'cake.order.manage', title: 'Thử kết nối cửa hàng', kind: 'command',
+  id: 'cake.pos-link.test', capability: 'cake.order.manage', title: 'Thử kết nối cửa hàng', kind: 'command',
   input: z.object({}), output: PosLinkSchema, permission: 'settings:write', risk: 'low', reasons: ['CAKE_POS_NOT_LINKED'],
   expose: { rest: 'POST /api/v1/pos-link/test', ui: true },
 });

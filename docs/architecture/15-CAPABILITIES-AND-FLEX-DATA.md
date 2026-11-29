@@ -17,7 +17,7 @@
 | `cake.message.send` | planned (006) | `cake.message.send`, `cake.message.draft` | web, MCP R1 / R2 |
 | `cake.comment.reply` | planned (008) | `cake.comment.reply`, `cake.comment.private_reply` | web, MCP R2 |
 | `cake.conversation.manage` | planned (007) | `cake.conversation.assign`, `.tag`, `.stage`, `.mark_read` | web, MCP R1 |
-| `cake.channel.manage` | planned (006–009) | `cake.channel.connect_start`, `.status`, `.test`, `.disconnect` | web (owner) |
+| `cake.channel.manage` | planned (006–009) | `cake.channel.connect-start`, `.status`, `.test`, `.disconnect` | web (owner) |
 | `cake.broadcast` | planned (011) | `broadcast.campaign.*` (module) | web |
 | `cake.document.order_request` | planned (010) | `cake.order_request.create`, `.submit` | web, MCP R1 |
 | `cake.flex` | planned (002) — **bản đầu** ở `packages/flex` (`@bizcity/flex`), dời lên open-core `@bizcity/platform` ở NC-003 C5 (R-CANON-18; thay D-PLAT-4 "chờ app thứ hai") | `core.meta.get/set`, `core.user_meta.get/set`, `core.records.*` | mọi module |

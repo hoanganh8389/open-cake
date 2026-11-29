@@ -160,7 +160,7 @@ describe.skipIf(!url)('cách kết nối kênh: Tự cài (máy kết nối) ⇄
       expect(all, t).not.toContain('MatKhau-Bi-Mat-9');
       expect(all, t).not.toContain('123456');
     }
-    const h = (await sql(`SELECT input_hash FROM audit_logs WHERE action = 'cake.channel.fb_login' ORDER BY id LIMIT 1`)).rows[0]!.input_hash;
+    const h = (await sql(`SELECT input_hash FROM audit_logs WHERE action = 'cake.channel.fb-login' ORDER BY id LIMIT 1`)).rows[0]!.input_hash;
     const { createHash } = await import('node:crypto');
     const naive = createHash('sha256').update(JSON.stringify({ flowId: 'acc-fb1', action: 'start', identifier: 'shop@example.com', password: 'MatKhau-Bi-Mat-9' })).digest('hex');
     expect(h).not.toBe(`sha256:${naive}`); // băm đã bỏ mật khẩu, không dò ngược được
