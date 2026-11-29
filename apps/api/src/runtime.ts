@@ -15,6 +15,7 @@ import { metrics } from '@bizcity/platform/core/metrics';
 import { withSpan } from '@bizcity/platform/core/tracing';
 import { KernelError } from '@open-cake/care-kernel';
 import { notifyChanged } from './stream.js';
+import { coreRuntimeOn, runViaCore } from './core-bridge.js';
 import { CAKE_REASONS, ERROR_CATALOG, actionIdAliases, type ActionSpec, type CakeReason, type ErrorCode } from '@open-cake/contracts';
 
 // [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — ngữ cảnh mang NGƯỜI THAO TÁC thật (authPlugin của nền): actor ghi sổ / bằng chứng, userId cho "của tôi".
@@ -23,7 +24,8 @@ export type Ctx = { tx: Db; tenantId: string; actor: string; userId: string | nu
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- input đã qua zod của spec
 export type Handler = (ctx: Ctx, input: Any) => Promise<unknown>;
 
-const PAGED = Symbol('paged');
+// [2026-11-29 11:18 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — xuất cho bộ chuyển đổi (core-bridge.ts)
+export const PAGED = Symbol('paged');
 export type Paged = { [PAGED]: true; data: unknown; meta: Record<string, unknown> };
 export const paged = (data: unknown, meta: Record<string, unknown>): Paged => ({ [PAGED]: true, data, meta });
 
@@ -75,7 +77,7 @@ const ctxOf = (req: FastifyRequest, tx: Db): Ctx => {
 // [2026-11-24 09:42 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-6 — bằng chứng (bizcity_evidence@1, 40-SECURITY §4): mỗi lệnh ghi = MỘT dòng audit_logs (chuỗi băm do trigger
 //   của nền), cùng giao dịch với việc ghi khi thành công; thất bại ghi sau khi đã quay lui (không che lỗi gốc). Không lưu nội dung — chỉ sha256 của đầu vào (PII).
 export type Receipt = { evidenceId: string; hash: string; at: string };
-const objectIdOf = (input: Any, out: unknown): string | null => {
+export const objectIdOf = (input: Any, out: unknown): string | null => {
   const o = (out ?? {}) as Any;
   return input.conversationId ?? input.contactId ?? input.itemId ?? input.recordId ?? input.userId ?? input.roleKey ?? input.keyId ?? o.itemId ?? o.recordId ?? o.userId ?? o.key ?? null; // [2026-11-24 11:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-7 — + nhân viên / vai
 };
@@ -133,10 +135,21 @@ export function registerActions(app: FastifyInstance, specs: readonly ActionSpec
       method, url,
       preHandler: requirePermission(spec.permission as never), // [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — quyền lấy từ CHÍNH spec (một nguồn)
       // [2026-11-25 05:04 PM Johnny Chu - Chu Hoàng Anh] PHASE-016 R-STD-OBS-1 — span `action {id}` + bizcity_actions_total{action,result,code} (nhãn: mã action / mã lỗi — tập cố định).
-      handler: (req) => withSpan(`action ${spec.id}`, { attributes: { 'bizcity.action': spec.id } }, () => runAction(req)).then(
+      // [2026-11-29 11:18 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — nhóm năng lực bật CAKE_CORE_RUNTIME ⇒ đi qua lõi (span + số đo do lõi ghi, không ghi lại ở đây kẻo đếm đôi)
+      handler: (req) => (coreRuntimeOn(spec) ? viaCore(req) : withSpan(`action ${spec.id}`, { attributes: { 'bizcity.action': spec.id } }, () => runAction(req)).then(
         (r) => { metrics.actions.inc({ action: spec.id, result: 'ok', code: '' }); return r; },
-        (e: unknown) => { metrics.actions.inc({ action: spec.id, result: 'error', code: e instanceof AppError ? e.code : e instanceof z.ZodError ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR' }); throw e; }),
+        (e: unknown) => { metrics.actions.inc({ action: spec.id, result: 'error', code: e instanceof AppError ? e.code : e instanceof z.ZodError ? 'VALIDATION_ERROR' : 'INTERNAL_ERROR' }); throw e; })),
     });
+    // [2026-11-29 11:18 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — cùng bước chuẩn bị đầu vào như đường cũ, rồi chạy qua lõi
+    async function viaCore(req: FastifyRequest) {
+        const h = handlers[spec.id];
+        if (!h) throw cakeError('CAKE_NOT_ON_SERVER', `Máy chủ chưa có ${spec.id}.`);
+        const params = (req.params ?? {}) as Any;
+        const body = method === 'GET' ? coerceQuery(spec.input, (req.query ?? {}) as Any) : ((req.body ?? {}) as Any);
+        const input = spec.input.parse({ ...body, ...params }) as Any;
+        const { out, meta } = await runViaCore(spec, req, input, h).catch((e) => { throw fromKernel(e); });
+        return ok(spec.output.parse(out), meta as never);
+    }
     async function runAction(req: FastifyRequest) {
         const h = handlers[spec.id];
         if (!h) throw cakeError('CAKE_NOT_ON_SERVER', `Máy chủ chưa có ${spec.id}.`);
