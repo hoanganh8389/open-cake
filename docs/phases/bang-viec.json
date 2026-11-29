@@ -1,6 +1,6 @@
 {
   "schema": "bizcity_task_board@1",
-  "generated": "2026-11-28T14:48:20.844Z",
+  "generated": "2026-11-29T15:39:46.020Z",
   "phases": [
     {
       "name": "PHASE-001-KIEN-TRUC-TRUC-CONTACT-ID",
@@ -1002,7 +1002,7 @@
         },
         {
           "id": "S019-3",
-          "group": "Bị chặn",
+          "group": "Đang làm / có mã",
           "text": "open-core",
           "file": "docs/phases/PHASE-019-TACH-OPEN-CORE/CHECKLIST.md",
           "line": 11
@@ -1041,6 +1041,13 @@
           "text": "open-setup",
           "file": "docs/phases/PHASE-019-TACH-OPEN-CORE/CHECKLIST.md",
           "line": 16
+        },
+        {
+          "id": "S019-9",
+          "group": "Chưa làm",
+          "text": "cake",
+          "file": "docs/phases/PHASE-019-TACH-OPEN-CORE/CHECKLIST.md",
+          "line": 17
         }
       ]
     }
