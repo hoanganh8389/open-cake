@@ -47,10 +47,12 @@ describe.skipIf(!url)('bộ chuyển đổi: tải tệp nhị phân qua lõi', 
     const { rows: [ev] } = await sql(`SELECT action, object_type, after_data::text AS after FROM audit_logs WHERE idempotency_key = 'k-cau-tep-0001'`);
     expect(ev!.action).toBe('cake.file.upload');
     expect(ev!.object_type).toBe('cake.message.send');
-    expect(String(ev!.after)).toMatch(/"bin:sha256:[0-9a-f]{64}:\d+"/); // chỗ giữ, không phải mảng byte
+    // [2026-11-30 06:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 — lệnh ghi đưa lõi chỗ giữ của CẢ đầu vào ⇒ bằng chứng chỉ có băm (không byte, không tên tệp)
+    expect(JSON.parse(String(ev!.after))).toEqual({ input: { ref: expect.stringMatching(/^in:sha256:[0-9a-f]{64}$/) } });
     expect(String(ev!.after)).not.toContain('anh qua loi');
-    const { binaryStashSize } = await import('../src/core-bridge.js');
-    expect(binaryStashSize()).toBe(0); // bản cất đã dọn
+    expect(String(ev!.after)).not.toContain('qua-loi.jpg');
+    const { inputStashSize } = await import('../src/core-bridge.js');
+    expect(inputStashSize()).toBe(0); // bản cất đã dọn
   });
 
   it('gửi lại cùng tệp + cùng khoá ⇒ replayed; cùng khoá + tệp khác ⇒ IDEMPOTENCY_CONFLICT; lỗi cũng dọn bản cất', async () => {
@@ -60,7 +62,7 @@ describe.skipIf(!url)('bộ chuyển đổi: tải tệp nhị phân qua lõi', 
     expect(b.json().meta).toMatchObject({ replayed: true });
     expect(b.json().data.id).toBe(a.json().data.id);
     expect((await up(JPG, 'lan-1.jpg', 'k-cau-tep-0002')).json().error.code).toBe('IDEMPOTENCY_CONFLICT');
-    const { binaryStashSize } = await import('../src/core-bridge.js');
-    expect(binaryStashSize()).toBe(0);
+    const { inputStashSize } = await import('../src/core-bridge.js');
+    expect(inputStashSize()).toBe(0);
   });
 });

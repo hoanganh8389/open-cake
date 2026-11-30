@@ -39,7 +39,10 @@ describe.skipIf(!url)('bằng chứng mỗi lệnh ghi', () => {
     expect(ev.object_id).toBe(b.json().data.itemId);
     expect(ev.prev_hash).toBe(ra.hash); // chuỗi băm nối tiếp (trigger của nền)
     const { rows: [row] } = await q(`SELECT before_data, after_data FROM audit_logs WHERE id = ${rb.evidenceId}`);
-    expect(row).toEqual({ before_data: null, after_data: null }); // không lưu nội dung (PII)
+    // [2026-11-30 06:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 — không lưu nội dung (PII): đường cũ ghi null; qua lõi chỉ có chỗ giữ băm của đầu vào
+    expect(row!.before_data).toBeNull();
+    if (row!.after_data !== null) expect(row!.after_data).toEqual({ input: { ref: expect.stringMatching(/^in:sha256:[0-9a-f]{64}$/) } });
+    expect(JSON.stringify(row)).not.toContain('Váy hoa');
   });
 
   it('gửi lặp cùng khoá ⇒ replayed, không thêm bằng chứng; thất bại ⇒ một dòng result_ok=false', async () => {
