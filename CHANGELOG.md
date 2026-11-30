@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Thêm (PHASE-019 S019-3 B3 / S019-9: chân trang Open Silk)
+- 2026-11-30 — <!-- [2026-11-30 05:21 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B3 --> `GET /api/v1/meta/about` (action `core.meta.about` của lõi, công khai: chỉ số phiên bản Open Silk) và chân trang **"Open Silk phiên bản x"** ở góc dưới phải của web (`OpenSilkFooter` từ `@bizcity/web-shell` 0.7.1, R-UX-13). Số lấy từ gói lõi đang chạy thật; chế độ giả lập để trống.
+
 ### Đổi — PHÁ VỠ (PHASE-019 S019-3 B1: mã action theo khuôn Open Silk)
 - 2026-11-29 — <!-- [2026-11-29 10:53 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — chủ chốt "đổi hẳn" --> **26 mã action đổi gạch dưới → gạch nối** (`cake.catalog_item.create` → `cake.catalog-item.create`, `cake.order_request.save` → `cake.order-request.save`…), khớp `bizcity_action@1` và `ID_RE` của lõi; `ACTION_ID_RE` của hợp đồng nay chỉ nhận gạch nối. **Phá vỡ** với bên gọi theo **mã** (MCP, công cụ ngoài) — theo STD-ACT-6 đây là thay đổi lớn của module, cần nâng phiên bản ở lần phát hành tới. **Không đổi:** đường REST, phong bì, tên sự kiện (`bizcity.cake.order_request.saved`… theo `bizcity_event@1`).
   - Dữ liệu cũ: dòng `audit_logs` giữ nguyên tên cũ (bảng có chuỗi băm); báo cáo gộp tên qua `LEGACY_ACTION_IDS` / `actionIdAliases()` (`@open-cake/contracts`).

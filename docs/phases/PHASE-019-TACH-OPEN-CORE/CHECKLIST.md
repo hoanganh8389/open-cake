@@ -14,4 +14,4 @@
 | S019-6 | open-core | ☐ |
 | S019-7 | cake | ☐ |
 | S019-8 | open-setup | ☐ |
-| S019-9 | cake | ☐ |
+| S019-9 | cake | ◐ |
