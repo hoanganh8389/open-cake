@@ -61,6 +61,8 @@ services:
       CAKE_OKT_API_KEY: "${CAKE_OKT_API_KEY:-}"
       LOG_DIR: /app/logs
       CAKE_DEV_AUTH: "${CAKE_DEV_AUTH:-0}"
+      # [2026-11-29 11:27 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — action ĐỌC qua lõi; mặc định trong mã vẫn là đường cũ nếu biến trống
+      CAKE_CORE_RUNTIME: "${CAKE_CORE_RUNTIME:-reads}"
       WP_SSO_SECRET: "${WP_SSO_SECRET:-}"
       WP_SSO_TENANT: "${WP_SSO_TENANT:-hoa-mai}"
       WP_SSO_LOGIN_URL: "${WP_SSO_LOGIN_URL:-}"
