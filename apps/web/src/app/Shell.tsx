@@ -8,6 +8,8 @@ import { useState, type ReactNode } from 'react';
 import { channelList } from '@open-cake/contracts';
 import { useActionClient, useQueryAction } from '@open-cake/action-client';
 import { AccountAvatar, ChannelDot, CHANNEL_LABEL, Ic, cx } from '@open-cake/ui-kit';
+import { OpenSilkFooter } from '@bizcity/web-shell/footer';
+import { coreCall } from './core-call.js';
 import { go } from './route.js';
 import { useTenantName } from './permissions.js';
 import { t } from '../i18n/index.js';
@@ -89,13 +91,15 @@ function TitleBar() {
 }
 
 export function Shell({ screen, account, children }: { screen: string; account: string | null; children: ReactNode }) {
+  // [2026-11-30 05:17 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B3 — R-UX-13: chân trang chung của Open Silk ("Open Silk phiên bản x", nhỏ, dưới cùng bên phải) — thêm một hàng lưới
   return (
-    <div className="app">
+    <div className="app" style={{ gridTemplateRows: '48px 1fr auto' }}>
       <TitleBar />
       <div className="body">
         <Rail screen={screen} account={account} />
         <main className="main">{children}</main>
       </div>
+      <OpenSilkFooter call={coreCall} />
     </div>
   );
 }

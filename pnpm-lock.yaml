@@ -79,6 +79,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bizcity/web-shell':
+        specifier: https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-web-shell-0.7.1.tgz
+        version: https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-web-shell-0.7.1.tgz(react@18.3.1)
       '@open-cake/action-client':
         specifier: workspace:*
         version: link:../../packages/action-client
@@ -398,6 +401,12 @@ packages:
   '@bizcity/platform@https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-platform-0.7.1.tgz':
     resolution: {tarball: https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-platform-0.7.1.tgz}
     version: 0.7.1
+
+  '@bizcity/web-shell@https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-web-shell-0.7.1.tgz':
+    resolution: {tarball: https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-web-shell-0.7.1.tgz}
+    version: 0.7.1
+    peerDependencies:
+      react: 18.3.1
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -2302,6 +2311,10 @@ snapshots:
     transitivePeerDependencies:
       - pg-native
       - supports-color
+
+  '@bizcity/web-shell@https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-web-shell-0.7.1.tgz(react@18.3.1)':
+    dependencies:
+      react: 18.3.1
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
