@@ -35,8 +35,7 @@ import { registerDiagnostics } from './care/diagnose.js'; // [2026-11-26 02:10 P
 import { cakeLoggerOptions, genReqId, registerObservability } from './observability.js';
 import { installProcessHandlers } from '@bizcity/platform/core/logger';
 import { initTracing, shutdownTracing } from '@bizcity/platform/core/tracing';
-import { runAction } from '@bizcity/platform/core/actions';
-import { aboutMetaAction } from '@bizcity/platform/core/about';
+import { coreRoutes, mountCoreReads } from './core-reads.js';
 
 export const VERSION = '0.1.0';
 
@@ -73,10 +72,9 @@ export async function buildApp(opts: { tenant?: string; logger?: boolean; hub?: 
   // [2026-11-30 05:14 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B3 — GET /api/v1/meta/about = action core.meta.about CỦA LÕI (R-UX-13): chân trang web đọc số phiên bản
   //   Open Silk thật đang chạy, không app nào tự ghép chuỗi. Route public ⇒ lõi trả phần công khai { openSilk: { version } }.
   //   Tự đăng ký (không mountActions): Fastify của cake không có bộ kiểm schema zod của lõi; action vẫn chạy bằng runAction của lõi.
-  app.get('/api/v1/meta/about', { config: { public: true } }, async (req) => {
-    const r = await runAction(aboutMetaAction, {}, { auth: req.auth, requestId: String(req.id) });
-    return { ok: true, data: r.data };
-  });
+  // [2026-11-30 10:36 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 — about + Bàn soi (core.inspect.*) gắn chung qua mountCoreReads; bảng tuyến cho action-client của web
+  mountCoreReads(app);
+  app.get('/api/v1/system/core-routes', { config: { public: true } }, async () => ({ ok: true, data: coreRoutes() }));
   registerIngress(app, opts.hub);
   registerClientErrors(app);
   registerPosEvents(app);
