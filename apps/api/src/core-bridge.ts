@@ -22,6 +22,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { FastifyRequest } from 'fastify';
+import { z } from 'zod';
 import { defineAction, runAction, type ActionContext, type AnyActionDef } from '@bizcity/platform/core/actions';
 import { authOf } from '@bizcity/platform/core/auth';
 import { db } from '@bizcity/platform/db/client';
@@ -57,10 +58,51 @@ export function cakeInputHash(input: Any): string {
 
 const SIDE_EFFECT: Record<string, 'masterdata' | 'documents' | 'settings' | 'external'> = { 'cake.catalog': 'masterdata' };
 
+// [2026-11-30 12:21 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 — trường NHỊ PHÂN (tải tệp ≤ 26 MB) qua lõi: lõi stringify cả đầu vào ở ba chỗ (băm, khoá, bằng chứng)
+//   ⇒ tệp 12 MB quá thời gian. Thay byte bằng chỗ giữ THEO NỘI DUNG trước khi vào lõi; byte cất tạm theo băm, handler nhận lại byte thật.
+//   Chỗ giữ theo nội dung ⇒ gửi lại cùng tệp ra cùng băm (chống gửi lặp đúng); bằng chứng không chứa nội dung tệp.
+const BIN_RE = /^bin:sha256:([0-9a-f]{64}):\d+$/;
+const stash = new Map<string, { bytes: Uint8Array; refs: number }>();
+const binOf = (bytes: Uint8Array): string => {
+  const hex = createHash('sha256').update(bytes).digest('hex');
+  const got = stash.get(hex);
+  if (got) got.refs++; else stash.set(hex, { bytes, refs: 1 });
+  return `bin:sha256:${hex}:${bytes.length}`;
+};
+const release = (ph: string): void => {
+  const hex = BIN_RE.exec(ph)?.[1];
+  const got = hex ? stash.get(hex) : undefined;
+  if (got && --got.refs <= 0) stash.delete(hex!);
+};
+/** Đầu vào có byte ⇒ bản cho lõi (chỗ giữ) + danh sách chỗ giữ để gỡ sau. Không có byte ⇒ null. */
+export function swapBinaries(input: Any): { input: Any; placeholders: string[] } | null {
+  const keys = Object.keys(input).filter((k) => input[k] instanceof Uint8Array);
+  if (!keys.length) return null;
+  const out: Any = { ...input };
+  const placeholders = keys.map((k) => (out[k] = binOf(input[k] as Uint8Array)));
+  return { input: out, placeholders };
+}
+/** Trả byte thật về cho handler. */
+export function restoreBinaries(input: Any): Any {
+  let out: Any | null = null;
+  for (const [k, v] of Object.entries(input)) {
+    const hex = typeof v === 'string' ? BIN_RE.exec(v)?.[1] : undefined;
+    const got = hex ? stash.get(hex) : undefined;
+    if (got) (out ??= { ...input })[k] = got.bytes;
+  }
+  return out ?? input;
+}
+export const binaryStashSize = (): number => stash.size;
+
 const defs = new Map<string, AnyActionDef>();
-/** ActionSpec + handler ⇒ defineAction của lõi (một lần mỗi mã). */
-export function specToAction(spec: ActionSpec, h: Handler): AnyActionDef {
-  const had = defs.get(spec.id);
+/**
+ * ActionSpec + handler ⇒ defineAction của lõi (một lần mỗi mã và mỗi kiểu đầu vào).
+ * binary = true: đầu vào mang chỗ giữ thay byte ⇒ lõi nhận schema bản ghi chung (route vừa kiểm ĐÚNG spec.input ngay trước khi gọi lõi);
+ * mọi action khác lõi kiểm lại bằng chính spec.input.
+ */
+export function specToAction(spec: ActionSpec, h: Handler, binary = false): AnyActionDef {
+  const k = binary ? `${spec.id}#bin` : spec.id;
+  const had = defs.get(k);
   if (had) return had;
   const write = spec.kind === 'command';
   const def = defineAction({
@@ -68,11 +110,11 @@ export function specToAction(spec: ActionSpec, h: Handler): AnyActionDef {
     effect: write ? 'write' : 'read',
     idempotency: write && spec.idempotent ? 'required' : 'natural',
     ...(write ? { sideEffects: [SIDE_EFFECT[spec.capability] ?? 'documents'] } : {}),
-    input: spec.input as never, output: spec.output as never, expose: {},
+    input: (binary ? z.record(z.unknown()) : spec.input) as never, output: spec.output as never, expose: {},
     evidence: { objectType: spec.capability, objectId: (i: Any, o: unknown) => objectIdOf(i, o) ?? undefined },
     async handler(ctx: ActionContext, input: Any) {
       let out: unknown;
-      try { out = await h(cakeCtx(ctx), input); } catch (e) { throw fromKernel(e); }
+      try { out = await h(cakeCtx(ctx), binary ? restoreBinaries(input) : input); } catch (e) { throw fromKernel(e); }
       if (write) await notifyChanged(ctx.data.tx, ctx.tenant.id, [spec.capability]);
       if (typeof out === 'object' && out !== null && PAGED in out) {
         for (const [k, v] of Object.entries((out as Paged).meta)) ctx.meta(k, v);
@@ -81,7 +123,7 @@ export function specToAction(spec: ActionSpec, h: Handler): AnyActionDef {
       return out;
     },
   } as never) as AnyActionDef;
-  defs.set(spec.id, def);
+  defs.set(k, def);
   return def;
 }
 
@@ -96,7 +138,14 @@ export async function runViaCore(spec: ActionSpec, req: FastifyRequest, input: A
       .where('tenant_id', '=', auth.tenantId).where('action_id', 'in', actionIdAliases(spec.id)).where('idem_key', '=', key).executeTakeFirst();
     if (cu && cu.request_hash === cakeInputHash(input)) return { out: cu.response, meta: { replayed: true } };
   }
-  const res = await runAction(specToAction(spec, h), input, { auth, requestId: String(req.id), ...(key ? { idempotencyKey: key } : {}) });
+  // [2026-11-30 12:21 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 — byte ⇒ chỗ giữ trước khi vào lõi, gỡ bản cất khi xong (kể cả khi lỗi)
+  const sw = swapBinaries(input);
+  let res: Awaited<ReturnType<typeof runAction>>;
+  try {
+    res = await runAction(specToAction(spec, h, !!sw), sw ? sw.input : input, { auth, requestId: String(req.id), ...(key ? { idempotencyKey: key } : {}) });
+  } finally {
+    for (const ph of sw?.placeholders ?? []) release(ph);
+  }
   const { requestId: _r, idempotency, receipt, dryRun: _d, ...rest } = (res.meta ?? {}) as Record<string, unknown>;
   const meta: Record<string, unknown> = { ...rest, ...(idempotency === 'replayed' ? { replayed: true } : {}), ...(receipt ? { receipt } : {}) };
   return { out: res.data, meta: Object.keys(meta).length ? meta : undefined };
