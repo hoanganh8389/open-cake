@@ -11,7 +11,7 @@
     "preview": "vite preview --port 4173 --strictPort"
   },
   "dependencies": {
-    "@bizcity/web-shell": "https://github.com/hoanganh8389/open-silk/releases/download/v0.7.1/bizcity-web-shell-0.7.1.tgz",
+    "@bizcity/web-shell": "https://github.com/hoanganh8389/open-silk/releases/download/v0.7.2/bizcity-web-shell-0.7.2.tgz",
     "@open-cake/action-client": "workspace:*",
     "@open-cake/contracts": "workspace:*",
     "@open-cake/ui-kit": "workspace:*",

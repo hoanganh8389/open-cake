@@ -9,9 +9,23 @@ import { channelList } from '@open-cake/contracts';
 import { useActionClient, useQueryAction } from '@open-cake/action-client';
 import { AccountAvatar, ChannelDot, CHANNEL_LABEL, Ic, cx } from '@open-cake/ui-kit';
 import { OpenSilkFooter } from '@bizcity/web-shell/footer';
+// [2026-11-30 10:37 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 — thanh Bàn soi của Open Silk cắm vào khe công khai shell:footer:before (web-shell 0.7.2)
+import { Slot } from '@bizcity/web-shell/slots';
+import { registerInspectorBar } from '@bizcity/web-shell/inspector-bar';
+import { InspectorStyles } from '@bizcity/web-shell/inspector-css';
 import { coreCall } from './core-call.js';
 import { go } from './route.js';
-import { useTenantName } from './permissions.js';
+import { useCan, useTenantName } from './permissions.js';
+
+registerInspectorBar(); // một lần mỗi trang; thanh chỉ vẽ khi Shell đặt khe (máy chủ thật + quyền devtools:read)
+
+/** Khe trên chân trang: chỉ khi có máy chủ thật và người dùng có quyền devtools:read (vai Nhà phát triển). Bàn soi tắt ⇒ thanh tự ẩn. */
+function DevSlot() {
+  const client = useActionClient();
+  const can = useCan('devtools:read');
+  if (client.kind === 'mock' || !can) return null;
+  return <><InspectorStyles /><Slot name="shell:footer:before" ctx={{ call: coreCall }} /></>;
+}
 import { t } from '../i18n/index.js';
 
 const NAV = [
@@ -93,12 +107,13 @@ function TitleBar() {
 export function Shell({ screen, account, children }: { screen: string; account: string | null; children: ReactNode }) {
   // [2026-11-30 05:17 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B3 — R-UX-13: chân trang chung của Open Silk ("Open Silk phiên bản x", nhỏ, dưới cùng bên phải) — thêm một hàng lưới
   return (
-    <div className="app" style={{ gridTemplateRows: '48px 1fr auto' }}>
+    <div className="app" style={{ gridTemplateRows: '48px 1fr auto auto' }}>
       <TitleBar />
       <div className="body">
         <Rail screen={screen} account={account} />
         <main className="main">{children}</main>
       </div>
+      <DevSlot />
       <OpenSilkFooter call={coreCall} />
     </div>
   );

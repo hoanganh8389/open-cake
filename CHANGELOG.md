@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Thêm (PHASE-019 S019-9: Bàn soi của Open Silk)
+- 2026-11-30 — <!-- [2026-11-30 10:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 --> gói lõi và `@bizcity/web-shell` lên **0.7.2**. Thanh **Bàn soi** (thời gian lượt, SQL, đệm, lỗi, cây span, ô Môi trường) dưới cùng web cho người có quyền `devtools:read`, khi máy chủ bật `INSPECTOR=dev`; tắt ⇒ không hiện gì. API gắn các action đọc của lõi (`core.meta.about`, `core.inspect.*`) qua `apps/api/src/core-reads.ts`, thêm `GET /api/v1/system/core-routes` (bảng tuyến cho web).
+
 ### Thêm (PHASE-019 S019-3 B3 / S019-9: chân trang Open Silk)
 - 2026-11-30 — <!-- [2026-11-30 05:21 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B3 --> `GET /api/v1/meta/about` (action `core.meta.about` của lõi, công khai: chỉ số phiên bản Open Silk) và chân trang **"Open Silk phiên bản x"** ở góc dưới phải của web (`OpenSilkFooter` từ `@bizcity/web-shell` 0.7.1, R-UX-13). Số lấy từ gói lõi đang chạy thật; chế độ giả lập để trống.
 
