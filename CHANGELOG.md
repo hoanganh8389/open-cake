@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Đổi (phụ thuộc)
+- 2026-12-01 — <!-- [2026-12-01 02:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 — lõi 0.7.4 --> gói lõi Open Silk (`@bizcity/contracts`, `@bizcity/platform`) 0.7.3 → **0.7.4** và `@bizcity/web-shell` 0.7.2 → **0.7.4**. Không migration mới, `fastify` giữ 5.12.8. Chân trang nay hiện đúng phiên bản gói lõi đang chạy.
+
 ### Thêm (PHASE-019 S019-9: Bàn soi của Open Silk)
 - 2026-11-30 — <!-- [2026-11-30 10:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 --> gói lõi và `@bizcity/web-shell` lên **0.7.2**. Thanh **Bàn soi** (thời gian lượt, SQL, đệm, lỗi, cây span, ô Môi trường) dưới cùng web cho người có quyền `devtools:read`, khi máy chủ bật `INSPECTOR=dev`; tắt ⇒ không hiện gì. API gắn các action đọc của lõi (`core.meta.about`, `core.inspect.*`) qua `apps/api/src/core-reads.ts`, thêm `GET /api/v1/system/core-routes` (bảng tuyến cho web).
 
