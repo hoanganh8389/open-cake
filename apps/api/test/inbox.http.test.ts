@@ -88,7 +88,7 @@ describe.skipIf(!url)('cổng nhận Hub + hộp thư / danh bạ trên Postgres
     await c.call(conversationAssign, { conversationId: khoa.conversationId, userId: me }); // "của tôi" = người đăng nhập
     expect((await c.call(conversationList, { filter: 'mine', limit: 50 })).data.map((v) => v.conversationId)).toEqual([khoa.conversationId]);
     // ghép theo TÊN bị chặn ở cả hai lớp: hợp đồng phía web (trước khi gửi) và máy chủ (gọi thẳng, bỏ qua web)
-    await expect(c.call(contactMerge, { contactId: khoa.contactId, intoContactId: huong.contactId, proof: { kind: 'name' } } as never)).rejects.toThrow(/received 'name'/);
+    await expect(c.call(contactMerge, { contactId: khoa.contactId, intoContactId: huong.contactId, proof: { kind: 'name' } } as never)).rejects.toThrow(/"code": "invalid_value"[\s\S]*"path": \[\s*"proof",\s*"kind"/); // [2026-12-07 12:30 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — zod 4: lời báo đổi (invalid_value ở proof.kind), ý giữ nguyên
     const raw = await app.inject({ method: 'POST', url: `/api/v1/contacts/${khoa.contactId}/merge`, payload: { intoContactId: huong.contactId, proof: { kind: 'name' } }, headers: { authorization: `Bearer ${token}` } });
     expect([raw.statusCode, raw.json().error.code]).toEqual([400, 'VALIDATION_ERROR']);
     const before = (await c.call(contactList, { sort: 'name', page: 1, pageSize: 50 })).meta?.total as number;

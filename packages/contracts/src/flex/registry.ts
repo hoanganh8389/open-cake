@@ -43,7 +43,7 @@ export const RecordTypeSpecSchema = z.object({
   titleField: z.string(),
   listColumns: z.array(z.string()).min(1),
   permissions: z.object({ xem: z.string(), lap: z.string(), sua: z.string(), xoa: z.string() }),
-  links: z.object({ contact: z.boolean().default(false), document: z.boolean().default(false) }).default({}),
+  links: z.object({ contact: z.boolean().default(false), document: z.boolean().default(false) }).default({ contact: false, document: false }), // [2026-12-07 12:30 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — zod 4.6.7 cùng lõi 0.8 (lõi nhận ZodError bằng instanceof: hai bản zod ⇒ lỗi kiểm thành 500)
 }).superRefine((r, ctx) => {
   const keys = new Set(r.fields.map((f) => f.key));
   if (!keys.has(r.titleField)) ctx.addIssue({ code: 'custom', message: `titleField ${r.titleField} không có trong fields` });

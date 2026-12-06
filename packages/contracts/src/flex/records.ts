@@ -14,7 +14,7 @@ const fieldSchema = (f: FieldSpec): z.ZodTypeAny => {
     case 'int': return z.coerce.number().int(`${f.label} phải là số nguyên`);
     case 'bool': return z.boolean();
     case 'date': return z.string().regex(/^\d{4}-\d{2}-\d{2}$/, `${f.label} dạng YYYY-MM-DD`);
-    case 'enum': return z.enum(f.options as [string, ...string[]], { errorMap: () => ({ message: `${f.label}: chọn một giá trị trong danh sách` }) });
+    case 'enum': return z.enum(f.options as [string, ...string[]], { error: () => `${f.label}: chọn một giá trị trong danh sách` });
     case 'string[]': return z.array(z.string().trim().min(1)).max(50);
     case 'json': return z.unknown();
   }
@@ -35,7 +35,7 @@ export const RecordSchema = z.object({
   type: RecordTypeKey,
   title: z.string(),
   status: z.enum(['active', 'archived']),
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
   updatedAt: z.string().datetime({ offset: true }),
   updatedBy: z.string(),
 });
@@ -49,13 +49,13 @@ export const recordList = defineActionSpec({
 });
 export const recordCreate = defineActionSpec({
   id: 'core.record.create', capability: 'cake.flex', title: 'Tạo bản ghi', kind: 'command',
-  input: z.object({ type: RecordTypeKey, data: z.record(z.unknown()) }), output: RecordSchema,
+  input: z.object({ type: RecordTypeKey, data: z.record(z.string(), z.unknown()) }), output: RecordSchema,
   permission: 'core:records-lap', risk: 'low', idempotent: true, emits: ['bizcity.core.record.created'], reasons: ['CAKE_RECORD_TYPE_UNKNOWN'],
   expose: { rest: 'POST /api/v1/records', ui: true },
 });
 export const recordUpdate = defineActionSpec({
   id: 'core.record.update', capability: 'cake.flex', title: 'Sửa bản ghi', kind: 'command',
-  input: z.object({ recordId: z.string(), data: z.record(z.unknown()) }), output: RecordSchema,
+  input: z.object({ recordId: z.string(), data: z.record(z.string(), z.unknown()) }), output: RecordSchema,
   permission: 'core:records-sua', risk: 'low', idempotent: true, emits: ['bizcity.core.record.updated'],
   expose: { rest: 'PATCH /api/v1/records/:recordId', ui: true },
 });

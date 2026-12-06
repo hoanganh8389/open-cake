@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Đổi (lõi Open Silk 0.8.0-beta.8 — bỏ bản chép `ensureAppRole`, ca `cll:0001`)
+
+- 2026-12-07 — <!-- [2026-12-07 12:45 AM Johnny Chu - Chu Hoàng Anh] CLL-06 --> Gói lõi `@bizcity/*` 0.7.4 → **0.8.0-beta.8** (tarball của bản phát hành). Hàm tự viết `ensureAppRole` bị xoá: job migrate và `freshDb` của test gọi `ensureRuntimeRole` của lõi (`@bizcity/platform/db/runtime-role`, open-silk ADR-0013), vẫn theo `CAKE_APP_ROLE`. Cùng quyền như cũ; thêm: kiểm tên trước khi kết nối, câu lệnh dựng bằng `format('%I')`, từ chối vai có sẵn là superuser / BYPASSRLS.
+- Cùng lõi: `zod` 3.25.76 → 4.6.7 và `kysely` 0.27.4 → 0.28.20 (bản lõi dùng; lõi nhận lỗi kiểm bằng `instanceof ZodError` — hai bản zod làm lỗi kiểm đầu vào thành 500, hai bản kysely làm sai kiểu `Db`). Sửa theo zod 4: `z.record` có khoá, `z.partialRecord` cho số tin theo kênh, `IdentityKeyBaseSchema` (refine không còn bọc), `ZodPipe` thay `ZodEffects`, mặc định đủ trường, lời báo lỗi trong một test.
+- Kiểm: typecheck, 209 / 209 test (Postgres thật), `web:build` đạt; `selfcheck` 8 / 9 như `main` (SC-CAKE-WEB-1 có sẵn).
+
+
 ### Tài liệu (CLL-06 — sổ học năng lực)
 
 - 2026-12-06 — **Sổ học năng lực: quan sát đầu tiên `open-cake:obs-0001`** (db.runtime-role; <!-- [2026-12-06 09:24 PM Johnny Chu - Chu Hoàng Anh] CLL-06 -->): hàm `ensureAppRole` (`apps/api/src/migrate.ts`) trùng gần nguyên văn với open-kiot. Chủ dự án duyệt ca `cll:0001` (CAP-3) ở bizcity-platform; hướng xử lý: ADR-0013 của open-silk: `migrate({ runtimeRole })`; khi lên bản lõi có điểm này, xoá `ensureAppRole`. Chép khối "Lõi trước" + ô "Lõi hay app?" bản `bizcity_core_first@1` 1.3 (thêm dòng CLL; tra lõi bằng `open-silk/tools/tim-loi.mjs`). Chỉ tài liệu, không đổi mã.

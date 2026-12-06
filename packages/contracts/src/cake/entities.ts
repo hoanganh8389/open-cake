@@ -131,6 +131,6 @@ export const ContactStateSchema = z.object({
   lastInAt: iso.nullable(),
   lastOutAt: iso.nullable(),
   unanswered: z.boolean(),
-  channels: z.record(ChannelSchema, z.number().int().min(0)),
+  channels: z.partialRecord(ChannelSchema, z.number().int().min(0)), // zod 4: z.record(enum, …) đòi đủ mọi kênh — bản ghi chỉ có kênh đã dùng
 });
 export type ContactState = z.infer<typeof ContactStateSchema>;
