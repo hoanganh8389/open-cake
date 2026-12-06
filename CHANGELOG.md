@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Tài liệu (CLL-06 — sổ học năng lực)
+
+- 2026-12-06 — **Sổ học năng lực: quan sát đầu tiên `open-cake:obs-0001`** (db.runtime-role; <!-- [2026-12-06 09:24 PM Johnny Chu - Chu Hoàng Anh] CLL-06 -->): hàm `ensureAppRole` (`apps/api/src/migrate.ts`) trùng gần nguyên văn với open-kiot. Chủ dự án duyệt ca `cll:0001` (CAP-3) ở bizcity-platform; hướng xử lý: ADR-0013 của open-silk: `migrate({ runtimeRole })`; khi lên bản lõi có điểm này, xoá `ensureAppRole`. Chép khối "Lõi trước" + ô "Lõi hay app?" bản `bizcity_core_first@1` 1.3 (thêm dòng CLL; tra lõi bằng `open-silk/tools/tim-loi.mjs`). Chỉ tài liệu, không đổi mã.
+
 ### Đổi (phụ thuộc)
 - 2026-12-01 — <!-- [2026-12-01 02:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 — lõi 0.7.4 --> gói lõi Open Silk (`@bizcity/contracts`, `@bizcity/platform`) 0.7.3 → **0.7.4** và `@bizcity/web-shell` 0.7.2 → **0.7.4**. Không migration mới, `fastify` giữ 5.12.8. Chân trang nay hiện đúng phiên bản gói lõi đang chạy.
 
