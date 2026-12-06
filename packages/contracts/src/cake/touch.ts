@@ -3,7 +3,7 @@
 // [2026-11-24 03:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-002 — S002-5: bizcity_touch@1 (docs/contracts/BIZCITY-TOUCH-v1.md 0.1.0-draft) — Cell → Hub → Cake.
 //   Thân KHÔNG được có contactId / tenantId / siteId / bí mật (strict ở gốc).
 import { z } from 'zod';
-import { AccountChannelSchema, ChannelSchema, IdentityKeySchema } from './channel.js';
+import { AccountChannelSchema, ChannelSchema, IdentityKeyBaseSchema, IdentityKeySchema } from './channel.js';
 import { AnchorSchema, AttachmentSchema, DeliverySchema, MentionSchema, QuoteSchema } from './entities.js';
 
 export const TOUCH_TYPES = [
@@ -38,7 +38,7 @@ export const TouchSchema = z.object({
     info: ThreadInfoSchema.optional(),
   }).strict(),
   sender: z.intersection(
-    IdentityKeySchema.innerType().omit({ channel: true }),
+    IdentityKeyBaseSchema.omit({ channel: true }),
     z.object({ displayName: z.string().nullable(), avatarRef: z.string().nullable() }),
   ).nullable(), // account.status không có người gửi
   direction: z.enum(['inbound', 'outbound']),

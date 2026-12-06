@@ -52,12 +52,12 @@ export function newUlid(now = Date.now()): string {
 /** Ép chuỗi query về đúng kiểu theo schema (số, đúng-sai); trường khác để nguyên cho zod kiểm. */
 function coerceQuery(schema: z.ZodTypeAny, q: Any): Any {
   let s: z.ZodTypeAny = schema;
-  while (s instanceof z.ZodEffects) s = s.innerType();
+  while (s instanceof z.ZodPipe) s = s.in as z.ZodTypeAny; // [2026-12-07 12:30 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — zod 4.6.7 cùng lõi 0.8: transform là ZodPipe, refine không bọc
   if (!(s instanceof z.ZodObject)) return q;
   const out: Any = {};
   for (const [k, v] of Object.entries(q)) {
     let f = s.shape[k] as z.ZodTypeAny | undefined;
-    while (f && (f instanceof z.ZodOptional || f instanceof z.ZodDefault || f instanceof z.ZodNullable)) f = f instanceof z.ZodDefault ? f.removeDefault() : f.unwrap();
+    while (f && (f instanceof z.ZodOptional || f instanceof z.ZodDefault || f instanceof z.ZodNullable)) f = f.unwrap() as z.ZodTypeAny;
     out[k] = f instanceof z.ZodNumber ? Number(v) : f instanceof z.ZodBoolean ? v === 'true' : v;
   }
   return out;

@@ -55,7 +55,8 @@ export function useForceRead<S extends ActionSpec>(spec: S, input: ActionInput<S
   const [pending, setPending] = useState(false);
   const run = async () => {
     setPending(true);
-    try { qc.setQueryData(queryKeyOf(spec, input), await client.call(spec, { ...input, ...forced })); } finally { setPending(false); }
+    // [2026-12-07 12:30 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — zod 4: kiểu input generic không còn suy ra là object ⇒ ép kiểu khi trộn
+    try { qc.setQueryData(queryKeyOf(spec, input), await client.call(spec, { ...(input as object), ...(forced as object) } as ActionInput<S>)); } finally { setPending(false); }
   };
   return { run, pending };
 }

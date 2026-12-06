@@ -62,12 +62,14 @@ export const ProofSchema = z.object({
 });
 export type Proof = z.infer<typeof ProofSchema>;
 
-/** Một danh tính kênh: (channel, scope, externalId) — kiểm scope đúng loại theo kênh. */
-export const IdentityKeySchema = z.object({
+// [2026-12-07 12:30 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — zod 4.6.7 cùng lõi 0.8: zod 4 không bọc refine (không còn .innerType()) ⇒ tách phần đối tượng để touch.ts .omit được.
+export const IdentityKeyBaseSchema = z.object({
   channel: ChannelSchema,
   scope: ScopeSchema,
   externalId: z.string().min(1).max(200),
-}).superRefine((v, ctx) => {
+});
+/** Một danh tính kênh: (channel, scope, externalId) — kiểm scope đúng loại theo kênh. */
+export const IdentityKeySchema = IdentityKeyBaseSchema.superRefine((v, ctx) => {
   if (!SCOPE_RULE[v.channel].test(v.scope)) {
     ctx.addIssue({ code: 'custom', path: ['scope'], message: `scope "${v.scope}" không hợp với kênh ${v.channel}` });
   }

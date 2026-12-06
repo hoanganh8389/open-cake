@@ -107,7 +107,7 @@ export const contactList = defineActionSpec({
 export const contactGet = defineActionSpec({
   id: 'cake.contact.get', capability: 'cake.contact.read', title: 'Hồ sơ khách', kind: 'query',
   input: z.object({ contactId: ContactIdSchema }),
-  output: z.object({ contact: ContactSchema, state: ContactStateSchema, identities: z.array(IdentitySchema), links: z.array(ContactLinkSchema), meta: z.record(z.unknown()) }),
+  output: z.object({ contact: ContactSchema, state: ContactStateSchema, identities: z.array(IdentitySchema), links: z.array(ContactLinkSchema), meta: z.record(z.string(), z.unknown()) }),
   permission: 'cake:contacts-xem', risk: 'read', expose: { rest: 'GET /api/v1/contacts/:contactId', mcp: 'read', ui: true },
 });
 export const contactTimeline = defineActionSpec({

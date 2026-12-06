@@ -27,7 +27,7 @@ export const ShipToSchema = z.object({ name: z.string().trim().min(1).max(120), 
 export const OrderLineSchema = z.object({
   line: z.number().int().min(1), itemId: Ulid, sku: z.string(), name: z.string(), uom: z.string(), qty: z.number().positive(), price: z.number().min(0), amount: z.number().min(0),
 });
-export const OrderEventSchema = z.object({ type: z.string(), at: Iso, data: z.record(z.unknown()) });
+export const OrderEventSchema = z.object({ type: z.string(), at: Iso, data: z.record(z.string(), z.unknown()) });
 export const OrderRequestSchema = z.object({
   orderRequestId: Ulid,
   /** Mã ngắn để đọc: `YC-` + 6 ký tự cuối của id. */

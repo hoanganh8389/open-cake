@@ -9,25 +9,15 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { runMigrations, type MigrationSource } from '@bizcity/platform/db/migrate';
 import { PLATFORM_MIGRATIONS_DIR } from '@bizcity/platform/db/paths';
+import { ensureRuntimeRole } from '@bizcity/platform/db/runtime-role';
 import { CAKE_RECORD_TYPES } from '@open-cake/contracts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CAKE_MIGRATIONS_DIR = process.env.CAKE_MIGRATIONS_DIR || path.resolve(here, '../../../db/migrations');
 export const MIGRATION_SOURCES: MigrationSource[] = [{ name: 'platform', dir: PLATFORM_MIGRATIONS_DIR }, { name: 'cake', dir: CAKE_MIGRATIONS_DIR }];
 
-/** Tạo / cấp lại vai ứng dụng (chạy lại an toàn). Vai không đăng nhập: tài khoản kết nối SET ROLE sang (DB_SET_ROLE). */
-export async function ensureAppRole(connectionString: string, role: string): Promise<void> {
-  if (!/^[a-z_][a-z0-9_]{1,62}$/.test(role)) throw new Error(`Tên vai CSDL không hợp lệ: ${role}`);
-  const c = new pg.Client({ connectionString }); await c.connect();
-  try {
-    await c.query(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${role}') THEN CREATE ROLE ${role} NOLOGIN NOSUPERUSER NOBYPASSRLS; END IF; END $$`);
-    await c.query(`GRANT ${role} TO CURRENT_USER`); // tài khoản kết nối được SET ROLE sang
-    await c.query(`GRANT USAGE ON SCHEMA public TO ${role}`);
-    await c.query(`GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO ${role}`);
-    await c.query(`GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${role}`);
-    await c.query(`GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO ${role}`);
-  } finally { await c.end(); }
-}
+// [2026-12-07 12:04 AM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0001, open-silk ADR-0013) — bỏ bản chép ensureAppRole: lõi (0.8.0-beta.8) cấp vai chạy bằng ensureRuntimeRole
+//   (@bizcity/platform/db/runtime-role — cùng quyền như cũ, kiểm tên trước khi kết nối, dựng câu bằng format('%I'), từ chối vai superuser / BYPASSRLS có sẵn).
 
 // [2026-11-25 09:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — sổ loại bản ghi lớp mềm (record_types, không theo đơn vị) chép từ registry trong mã sau mỗi lần migrate — records có khoá ngoại tới đây.
 //   Loại bỏ khỏi mã ⇒ 'retired' (bản ghi cũ vẫn đọc được), không xoá. Chạy lại an toàn.
@@ -49,6 +39,6 @@ if (process.argv[1]?.endsWith('migrate.js')) {
   const applied = await runMigrations(console.log, { sources: MIGRATION_SOURCES });
   console.log(applied.length ? `Đã áp ${applied.length} migration.` : 'Cơ sở dữ liệu đã mới nhất.');
   await syncRecordTypes(process.env.DATABASE_URL!);
-  if (process.env.CAKE_APP_ROLE) { await ensureAppRole(process.env.DATABASE_URL!, process.env.CAKE_APP_ROLE); console.log(`Vai ứng dụng: ${process.env.CAKE_APP_ROLE}`); }
+  if (process.env.CAKE_APP_ROLE) { await ensureRuntimeRole(process.env.DATABASE_URL!, process.env.CAKE_APP_ROLE); console.log(`Vai ứng dụng: ${process.env.CAKE_APP_ROLE}`); }
   process.exit(0);
 }

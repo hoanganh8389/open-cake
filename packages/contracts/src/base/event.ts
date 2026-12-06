@@ -27,6 +27,6 @@ export const EventEnvelopeSchema = z.object({
   actor: ActorSchema,
   correlationId: z.string().optional(),
   causationId: z.string().optional(),
-  data: z.record(z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.string())])),
+  data: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.string())])),
 });
 export type EventEnvelope = z.infer<typeof EventEnvelopeSchema>;
