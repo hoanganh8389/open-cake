@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Tài liệu (README-STANDARD)
+
+- 2026-12-08 — <!-- [2026-12-08 12:02 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD --> README viết lại theo chuẩn tám mục của opensilk-growth (mở đầu cho anh em dev, Dual Trust, bảng thời gian mục tiêu, chạy thử 3 lệnh, trụ cột có trạng thái, skill, repo liên quan, liên hệ); phần kỹ thuật dời xuống dưới. Thêm bản tiếng Anh `README.en.md`. Chỉ tài liệu.
+
 ### Đổi (lõi Open Silk 0.8.0-beta.10 — dùng CLI của lõi `@bizcity/cli`, ca `cll:0002`)
 
 - 2026-12-07 — <!-- [2026-12-07 05:31 PM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0002) --> Gói lõi `@bizcity/*` 0.8.0-beta.8 → **0.8.0-beta.10** (tarball của bản phát hành). Cây chỉ có một bản lõi, một bản zod / kysely.
