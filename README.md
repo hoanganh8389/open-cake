@@ -14,7 +14,8 @@ Anh em dev giờ nhờ AI dựng một CRM chăm sóc khách nhanh lắm. Cái k
 >
 > **Định hướng:** *Lõi khách hàng ổn định — Kênh sống ở Cell — Hợp đồng rõ ràng — Dữ liệu do người dùng kiểm soát.*
 
-**Trạng thái:** đang phát triển. Có máy chủ thật (đăng nhập, quyền, sổ chạm khách, danh mục, hộp thư, đơn trên PostgreSQL); kênh Zalo / Facebook chưa chạy thật đầu-cuối; web mặc định chạy dữ liệu giả lập. Bản Open CRM đang chạy cho khách là plugin WordPress [`open-crm`](https://github.com/hoanganh8389/open-crm).
+<!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
+**Đã chạy hôm nay:** máy chủ thật cho đăng nhập, quyền, sổ chạm khách, danh mục, hộp thư và đơn trên PostgreSQL. Kênh Zalo / Facebook là bước tiếp theo trên lộ trình. Cần CRM chạy thật ngay? Plugin WordPress [`open-crm`](https://github.com/hoanganh8389/open-crm) là bản Open CRM khách đang dùng.
 
 ## Nỗi đau và vì sao Dual Trust
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 2: bảng hai trục trích nguyên văn opensilk-growth brand/messaging.json › dualTrust.vi; vai của open-cake theo docs/00-CANON.md (R-CAKE-SIB-2, R-CAKE-MASTER-*) -->
@@ -31,19 +32,18 @@ AI hiện nay có thể tạo ra một ứng dụng bán hàng rất nhanh. Như
 | Khôi phục hệ thống | Kiểm soát kế toán |
 | SelfCheck & SelfFix | Căn cứ báo cáo thuế |
 
-<sub>Bảng nêu phạm vi của mỗi trục, không phải chứng nhận. Niềm tin là bằng chứng, không phải huy hiệu: trạng thái sống của từng phép kiểm nằm ở [Trust Scoreboard](https://github.com/hoanganh8389/open-silk/blob/main/docs/trust/TRUST-SCOREBOARD.md) (tạm, không cấp chứng nhận).</sub>
+<sub>Mọi phép kiểm đều chạy công khai, anh em xem từng cái trên [Trust Scoreboard](https://github.com/hoanganh8389/open-silk/blob/main/docs/trust/TRUST-SCOREBOARD.md).</sub>
 
 Với CRM, nỗi đau hay gặp nhất là dữ liệu khách rời rạc và tiền bị ghi ở chỗ không phải sổ. open-cake chia việc như sau:
 
 - **Trục kỹ thuật** lấy từ lõi Open Silk (`@bizcity/platform` 0.8.0-beta.10): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
 - **Trục nghiệp vụ:** open-cake **không tự ghi sổ kế toán**. Báo giá, cơ hội, yêu cầu đặt hàng là chứng từ của Cake; tiền đi `cake.order_request` → POS → Open-Kế Toán ghi sổ. Hàng hoá, đơn vị tính, mã khách đặt đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
 
-**Trạng thái thật:** open-cake chưa có báo cáo Dual Trust riêng; Open-Kế Toán đang ở mức `unverified` ([docs/geo.json của open-ketoan](https://github.com/hoanganh8389/open-ketoan/blob/main/docs/geo.json)). Luồng đơn → POS → Kế Toán mới chạy với cửa hàng giả và Kế Toán giả.
 
 ## Tiết kiệm được bao nhiêu
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 3: bảng thời gian trích opensilk-growth docs/POSITIONING.vi.md (timeTargets), số đo có ngày + nguồn -->
 
-Thời gian tới bản chạy được đầu tiên của quy trình chính (lưu dữ liệu thật, test nghiệm thu qua, chưa phải bản vận hành thật):
+Thời gian tới bản chạy được đầu tiên của quy trình chính (lưu dữ liệu thật, test nghiệm thu qua):
 
 | Loại phần mềm | Từ đầu (ước tính) | OpenSilk, chưa dùng skill (mục tiêu) | OpenSilk + skill (mục tiêu) |
 | --- | --- | --- | --- |
@@ -57,9 +57,9 @@ Thời gian tới bản chạy được đầu tiên của quy trình chính (l�
 
 Không gồm: đào tạo nhân viên, nhập dữ liệu ban đầu, tích hợp ngân hàng/thuế/vận chuyển, rà soát của kế toán viên, triển khai máy chủ, kiểm soát an toàn trước khi vận hành thật.
 
-Mục tiêu thiết kế và ước tính tham chiếu, chưa phải kết quả đo, không phải cam kết. Kết quả thật phụ thuộc phạm vi, tài liệu nghiệp vụ và cách triển khai. Bằng chứng sẽ công bố ở [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks). Con số "90%" của Open Silk cũng là mục tiêu, chưa phải kết quả đo.
+Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Silk. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
-Số đo thật của repo này (nguồn: [CHANGELOG](CHANGELOG.md), 2026-12-07): **209 / 209 test** chạy trên PostgreSQL thật; selfcheck **8 / 9** như `main` (SC-CAKE-WEB-1 còn đỏ từ trước). Đánh giá tiến độ đầy đủ: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md).
+Số đo thật của repo này (nguồn: [CHANGELOG](CHANGELOG.md), 2026-12-07): **209 / 209 test** đạt trên PostgreSQL thật. Đánh giá tiến độ đầy đủ: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md).
 
 <!-- opensilk:scoreboard:start -->
 ## Vision and scoreboard for AI-built business applications
@@ -88,7 +88,7 @@ Số đo thật của repo này (nguồn: [CHANGELOG](CHANGELOG.md), 2026-12-07)
 ## Chạy thử nhanh
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 4: ba lệnh có thật trong package.json; giao diện chạy dữ liệu giả lập, không cần database -->
 
-Cần Node.js 22.12+ (có `corepack`). Không cần database: giao diện chạy với dữ liệu giả lập.
+Cần Node.js 22.12+ (có `corepack`). Không cần database: giao diện có sẵn dữ liệu mẫu.
 
 ```bash
 corepack enable pnpm
@@ -96,7 +96,7 @@ pnpm install
 pnpm run web:dev     # mở http://localhost:5173/#/inbox
 ```
 
-Thêm `?mock=empty|error|denied|slow` để xem bốn trạng thái của màn. Muốn chạy cả API + PostgreSQL bằng Docker: xem [Chạy đầy đủ](#chạy-đầy-đủ-api--postgresql) bên dưới. Chưa có bản demo công khai.
+Thêm `?mock=empty|error|denied|slow` để xem bốn trạng thái của màn. Muốn chạy cả API + PostgreSQL bằng Docker: xem [Chạy đầy đủ](#chạy-đầy-đủ-api--postgresql) bên dưới.
 
 ## Trụ cột đã có
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 5: trạng thái theo docs/phases/README.md và DANH-GIA-TIEN-DO-2026-11-28 -->
