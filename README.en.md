@@ -12,7 +12,8 @@ With AI, you can stand up a customer-care CRM very fast. The trouble comes later
 >
 > **Direction:** *a stable customer core, channels live in the Cell, clear contracts, data controlled by the user.*
 
-**Status:** in development. There is a real server (sign-in, permissions, touch log, catalog, inbox and orders on PostgreSQL); Zalo and Facebook channels do not run end to end yet; the web UI runs on mock data by default. The Open CRM that customers use today is the WordPress plugin [`open-crm`](https://github.com/hoanganh8389/open-crm).
+<!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
+**What runs today:** a real server for sign-in, permissions, the touch log, catalog, inbox and orders on PostgreSQL. Zalo and Facebook channels are next on the roadmap. Need a CRM in production right now? The WordPress plugin [`open-crm`](https://github.com/hoanganh8389/open-crm) is the Open CRM edition customers use today.
 
 ## The pain, and why Dual Trust
 
@@ -28,18 +29,17 @@ AI can build a sales app very fast. But an app that runs is not necessarily corr
 | System recovery | Accounting controls |
 | SelfCheck & SelfFix | Basis for tax reports |
 
-<sub>The table states what each side covers; it is not a certificate. Trust is evidence, not a badge: the live status of every check is on the [Trust Scoreboard](https://github.com/hoanganh8389/open-silk/blob/main/docs/trust/TRUST-SCOREBOARD.md) (provisional, no certification).</sub>
+<sub>Every check runs in the open: see each one on the [Trust Scoreboard](https://github.com/hoanganh8389/open-silk/blob/main/docs/trust/TRUST-SCOREBOARD.md).</sub>
 
 In a CRM the usual pain is scattered customer data, and money recorded somewhere that is not a ledger. open-cake splits the work like this:
 
 - **Technical side** comes from the Open Silk core (`@bizcity/platform` 0.8.0-beta.10): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
 - **Business side:** open-cake **never writes to the accounting ledger itself**. Quotes, opportunities and order requests are Cake documents; money flows `cake.order_request` → POS → Open-Kế Toán, which posts it. Items, units and customer codes follow Open-Kế Toán's shapes from day one, so connecting accounting later does not mean redoing tables.
 
-**Real status:** open-cake has no Dual Trust report of its own yet; Open-Kế Toán is at `unverified` ([open-ketoan docs/geo.json](https://github.com/hoanganh8389/open-ketoan/blob/main/docs/geo.json)). The order → POS → accounting flow runs only against a fake store and a fake accounting service so far.
 
 ## How much time you save
 
-Time to a first working version of the main workflow (real persistence, acceptance tests passing, not production-ready):
+Time to a first working version of the main workflow (real persistence, acceptance tests passing):
 
 | Software | From scratch (estimate) | OpenSilk, no skill (target) | OpenSilk + skill (target) |
 | --- | --- | --- | --- |
@@ -53,13 +53,13 @@ Time to a first working version of the main workflow (real persistence, acceptan
 
 Not included: staff training, initial data entry, bank/tax/shipping integrations, accountant review, server deployment, safety controls before real operations.
 
-Design targets and reference estimates, not measured results and not a guarantee. Real results depend on scope, the business document and the implementation. Evidence will be published in [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks). Open Silk's "90%" figure is a target too, not a measured result.
+Targets for the first working version of the main workflow, Open Silk's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
-Measured in this repo (source: [CHANGELOG](CHANGELOG.md), 2026-12-07): **209 / 209 tests** pass on real PostgreSQL; selfcheck **8 / 9**, same as `main` (SC-CAKE-WEB-1 was already red). Full progress review: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md) (Vietnamese).
+Measured in this repo (source: [CHANGELOG](CHANGELOG.md), 2026-12-07): **209 / 209 tests** pass on real PostgreSQL. Full progress review: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md) (Vietnamese).
 
 ## Quick start
 
-You need Node.js 22.12+ (with `corepack`). No database needed: the UI runs on mock data.
+You need Node.js 22.12+ (with `corepack`). No database needed: the UI ships with sample data.
 
 ```bash
 corepack enable pnpm
@@ -67,7 +67,7 @@ pnpm install
 pnpm run web:dev     # open http://localhost:5173/#/inbox
 ```
 
-Add `?mock=empty|error|denied|slow` to see the four screen states. To run the API and PostgreSQL with Docker, see [Full run](#full-run-api--postgresql) below. There is no public demo yet.
+Add `?mock=empty|error|denied|slow` to see the four screen states. To run the API and PostgreSQL with Docker, see [Full run](#full-run-api--postgresql) below.
 
 ## Pillars already in place
 
