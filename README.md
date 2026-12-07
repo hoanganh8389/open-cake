@@ -17,6 +17,7 @@ corepack enable pnpm   # một lần trên máy (pnpm 9, theo packageManager)
 pnpm install
 pnpm test           # hợp đồng + bộ giả lập; thêm TEST_DATABASE_URL=postgres://…/cake_test (tên CSDL PHẢI có chữ test — R-STD-SEC-5) để chạy cả test tích hợp API trên Postgres
 pnpm run typecheck
+pnpm core:link ../open-silk   # máy dev: chạy open-cake trên bản open-silk cạnh bên (bizcity dev link-core của lõi); trả: pnpm core:unlink
 pnpm run web:dev     # http://localhost:5173/#/inbox — ?mock=empty|error|denied|slow xem 4 trạng thái
 ```
 
