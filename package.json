@@ -18,9 +18,13 @@
     "ui:hop-thu": "node tests/ui/hop-thu-phim.mjs",
     "ui:chup": "node tests/ui/chup-man.mjs",
     "authz:manifest": "node -e \"process.env.UPDATE_AUTHZ='1';require('child_process').execSync('pnpm exec vitest run apps/api/test/authz-manifest.test.ts',{stdio:'inherit',env:process.env})\"",
-    "selfcheck": "node tests/conformance/selfcheck.mjs"
+    "selfcheck": "node tests/conformance/selfcheck.mjs",
+    "core:link": "node tools/loi-dev.mjs link",
+    "core:unlink": "node tools/loi-dev.mjs unlink",
+    "core:tim": "bizcity doctor --tim"
   },
   "devDependencies": {
+    "@bizcity/cli": "https://github.com/hoanganh8389/open-silk/releases/download/v0.8.0-beta.10/bizcity-cli-0.8.0-beta.10.tgz",
     "@types/node": "20.17.6",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",

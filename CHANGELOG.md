@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Đổi (lõi Open Silk 0.8.0-beta.10 — dùng CLI của lõi `@bizcity/cli`, ca `cll:0002`)
+
+- 2026-12-07 — <!-- [2026-12-07 05:31 PM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0002) --> Gói lõi `@bizcity/*` 0.8.0-beta.8 → **0.8.0-beta.10** (tarball của bản phát hành). Cây chỉ có một bản lõi, một bản zod / kysely.
+- Thêm `@bizcity/cli` (devDependency): `pnpm core:link <thư mục open-silk>` / `pnpm core:unlink` chạy open-cake trên bản open-silk ở máy dev, qua `bizcity dev link-core` của lõi. `tools/loi-dev.mjs` gọi lệnh đó cho **mọi** gói workspace có lõi (apps/api, apps/web), không tự viết lại việc đổi node_modules. Chỉ máy dev, CI ⇒ từ chối; package.json và pnpm-lock.yaml không đổi. `pnpm core:tim <từ khoá> --core <thư mục open-silk>` tra lỗi / mã của lõi (`bizcity doctor --tim`).
+- Kiểm: typecheck, test trên Postgres thật (có `apps/api/test/loi-dev.test.ts`). Thử thật: nối vào bản open-silk `main` build sẵn ⇒ 209 / 209 test chạy trên lõi nối; `core:unlink` ⇒ về bản ghim, git sạch. `selfcheck` 8 / 9 như `main` (SC-CAKE-WEB-1 có sẵn, không do thay đổi này).
+
 ### Đổi (lõi Open Silk 0.8.0-beta.8 — bỏ bản chép `ensureAppRole`, ca `cll:0001`)
 
 - 2026-12-07 — <!-- [2026-12-07 12:45 AM Johnny Chu - Chu Hoàng Anh] CLL-06 --> Gói lõi `@bizcity/*` 0.7.4 → **0.8.0-beta.8** (tarball của bản phát hành). Hàm tự viết `ensureAppRole` bị xoá: job migrate và `freshDb` của test gọi `ensureRuntimeRole` của lõi (`@bizcity/platform/db/runtime-role`, open-silk ADR-0013), vẫn theo `CAKE_APP_ROLE`. Cùng quyền như cũ; thêm: kiểm tên trước khi kết nối, câu lệnh dựng bằng `format('%I')`, từ chối vai có sẵn là superuser / BYPASSRLS.
