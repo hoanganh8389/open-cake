@@ -99,6 +99,7 @@ pnpm run web:dev     # mở http://localhost:5173/#/inbox
 Thêm `?mock=empty|error|denied|slow` để xem bốn trạng thái của màn. Muốn chạy cả API + PostgreSQL bằng Docker: xem [Chạy đầy đủ](#chạy-đầy-đủ-api--postgresql) bên dưới.
 
 ## Trụ cột đã có
+<!-- [2026-12-08 05:53 PM Johnny Chu - Chu Hoàng Anh] README-STANDARD — chủ 2026-12-08: câu trạng thái viết thành lợi ích -->
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 5: trạng thái theo docs/phases/README.md và DANH-GIA-TIEN-DO-2026-11-28 -->
 
 | Trụ cột | Trạng thái | Ở đâu |
@@ -107,7 +108,7 @@ Thêm `?mock=empty|error|denied|slow` để xem bốn trạng thái của màn. 
 | Sổ chạm khách chỉ thêm, `contact_id`, ghép / tách người có bằng chứng | có; còn outbox (S005-6) | [packages/care-kernel](packages/care-kernel) · [PHASE-005](docs/phases/PHASE-005-CARE-KERNEL-SO-CHAM-KHACH/README.md) |
 | Máy chủ API trên lõi Open Silk: action → REST, chống gửi lặp, SSE, `/metrics` | có; còn CI và script vận hành | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
 | Người dùng, vai, khoá API, nhật ký kiểm toán hash-chain, RLS | có | [PHASE-004](docs/phases/PHASE-004-NGUOI-DUNG-QUYEN-BANG-CHUNG/README.md) · [40-SECURITY-USERS](docs/architecture/40-SECURITY-USERS.md) |
-| Giao diện hộp thư, danh bạ, Contact 360, danh mục, kênh, bảng điều khiển | có (giả lập); nối máy chủ thật một phần | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
+| Giao diện hộp thư, danh bạ, Contact 360, danh mục, kênh, bảng điều khiển | có, chạy ngay với dữ liệu mẫu; đang nối dần máy chủ thật | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
 | Danh mục hàng độc lập theo khuôn Open-Kế Toán | có | [PHASE-017](docs/phases/PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/README.md) |
 | Kênh Zalo qua Cell / Hub (cổng nhận, hàng chờ lệnh gửi) | một phần: phía Cake có, chưa chạy thật đầu-cuối | [PHASE-006](docs/phases/PHASE-006-HOP-DONG-INGRESS-CELL-ZALO/README.md) |
 | Yêu cầu đặt hàng → POS → Kế Toán | một phần: chạy với POS / Kế Toán giả | [PHASE-010](docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) |
