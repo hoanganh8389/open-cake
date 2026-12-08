@@ -70,6 +70,7 @@ pnpm run web:dev     # open http://localhost:5173/#/inbox
 Add `?mock=empty|error|denied|slow` to see the four screen states. To run the API and PostgreSQL with Docker, see [Full run](#full-run-api--postgresql) below.
 
 ## Pillars already in place
+<!-- [2026-12-08 05:53 PM Johnny Chu - Chu Hoàng Anh] README-STANDARD — chủ 2026-12-08: câu trạng thái viết thành lợi ích -->
 
 | Pillar | Status | Where |
 | --- | --- | --- |
@@ -77,7 +78,7 @@ Add `?mock=empty|error|denied|slow` to see the four screen states. To run the AP
 | Append-only touch log, `contact_id`, merge / unmerge with proof | shipped; outbox pending (S005-6) | [packages/care-kernel](packages/care-kernel) · [PHASE-005](docs/phases/PHASE-005-CARE-KERNEL-SO-CHAM-KHACH/README.md) |
 | API server on the Open Silk core: actions → REST, idempotency, SSE, `/metrics` | shipped; CI and ops scripts pending | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
 | Users, roles, API keys, hash-chained audit log, RLS | shipped | [PHASE-004](docs/phases/PHASE-004-NGUOI-DUNG-QUYEN-BANG-CHUNG/README.md) · [40-SECURITY-USERS](docs/architecture/40-SECURITY-USERS.md) |
-| Inbox, contacts, Contact 360, catalog, channels, dashboard screens | shipped (mock data); partly wired to the real server | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
+| Inbox, contacts, Contact 360, catalog, channels, dashboard screens | shipped, runs with sample data out of the box; wiring to the real server in progress | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
 | Standalone catalog in Open-Kế Toán's shape | shipped | [PHASE-017](docs/phases/PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/README.md) |
 | Zalo through Cell / Hub (ingress, send queue) | partial: Cake side done, not run end to end | [PHASE-006](docs/phases/PHASE-006-HOP-DONG-INGRESS-CELL-ZALO/README.md) |
 | Order request → POS → accounting | partial: runs against a fake POS and fake accounting | [PHASE-010](docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) |
