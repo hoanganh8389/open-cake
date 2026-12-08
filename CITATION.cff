@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use or cite open-cake, please cite it as below.
+title: "open-cake"
+abstract: "Open-source customer framework on OpenSilk: inbox, contacts, Contact 360, catalog and channels for building a web CRM with AI agents."
+authors:
+  - name: "Johnny Chu - Chu Hoàng Anh"
+license: GPL-2.0-or-later
+repository-code: "https://github.com/hoanganh8389/open-cake"
+version: "0.1.0"
+date-released: "2026-12-08"
