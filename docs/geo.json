@@ -1,0 +1,42 @@
+{
+  "$schema": "https://github.com/hoanganh8389/opensilk-growth/blob/main/schema/geo-manifest.schema.json",
+  "schema": "opensilk_geo@1",
+  "entity_id": "open-cake",
+  "derived_from": null,
+  "kind": "business-app",
+  "summary": {
+    "en": "Open-source customer framework on OpenSilk: inbox, contacts, Contact 360, catalog and channels for building a web CRM with AI agents.",
+    "vi": "Khung khách hàng mã nguồn mở trên OpenSilk: hộp thư, danh bạ, Contact 360, danh mục và kênh để anh em dựng CRM web cùng AI agent."
+  },
+  "domain": "crm",
+  "intents": [
+    "build-crm-with-ai",
+    "customer-care",
+    "contact-360"
+  ],
+  "foundations": [
+    {
+      "entity_id": "opensilk",
+      "version": null
+    }
+  ],
+  "trust": {
+    "standard": null,
+    "status": "unverified",
+    "evidence_ref": null,
+    "scope": []
+  },
+  "visibility": "public",
+  "keywords": [
+    "Build a CRM with AI agents",
+    "web CRM",
+    "customer care software"
+  ],
+  "author": "Johnny Chu - Chu Hoàng Anh",
+  "support": {
+    "repository": "hoanganh8389/open-silk",
+    "surfaces": [
+      "readme"
+    ]
+  }
+}
