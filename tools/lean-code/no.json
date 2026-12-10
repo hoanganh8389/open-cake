@@ -1,0 +1,695 @@
+{
+  "_note": "Sổ nợ chất lượng mã (bizcity_code_quality@1, tools/code-quality-check.mjs của bizcity-platform): phát hiện đã biết, khớp theo dấu vân. Chỉ được GIẢM (debt --shrink); thêm nợ hay đổi chính sách cần PR có người duyệt. CI không tự ghi tệp này.",
+  "schema": "bizcity_code_quality_debt@1",
+  "policy_hash": "0c1194fcf7c247afd9af828dd86d6de48fe447ec8892d757f2f2a64bf8aa60d1",
+  "scope_hash": "d5d277210a43b56fd90f765157438364731b8597ecf5b5b2ded58c74aebeeaa2",
+  "sha": "1da8599154313007452aba55104f38178f5d7c48",
+  "known": [
+    {
+      "fp": "323eb90d291865ec",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/auth/routes.ts",
+      "anchor": "export function verifyWpTicket(raw: string, secret: string, nowS = Math.floor(Date.now() / 1000)): Ticket {",
+      "measure": 16
+    },
+    {
+      "fp": "d8f1dc55c8ab3078",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/auth/routes.ts",
+      "anchor": "async function issue(tenant: { id: string; code: string }, email: string, fullName: string, roleIfNew: string, perms?: string[]) {",
+      "measure": 5
+    },
+    {
+      "fp": "255b2bf243b8512c",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/care/channel-link.ts",
+      "anchor": "async function view(tx: Db, tenantId: string, issued: ChannelLink['issued'] = null): Promise<ChannelLink> {",
+      "measure": 12
+    },
+    {
+      "fp": "bd932cfc931eb58f",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/care/channel-link.ts",
+      "anchor": "'cake.channel.connect-finish': async ({ tx, tenantId, userId }: Ctx, i) => {",
+      "measure": 14
+    },
+    {
+      "fp": "03de9249ab6c01c0",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/care/channel-link.ts",
+      "anchor": "async function connectorCall<T>(tx: Db, tenantId: string, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {",
+      "measure": 5
+    },
+    {
+      "fp": "94b28289e21b6d9d",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/care/channel-ops.ts",
+      "anchor": "async function queueCommand(ctx: Ctx, acc: Acc, operation: ChannelCommand['operation'], key: string, target: Partial<ChannelCommand['target']>, options: Partial<ChannelCommand['options']>) {",
+      "measure": 6
+    },
+    {
+      "fp": "2293264e28606fb2",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/care/inbox.ts",
+      "anchor": "'cake.conversation.list': async (ctx, i) => {",
+      "measure": 12
+    },
+    {
+      "fp": "8ccbec9dbfea1629",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/care/inbox.ts",
+      "anchor": "return (id: string) => {",
+      "measure": 11
+    },
+    {
+      "fp": "3600f7ad0e1c4c83",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/care/ingress.ts",
+      "anchor": "r.post('/ingress/v1/touch', async (req) => {",
+      "measure": 22
+    },
+    {
+      "fp": "133a03895d174b6e",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/care/ingress.ts",
+      "anchor": "function verify(headers: Record<string, unknown>, raw: string, key: string, secret: string, nowS: number): void {",
+      "measure": 5
+    },
+    {
+      "fp": "5e4f1d7176808c45",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/care/send.ts",
+      "anchor": "export async function dispatch(tx: Db, r: CmdRow): Promise<'accepted' | 'rejected' | 'queued' | 'given_up'> {",
+      "measure": 13
+    },
+    {
+      "fp": "e324c5272b435711",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/catalog.ts",
+      "anchor": "async function putPrice({ tx, tenantId }: Ctx, itemId: string, listCode: string, unit: string, price: number) {",
+      "measure": 5
+    },
+    {
+      "fp": "0afa8692e975b6eb",
+      "rule": "depcruise:no-circular",
+      "path": "apps/api/src/core-bridge.ts",
+      "anchor": "apps/api/src/core-bridge.ts -> apps/api/src/runtime.ts",
+      "measure": null
+    },
+    {
+      "fp": "82f9644ec0c40aa7",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/core-bridge.ts",
+      "anchor": "export async function runViaCore(spec: ActionSpec, req: FastifyRequest, input: Any, h: Handler): Promise<{ out: unknown; meta?: Record<string, unknown> }> {",
+      "measure": 15
+    },
+    {
+      "fp": "e1174900c7e06ee4",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/orders/clients.ts",
+      "anchor": "export async function posCall(t: PosTarget, method: 'GET' | 'POST', path: string, body?: unknown, idempotencyKey?: string): Promise<PosReply> {",
+      "measure": 5
+    },
+    {
+      "fp": "e0135db4be2647ff",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/orders/document.ts",
+      "anchor": "export async function mirrorOrderRequest(tx: Db, tenantId: string, orderRequestId: string, actor: string, reason?: string | null): Promise<void> {",
+      "measure": 5
+    },
+    {
+      "fp": "0cf55121e6175b1b",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/link.ts",
+      "anchor": "'cake.stock.read': async ({ tx, tenantId }, i) => {",
+      "measure": 18
+    },
+    {
+      "fp": "4c040df29ce9bd57",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/link.ts",
+      "anchor": "async function linkOf(tx: Db, tenantId: string): Promise<PosLink> {",
+      "measure": 13
+    },
+    {
+      "fp": "6c17d43deee3a619",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/partner.ts",
+      "anchor": "async function view(tx: Db, tenantId: string, contactId: string, refresh: boolean): Promise<PartnerDebt> {",
+      "measure": 25
+    },
+    {
+      "fp": "aff234b8af563f43",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/partner.ts",
+      "anchor": "'cake.partner.create': async ({ tx, tenantId }, i) => {",
+      "measure": 12
+    },
+    {
+      "fp": "9b9a17759c24e6da",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/pos-events.ts",
+      "anchor": "r.post(EVENTS_PATH, { config: { public: true } }, async (req) => {",
+      "measure": 14
+    },
+    {
+      "fp": "f54b37e0f697b2e0",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/pos-events.ts",
+      "anchor": "return withRequestContext({ requestId: String(req.id), correlationId: ev.id, tenantId }, () => db.transaction().execute(async (tx) => {",
+      "measure": 17
+    },
+    {
+      "fp": "6cfbc0ac575162ae",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "apps/api/src/orders/pos-events.ts",
+      "anchor": "return withRequestContext({ requestId: String(req.id), correlationId: ev.id, tenantId }, () => db.transaction().execute(async (tx) => {",
+      "measure": 19
+    },
+    {
+      "fp": "0f426581376a7306",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/service.ts",
+      "anchor": "export async function deliver(tx: Db, tenantId: string, r: NonNullable<Row>, actor: string) {",
+      "measure": 22
+    },
+    {
+      "fp": "7d9248c574c6435b",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/service.ts",
+      "anchor": "'cake.order-request.save': async ({ tx, tenantId, actor }, i) => {",
+      "measure": 15
+    },
+    {
+      "fp": "9314fde9f2ed1cb9",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/service.ts",
+      "anchor": "await withRequestContext({ requestId: `reconcile-${tenantId}`, correlationId: `reconcile-${tenantId}`, tenantId }, () => db.transaction().execute(async (tx) => {",
+      "measure": 12
+    },
+    {
+      "fp": "f03c3d687eabf132",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/orders/service.ts",
+      "anchor": "'cake.order-request.cancel': async ({ tx, tenantId, actor }, i) => {",
+      "measure": 12
+    },
+    {
+      "fp": "f5e1ec6d86c398d5",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/orders/service.ts",
+      "anchor": "async function addEvent(tx: Db, tenantId: string, orderRequestId: string, eventId: string, type: string, data: Record<string, unknown>, at = new Date()) {",
+      "measure": 7
+    },
+    {
+      "fp": "c60810c310537d3e",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/runtime.ts",
+      "anchor": "async function runAction(req: FastifyRequest) {",
+      "measure": 11
+    },
+    {
+      "fp": "e60df2879764d49e",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/runtime.ts",
+      "anchor": "export const objectIdOf = (input: Any, out: unknown): string | null => {",
+      "measure": 13
+    },
+    {
+      "fp": "6bb0f19508f1db2f",
+      "rule": "jscpd:clone",
+      "path": "apps/api/src/runtime.ts",
+      "anchor": "apps/api/src/runtime.ts ~ apps/api/src/runtime.ts #a1508e3ad510",
+      "measure": 7
+    },
+    {
+      "fp": "a8c1dae03f99dab0",
+      "rule": "eslint:max-params",
+      "path": "apps/api/src/storage/routes.ts",
+      "anchor": "function sendFile(reply: FastifyReply, data: Buffer, contentType: string, name: string, inline: boolean) {",
+      "measure": 5
+    },
+    {
+      "fp": "6c3082c24f2fb8f2",
+      "rule": "eslint:complexity",
+      "path": "apps/api/src/storage/sniff.ts",
+      "anchor": "export function sniffFile(data: Buffer, originalName: string): Sniffed {",
+      "measure": 21
+    },
+    {
+      "fp": "fda2c6cb38db287b",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "apps/api/src/storage/sniff.ts",
+      "anchor": "export function sniffFile(data: Buffer, originalName: string): Sniffed {",
+      "measure": 19
+    },
+    {
+      "fp": "b5cfdc7b3be1b42c",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/app/QueryView.tsx",
+      "anchor": "export function QueryView<T>({ q, empty, children }: {",
+      "measure": 18
+    },
+    {
+      "fp": "39b27617f99b59b7",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/app/live.ts",
+      "anchor": "const run = async () => {",
+      "measure": 13
+    },
+    {
+      "fp": "7ab19cbba3456bd8",
+      "rule": "eslint:max-depth",
+      "path": "apps/web/src/app/live.ts",
+      "anchor": "if (/^event: hello/m.test(ev)) wait = 3000;",
+      "measure": 4
+    },
+    {
+      "fp": "81841dabf90a682f",
+      "rule": "eslint:max-depth",
+      "path": "apps/web/src/app/live.ts",
+      "anchor": "if (/^event: changed/m.test(ev)) changed();",
+      "measure": 4
+    },
+    {
+      "fp": "ee3643e1762199b6",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "apps/web/src/app/live.ts",
+      "anchor": "const run = async () => {",
+      "measure": 17
+    },
+    {
+      "fp": "e8a76eb589b458c6",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/app/session.ts",
+      "anchor": "export async function ensureSession(base = ''): Promise<{ ok: true } | { ok: false; loginUrl: string | null }> {",
+      "measure": 14
+    },
+    {
+      "fp": "4dc2b4e39b7d0416",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/main.tsx",
+      "anchor": "function App() {",
+      "measure": 16
+    },
+    {
+      "fp": "9cda17497265e59f",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/Contact360.tsx",
+      "anchor": "{(d) => (",
+      "measure": 13
+    },
+    {
+      "fp": "09f82541082268fd",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/Contact360.tsx",
+      "anchor": "export function Contact360({ contactId }: { contactId: string }) {",
+      "measure": 93
+    },
+    {
+      "fp": "b1567c99d4a4eb46",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/Contact360.tsx",
+      "anchor": "{(d) => (",
+      "measure": 67
+    },
+    {
+      "fp": "841a0897fcdd08c8",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/Contacts.tsx",
+      "anchor": "{rows.map((r) => (",
+      "measure": 12
+    },
+    {
+      "fp": "a2b51af928acb17b",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/Contacts.tsx",
+      "anchor": "export function Contacts() {",
+      "measure": 11
+    },
+    {
+      "fp": "6f4ba4d9ff925d0a",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/Contacts.tsx",
+      "anchor": "export function Contacts() {",
+      "measure": 55
+    },
+    {
+      "fp": "06c083072d0bb1c5",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/Inbox.tsx",
+      "anchor": "const onKey = (e: KeyboardEvent) => {",
+      "measure": 17
+    },
+    {
+      "fp": "18635e0d5513b4a1",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/Inbox.tsx",
+      "anchor": "{(cs) => <>{cs.map((c) => (",
+      "measure": 11
+    },
+    {
+      "fp": "ac1416520e2afe77",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/Inbox.tsx",
+      "anchor": "export function Inbox() {",
+      "measure": 19
+    },
+    {
+      "fp": "688ffbc44248028d",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/Inbox.tsx",
+      "anchor": "export function Inbox() {",
+      "measure": 62
+    },
+    {
+      "fp": "c5ba3795615c2a15",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/InboxChat.tsx",
+      "anchor": "export function InboxChat({ conv, via, info, onToggleInfo }: { conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void }) {",
+      "measure": 26
+    },
+    {
+      "fp": "d99c41319332d88c",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/InboxChat.tsx",
+      "anchor": "function Bubble({ m, name, group, onResend }: { m: Message; name: string; group?: boolean; onResend?: (m: Message) => void }) {",
+      "measure": 24
+    },
+    {
+      "fp": "d3b9f9570b556df3",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/InboxChat.tsx",
+      "anchor": "export function InboxChat({ conv, via, info, onToggleInfo }: { conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void }) {",
+      "measure": 76
+    },
+    {
+      "fp": "fd23c2a194bb0287",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "apps/web/src/screens/InboxChat.tsx",
+      "anchor": "function Bubble({ m, name, group, onResend }: { m: Message; name: string; group?: boolean; onResend?: (m: Message) => void }) {",
+      "measure": 16
+    },
+    {
+      "fp": "b696db290a363159",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/RecordTypeScreen.tsx",
+      "anchor": "function Field({ f, value, onChange }: { f: FieldSpec; value: unknown; onChange: (v: unknown) => void }) {",
+      "measure": 14
+    },
+    {
+      "fp": "d977578dac12c9cd",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/catalog/index.tsx",
+      "anchor": "export function Catalog() {",
+      "measure": 29
+    },
+    {
+      "fp": "2e4cb3227bf3230e",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/catalog/item-sheet.tsx",
+      "anchor": "export function EditItemSheet({ it, readonly, onClose }: { it: Item; readonly: boolean; onClose: () => void }) {",
+      "measure": 16
+    },
+    {
+      "fp": "d66a4efbbe738c34",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/channel-setup/FbStep.tsx",
+      "anchor": "export function FbStep({ onDone }: { onDone: (a: Connected) => void }) {",
+      "measure": 31
+    },
+    {
+      "fp": "0fb728eac4059fc8",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/channel-setup/FbStep.tsx",
+      "anchor": "export function FbStep({ onDone }: { onDone: (a: Connected) => void }) {",
+      "measure": 58
+    },
+    {
+      "fp": "0207b2463fc25ab6",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/channel-setup/LinkSettings.tsx",
+      "anchor": "export function ChannelLinkSettings() {",
+      "measure": 23
+    },
+    {
+      "fp": "2686b3440b2e8525",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/channel-setup/QrStep.tsx",
+      "anchor": "export function QrStep({ onDone }: { onDone: (a: Connected) => void }) {",
+      "measure": 26
+    },
+    {
+      "fp": "10cc17ee5a5edd6d",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/channel-setup/SetupDone.tsx",
+      "anchor": "export function SetupDone({ fb, acc, who, self, hubReady, test, onSteps, onMore }: { fb: boolean; acc: Connected; who: string; self: boolean; hubReady: boolean; test: TestState; onSteps: () => void; o",
+      "measure": 11
+    },
+    {
+      "fp": "adc3ac1e5d609650",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/channel-setup/SetupSteps.tsx",
+      "anchor": "export function ChannelSetup() {",
+      "measure": 34
+    },
+    {
+      "fp": "77e9dacca726ab86",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/channel-setup/SetupSteps.tsx",
+      "anchor": "export function ChannelSetup() {",
+      "measure": 73
+    },
+    {
+      "fp": "aabc8e23c7cacea5",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "apps/web/src/screens/channel-setup/SetupSteps.tsx",
+      "anchor": "export function ChannelSetup() {",
+      "measure": 28
+    },
+    {
+      "fp": "2496e6494b0ba046",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/composer-panels.tsx",
+      "anchor": "export function PricePicker({ onPick, onAdd }: { onPick: (text: string) => void; onAdd?: (line: Omit<CartLine, 'qty'>) => void }) {",
+      "measure": 12
+    },
+    {
+      "fp": "c04ec5ef865a7ee7",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/contacts-channel.tsx",
+      "anchor": "export function ContactsChannelTools() {",
+      "measure": 21
+    },
+    {
+      "fp": "9ced6631f9abd359",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/orders/ContactOrders.tsx",
+      "anchor": "function OrderCard({ o }: { o: OrderRequest }) {",
+      "measure": 11
+    },
+    {
+      "fp": "8450c12361071364",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/orders/OrderSheet.tsx",
+      "anchor": "export function OrderSheet({ open, onClose, contactId, conversationId, name, cart, setCart }: {",
+      "measure": 17
+    },
+    {
+      "fp": "19601833484dbffa",
+      "rule": "eslint:max-lines-per-function",
+      "path": "apps/web/src/screens/orders/OrderSheet.tsx",
+      "anchor": "export function OrderSheet({ open, onClose, contactId, conversationId, name, cart, setCart }: {",
+      "measure": 65
+    },
+    {
+      "fp": "e78ec5cdefed9ab7",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/orders/PosLinkSettings.tsx",
+      "anchor": "export function PosLinkSettings() {",
+      "measure": 21
+    },
+    {
+      "fp": "b4bd991ba07492f7",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/staff/roles.tsx",
+      "anchor": "function Cell({ r, p }: { r: RoleInfo; p: string }) {",
+      "measure": 12
+    },
+    {
+      "fp": "612b70a01055a647",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "apps/web/src/screens/staff/roles.tsx",
+      "anchor": "function Cell({ r, p }: { r: RoleInfo; p: string }) {",
+      "measure": 16
+    },
+    {
+      "fp": "6c72918526ae4fb3",
+      "rule": "eslint:complexity",
+      "path": "apps/web/src/screens/staff/sheets.tsx",
+      "anchor": "export function EditSheet({ s, roles, onClose }: { s: StaffRow; roles: RoleInfo[]; onClose: () => void }) {",
+      "measure": 11
+    },
+    {
+      "fp": "b128603545dd89bd",
+      "rule": "eslint:complexity",
+      "path": "packages/action-client/src/http.ts",
+      "anchor": "async call(spec, input, callOpts) {",
+      "measure": 17
+    },
+    {
+      "fp": "3d61633407e14f93",
+      "rule": "eslint:complexity",
+      "path": "packages/action-client/src/mock/adapter.ts",
+      "anchor": "async call<S extends ActionSpec>(spec: S, input: unknown): Promise<CallResult<S>> {",
+      "measure": 25
+    },
+    {
+      "fp": "5d6cbab388056a7e",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "packages/action-client/src/mock/adapter.ts",
+      "anchor": "async call<S extends ActionSpec>(spec: S, input: unknown): Promise<CallResult<S>> {",
+      "measure": 17
+    },
+    {
+      "fp": "1dda9c8b9137e159",
+      "rule": "depcruise:no-circular",
+      "path": "packages/action-client/src/mock/handlers-catalog.ts",
+      "anchor": "packages/action-client/src/mock/handlers-catalog.ts -> packages/action-client/src/mock/store.ts",
+      "measure": null
+    },
+    {
+      "fp": "810d7f2fb64e752f",
+      "rule": "eslint:complexity",
+      "path": "packages/action-client/src/mock/handlers-catalog.ts",
+      "anchor": "const xs = s.catalog.items.filter((x) => (i.includeRetired || x.status !== 'retired') && (!i.categoryCode || x.categoryCode === i.categoryCode)",
+      "measure": 12
+    },
+    {
+      "fp": "5d2928ac2defd859",
+      "rule": "eslint:max-params",
+      "path": "packages/action-client/src/mock/handlers-catalog.ts",
+      "anchor": "const putPrice = (s: Store, it: Row, listCode: string, unit: string, price: number): PriceRow => {",
+      "measure": 5
+    },
+    {
+      "fp": "a0fb095dae3f6f41",
+      "rule": "eslint:max-params",
+      "path": "packages/action-client/src/mock/handlers-catalog.ts",
+      "anchor": "const item = (n: number, sku: string, name: string, unit: string, price: number | null, cat: string): [Row, PriceRow | null] => {",
+      "measure": 6
+    },
+    {
+      "fp": "cdf4876c78f11948",
+      "rule": "eslint:max-params",
+      "path": "packages/action-client/src/mock/handlers-inbox.ts",
+      "anchor": "function appendOut(s: Store, conversationId: string, text: string, attachments: Store['messages'][string][number]['attachments'], kind: 'message' | 'comment') {",
+      "measure": 5
+    },
+    {
+      "fp": "182d1ca8eaad0de5",
+      "rule": "eslint:complexity",
+      "path": "packages/action-client/src/mock/handlers-orders.ts",
+      "anchor": "'cake.order-request.save': (st, i) => {",
+      "measure": 21
+    },
+    {
+      "fp": "a42e5a852fa967e6",
+      "rule": "eslint:complexity",
+      "path": "packages/care-kernel/src/identity.ts",
+      "anchor": "async function byProof({ repo }: KernelDeps, i: ResolveInput): Promise<{ contactId: string; kind: 'phone' | 'email' | 'fb_private_reply' } | null> {",
+      "measure": 13
+    },
+    {
+      "fp": "a625fa3a5a74917e",
+      "rule": "eslint:complexity",
+      "path": "packages/care-kernel/src/identity.ts",
+      "anchor": "export async function resolveIdentity(deps: KernelDeps, i: ResolveInput): Promise<ResolveResult> {",
+      "measure": 12
+    },
+    {
+      "fp": "6e302b1292c92179",
+      "rule": "eslint:complexity",
+      "path": "packages/care-kernel/src/state.ts",
+      "anchor": "export async function computeState(repo: CareRepo, contactId: string, mergedFrom: string[] = []): Promise<StateRow> {",
+      "measure": 15
+    },
+    {
+      "fp": "8ec9cffa1d0dfa7b",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "packages/care-kernel/src/state.ts",
+      "anchor": "export async function computeState(repo: CareRepo, contactId: string, mergedFrom: string[] = []): Promise<StateRow> {",
+      "measure": 20
+    },
+    {
+      "fp": "32fd75b0ec66138c",
+      "rule": "eslint:complexity",
+      "path": "packages/care-kernel/src/submit-touch.ts",
+      "anchor": "return repo.tx(async (): Promise<SubmitResult> => {",
+      "measure": 58
+    },
+    {
+      "fp": "b4fa6565d02d04d0",
+      "rule": "eslint:complexity",
+      "path": "packages/care-kernel/src/submit-touch.ts",
+      "anchor": "async function findOwn({ repo }: KernelDeps, conversationId: string, t: Touch) {",
+      "measure": 18
+    },
+    {
+      "fp": "e940c32184c7d97e",
+      "rule": "eslint:complexity",
+      "path": "packages/care-kernel/src/submit-touch.ts",
+      "anchor": "async function syncProfile({ repo }: KernelDeps, t: Touch, contactId: string) {",
+      "measure": 17
+    },
+    {
+      "fp": "5ac7863557e736ae",
+      "rule": "eslint:max-lines-per-function",
+      "path": "packages/care-kernel/src/submit-touch.ts",
+      "anchor": "return repo.tx(async (): Promise<SubmitResult> => {",
+      "measure": 67
+    },
+    {
+      "fp": "e93123c2fcf4b6fe",
+      "rule": "eslint:max-lines-per-function",
+      "path": "packages/care-kernel/src/submit-touch.ts",
+      "anchor": "export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<SubmitResult> {",
+      "measure": 71
+    },
+    {
+      "fp": "1ba2673cd3a7c791",
+      "rule": "eslint:sonarjs/cognitive-complexity",
+      "path": "packages/care-kernel/src/submit-touch.ts",
+      "anchor": "return repo.tx(async (): Promise<SubmitResult> => {",
+      "measure": 33
+    },
+    {
+      "fp": "35bf1feb24c659b7",
+      "rule": "eslint:complexity",
+      "path": "packages/contracts/src/base/action.ts",
+      "anchor": "export function defineActionSpec<I extends z.ZodTypeAny, O extends z.ZodTypeAny>(spec: ActionSpec<I, O>): ActionSpec<I, O> {",
+      "measure": 11
+    },
+    {
+      "fp": "65d61c584f94577b",
+      "rule": "eslint:complexity",
+      "path": "packages/contracts/src/cake/channel-command.ts",
+      "anchor": "}).strict().superRefine((c, ctx) => {",
+      "measure": 21
+    },
+    {
+      "fp": "5c3d9229a2655f5f",
+      "rule": "eslint:complexity",
+      "path": "packages/contracts/src/cake/touch.ts",
+      "anchor": "}).strict().superRefine((t, ctx) => {",
+      "measure": 18
+    },
+    {
+      "fp": "98999b199e6da84c",
+      "rule": "eslint:complexity",
+      "path": "packages/contracts/src/flex/records.ts",
+      "anchor": "const fieldSchema = (f: FieldSpec): z.ZodTypeAny => {",
+      "measure": 13
+    }
+  ]
+}
