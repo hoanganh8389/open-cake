@@ -2,7 +2,7 @@
 
 <!-- [2026-11-24 03:04 PM Johnny Chu - Chu Hoàng Anh] ARCH-REUSE — áp R-CANON-14 (chuẩn tái sử dụng năng lực) và R-CANON-15 (trục cứng + lớp mềm kiểu WordPress) của canon open-hub vào open-cake: danh mục năng lực cake.*, action, record_type, khoá meta ban đầu. -->
 
-> **Chuẩn gốc:** [CHUAN-TAI-SU-DUNG-NANG-LUC](https://github.com/hoanganh8389/open-hub/blob/main/docs/canon/CHUAN-TAI-SU-DUNG-NANG-LUC.md) · [CHUAN-DU-LIEU-TRUC-VA-LOP-MEM](https://github.com/hoanganh8389/open-hub/blob/main/docs/canon/CHUAN-DU-LIEU-TRUC-VA-LOP-MEM.md)
+> **Chuẩn gốc:** [CHUAN-TAI-SU-DUNG-NANG-LUC](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/canon/CHUAN-TAI-SU-DUNG-NANG-LUC.md) · [CHUAN-DU-LIEU-TRUC-VA-LOP-MEM](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/canon/CHUAN-DU-LIEU-TRUC-VA-LOP-MEM.md)
 > **Luật:** mỗi chức năng = **một action**; REST, MCP, React (`useAction`), sự kiện sinh từ action. Trước khi thêm action / bảng / màn: tra bảng dưới (bậc 0) rồi bậc 1–3.
 
 ## 1. Năng lực công bố (`GET /api/v1/system/capabilities`)
