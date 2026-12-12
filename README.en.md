@@ -141,7 +141,7 @@ docker compose up -d --build    # db · db-migrate (core @bizcity/platform + ope
 
 | Document | One line |
 |---|---|
-| [Shared canon in open-hub](https://github.com/hoanganh8389/open-hub/blob/main/docs/canon/README.md) | principles shared by every Bizcity repo: four data axes, `bizcity_*@N` contracts, shared REST / React / observability standards |
+| [Shared canon in bizcity-platform](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/canon/README.md) | principles shared by every Bizcity repo: four data axes, `bizcity_*@N` contracts, shared REST / React / observability standards |
 | [docs/00-CANON.md](docs/00-CANON.md) | the four unbreakable sentences, `R-CAKE-*` rules, rules inherited from open-ketoan |
 | [docs/architecture/](docs/architecture/10-ARCHITECTURE.md) | overview, data axes, observability, users and security, Docker deployment, UI, REST, React, lessons from open-ketoan |
 | [docs/contracts/](docs/contracts/README.md) | `bizcity_touch@1` · `bizcity_channel_command@1` · `bizcity_contact@1` |
