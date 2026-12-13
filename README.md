@@ -17,6 +17,20 @@ Anh em dev giờ nhờ AI dựng một CRM chăm sóc khách nhanh lắm. Cái k
 <!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
 **Đã chạy hôm nay:** máy chủ thật cho đăng nhập, quyền, sổ chạm khách, danh mục, hộp thư và đơn trên PostgreSQL. Kênh Zalo / Facebook là bước tiếp theo trên lộ trình. Cần CRM chạy thật ngay? Plugin WordPress [`open-crm`](https://github.com/hoanganh8389/open-crm) là bản Open CRM khách đang dùng.
 
+<!-- opensilk:value:start -->
+> **Agent Less. Build More.** Why pay AI to solve the same problem twice?
+>
+> - **Less Rebuilding:** reuse the OpenSilk foundation.
+> - **Less Rewriting:** reuse capabilities from Open Library.
+> - **Less Rediscovery:** reuse business knowledge through Silk Threads.
+>
+> **This repo — Less Rediscovery:** customer identity and CRM rules.
+>
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open Library](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+>
+> Start with 90% done. Build with Dual Trust.
+<!-- opensilk:value:end -->
+
 ## Nỗi đau và vì sao Dual Trust
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 2: bảng hai trục trích nguyên văn opensilk-growth brand/messaging.json › dualTrust.vi; vai của open-cake theo docs/00-CANON.md (R-CAKE-SIB-2, R-CAKE-MASTER-*) -->
 

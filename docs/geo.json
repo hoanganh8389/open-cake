@@ -12,7 +12,8 @@
   "intents": [
     "build-crm-with-ai",
     "customer-care",
-    "contact-360"
+    "contact-360",
+    "less-rediscovery"
   ],
   "foundations": [
     {
