@@ -4,6 +4,16 @@
 
 [Tiếng Việt](README.md) · **English**
 
+<!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — entry for assistants that only get the repo link -->
+**Where to start:**
+
+| You want to | Open first |
+|---|---|
+| Get a **business specification**, flow or mockup: customers, conversations, channels, care, campaigns, orders | [AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/](AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/README.md) (required; 20-section template, [English edition](https://github.com/hoanganh8389/open-silk/blob/main/skills/business-specification/TEMPLATE.md)) |
+| Change the code | [AGENTS.md](AGENTS.md) |
+
+No code needed. Paste into ChatGPT or Claude: *"https://github.com/hoanganh8389/open-cake — research this repo and write a business specification to win back customers who stopped buying, using the repo's 20-section template. Show the flow and mockups, and mark what is missing in red."*
+
 **An open-source web CRM on Open Silk: one customer is one `contact_id`, whatever channel they come from.**
 
 With AI, you can stand up a customer-care CRM very fast. The trouble comes later: the same person messages you on Zalo, comments on Facebook, calls, then places an order, and your app ends up with several profiles for them; messages get duplicated and nobody is sure who may read which conversation. open-cake ships that customer core already built. You keep the code and the data, and you write only your screens, your industry workflow and your own modules; your AI does not burn tokens rebuilding contacts, inboxes and permissions; and it packages with Docker.

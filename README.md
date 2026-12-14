@@ -5,6 +5,16 @@
 
 **Tiếng Việt** · [English](README.en.md)
 
+<!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — trợ lý AI chỉ nhận link gốc vẫn thấy trang dẫn -->
+**Mở gì trước theo việc cần làm:**
+
+| Việc cần làm | Mở trước |
+|---|---|
+| Viết **tài liệu nghiệp vụ**, đặc tả, flow, mockup: khách hàng, hội thoại, kênh Zalo / Facebook, chăm sóc, chiến dịch, đơn | [AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/](AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/README.md) (bắt buộc, có khuôn 20 mục) |
+| Sửa mã, viết module | [AGENTS.md](AGENTS.md) |
+
+Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/hoanganh8389/open-cake — Research repo này để tạo tài liệu nghiệp vụ chăm sóc khách lâu ngày không mua, theo khuôn 20 mục của repo. Thể hiện flow và mockup, bôi đỏ phần cần bổ sung."*
+
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 1: mở đầu nói với anh em dev -->
 **CRM web mã nguồn mở trên Open Silk: một khách hàng là một `contact_id`, dù khách đến từ kênh nào.**
 
