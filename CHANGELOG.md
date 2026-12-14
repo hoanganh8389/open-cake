@@ -8,6 +8,9 @@
 - **Khi triển khai phải chạy job migrate:** lõi thêm ba migration 0024 (hướng dẫn, mẫu in), 0025 (số serial mặt hàng), 0026 (quyền của phiên cấp ngoài). Chưa chạy ⇒ `/health/ready` trả 503.
 - Kiểm: typecheck, 212 / 212 test (Postgres thật), `web:build`, build ảnh API và web. Diễn tập nâng cấp: CSDL dựng và nạp dữ liệu mẫu bằng ảnh beta.10, migrate bằng ảnh 0.8.1 ⇒ số dòng các bảng cũ giữ nguyên, API chạy vai `cake_app`, `health/ready` đạt. `selfcheck` 8 / 9 như `main` (SC-CAKE-WEB-1 có sẵn).
 
+<!-- [2026-12-14 08:45 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE -->
+- Tài liệu nghiệp vụ từ một link: trang dẫn `AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/` và bảng "Mở gì trước" ở README; dùng khuôn 20 mục chung ở open-silk, trang này chỉ khai nguồn riêng của repo.
+
 <!-- [2026-12-13 07:48 PM Johnny Chu - Chu Hoàng Anh] MAT-11 -->
 - Silk Thread (MAT-11): thêm `docs/silk/` (index rỗng), luật Native Silk trong `AGENTS.md`, khối nghiệp vụ trong README; dấu bản đồ khuôn đổi sang `bizcity:skeleton@1`. Chưa trích sợi nào.
 
