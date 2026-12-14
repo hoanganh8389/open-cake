@@ -33,7 +33,7 @@ AI can build a sales app very fast. But an app that runs is not necessarily corr
 
 In a CRM the usual pain is scattered customer data, and money recorded somewhere that is not a ledger. open-cake splits the work like this:
 
-- **Technical side** comes from the Open Silk core (`@bizcity/platform` 0.8.0-beta.10): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
+- **Technical side** comes from the Open Silk core (`@bizcity/platform` 0.8.1): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
 - **Business side:** open-cake **never writes to the accounting ledger itself**. Quotes, opportunities and order requests are Cake documents; money flows `cake.order_request` → POS → Open-Kế Toán, which posts it. Items, units and customer codes follow Open-Kế Toán's shapes from day one, so connecting accounting later does not mean redoing tables.
 
 

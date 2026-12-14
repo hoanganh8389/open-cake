@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Đổi (lõi Open Silk 0.8.1 — bản chính thức)
+
+- 2026-12-14 — <!-- [2026-12-14 08:43 PM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.1 --> Gói lõi `@bizcity/*` 0.8.0-beta.10 → **0.8.1** (tarball của bản phát hành). Từ 0.8.0, `fastify` / `kysely` / `zod` / `pg` là peer dependency của lõi; app đã khai sẵn đúng phiên bản nên cây vẫn một bản lõi, một bản mỗi thư viện.
+- **Khi triển khai phải chạy job migrate:** lõi thêm ba migration 0024 (hướng dẫn, mẫu in), 0025 (số serial mặt hàng), 0026 (quyền của phiên cấp ngoài). Chưa chạy ⇒ `/health/ready` trả 503.
+- Kiểm: typecheck, 212 / 212 test (Postgres thật), `web:build`, build ảnh API và web. Diễn tập nâng cấp: CSDL dựng và nạp dữ liệu mẫu bằng ảnh beta.10, migrate bằng ảnh 0.8.1 ⇒ số dòng các bảng cũ giữ nguyên, API chạy vai `cake_app`, `health/ready` đạt. `selfcheck` 8 / 9 như `main` (SC-CAKE-WEB-1 có sẵn).
+
 <!-- [2026-12-13 07:48 PM Johnny Chu - Chu Hoàng Anh] MAT-11 -->
 - Silk Thread (MAT-11): thêm `docs/silk/` (index rỗng), luật Native Silk trong `AGENTS.md`, khối nghiệp vụ trong README; dấu bản đồ khuôn đổi sang `bizcity:skeleton@1`. Chưa trích sợi nào.
 
