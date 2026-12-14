@@ -57,6 +57,11 @@ check('SC-CAKE-8', 'không route nhận tenantId / siteId từ body / query / in
   return [...inApi, ...inContracts];
 });
 
+// [2026-12-14 10:01 PM Johnny Chu - Chu Hoàng Anh] UAR-05A — API chạy trên runner của lõi: chỉ server-legacy.ts (đường lùi, sẽ xoá) được tự dựng Fastify / hẹn giờ vòng nền.
+check('SC-CAKE-UAR-1', 'API chạy trên createServer của @bizcity/server, vòng nền khai ở loops.ts', () =>
+  API.filter((f) => !/server-legacy\.ts$/.test(f)).flatMap((f) => read(f).split('\n').flatMap((l, i) =>
+    (/^import Fastify\b|\bFastify\(/.test(l) || (/\bsetInterval\(/.test(l) && !/stream\.ts$/.test(f) && !/^\s*(\/\/|\*)/.test(l)) ? [`${rel(f)}:${i + 1}  ${l.trim().slice(0, 120)}`] : []))));
+
 // ── Web (cùng luật với apps/web/test/*.test.ts — ở đây để một lệnh trả lời được) ──
 const WEB = walk(join(ROOT, 'apps/web/src'), /\.tsx?$/);
 const codeLines = (f) => read(f).split('\n').map((l) => l.replace(/^\s*\/\/.*$/, '').replace(/\{\/\*.*?\*\/\}/g, ''));

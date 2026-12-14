@@ -15,6 +15,7 @@
     "@aws-sdk/s3-request-presigner": "3.700.0",
     "@bizcity/contracts": "https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-contracts-0.8.1.tgz",
     "@bizcity/platform": "https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-platform-0.8.1.tgz",
+    "@bizcity/server": "https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-server-0.8.1.tgz",
     "@open-cake/care-kernel": "workspace:*",
     "@open-cake/contracts": "workspace:*",
     "fastify": "5.12.8",

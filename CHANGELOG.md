@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Đổi (API chạy trên Universal App Runner của lõi)
+
+- 2026-12-14 — <!-- [2026-12-14 10:01 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> API lắp bằng `createServer` của `@bizcity/server` 0.8.1 thay cho Fastify tự dựng. Phần riêng của cake tách ra `routes.ts`, hai đường khởi động gắn cùng một bộ. Đường cũ còn để lùi: `CAKE_RUNNER=legacy`.
+- **Ba vòng nền** (gửi lại đơn, gửi lại lệnh ra kênh, đối chiếu đơn) chạy trong runtime của lõi. Hai vòng đơn hàng có khoá lượt: nhiều bản API cùng chạy thì mỗi lượt chỉ một bản làm. Dừng máy chủ thì chờ lượt đang chạy xong.
+- **Đổi khuôn trả lời:** `/health/ready` khi chưa sẵn sàng vẫn là 503 `NOT_READY`, nhưng `details` là `{ state, checks }` (trước: `{ pending }`); khi đạt trả `status`, `state`, `checks` (trước: `schema`). `/health` vẫn có `app`, `version`.
+- **Bản thật phải đặt `DB_SET_ROLE`** (compose mẫu đã đặt `cake_app`): API chạy bằng siêu người dùng thì `/health/ready` trả 503.
+- Lõi gắn thêm `core.meta.*`, `core.module.*`, `core.repair.*`, đều có quyền riêng. Không có migration mới.
+- **Test không rơi về CSDL mặc định của lõi** (CSDL dev của open-ketoan): `vitest.config.ts` đặt sẵn `DATABASE_URL`. Thêm `.gitattributes` (LF) sửa `loi-dev.test.ts` trượt trên Windows.
+- Còn nợ: route action vẫn do `runtime.ts` của cake gắn; CRM chưa khai thành module của lõi (S019-5).
+- Kiểm: 217 / 217 test ở cả hai đường (Postgres thật); diễn tập ảnh Docker trên CSDL dựng từ ảnh `main`.
+
 <!-- [2026-12-14 09:09 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 -->
 - Sửa `selfcheck`: SC-CAKE-WEB-1 cho phép `@bizcity/web-shell` như test `sc-cake-web` đã cho từ 2026-11-30. Hai bản của cùng một luật bị lệch nên `selfcheck` báo trượt giả.
 
