@@ -16,7 +16,7 @@ Chỉ mục thư viện hiện có tới 0.8.0-beta.22, chưa có bản 0.8.1: c
 | Khởi động app (app-runner) | — | "create server" | 0.8.1 | INDEX_STALE | `createServer`, `leased` · `@bizcity/server`; lắp ở `apps/api/src/server-uar.ts` <!-- [2026-12-14 10:01 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> | REUSE | chủ dự án đồng ý 2026-12-14; đường cũ `server-legacy.ts` còn để lùi | UAR-05A | `apps/api/test/runner.http.test.ts` |
 | Đăng nhập, quyền, vai (auth-permission) | — | "permission" | 0.8.1 | INDEX_STALE | `core/auth`, `core/roles`, `core/security/{password,tokens,role-assignments}` | REUSE |  | | |
 | Tách dữ liệu theo đơn vị (tenant-isolation) | — | "tenant transaction" | 0.8.1 | INDEX_STALE | `db/client`, `core/request-context`, `db/runtime-role` | REUSE |  | | |
-| Chạy action (action-runtime) | — | "run action" | 0.8.1 | INDEX_STALE | `core/actions` (`defineAction`, `runAction`), `core/http`, `core/errors` | REUSE |  | | |
+| Chạy action (action-runtime) | — | "run action" | 0.8.1 | INDEX_STALE | `core/actions` (`defineAction`, `runAction`), `core/http`, `core/errors` | REUSE | dùng ở `apps/api/src/actions.ts` <!-- [2026-12-14 10:26 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 --> | | |
 | Chạy migration (db-migrate) | — | "migrate" | 0.8.1 | INDEX_STALE | `db/migrate`, `db/site`, `db/paths` | REUSE |  | | |
 | Trục chứng từ (document-spine) | — | "document type" | 0.8.1 | INDEX_STALE | `defineDocumentType`, `documentSpine` · `core/document-spine` | REUSE |  | | |
 | Trang giới thiệu và soi hệ thống (about-inspector) | — | "inspector" | 0.8.1 | INDEX_STALE | `core/about`, `inspect/actions`; `@bizcity/web-shell/inspector-bar` | REUSE |  | | |

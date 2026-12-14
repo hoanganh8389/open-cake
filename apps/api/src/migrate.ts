@@ -7,14 +7,15 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { runMigrations, type MigrationSource } from '@bizcity/platform/db/migrate';
+import { closeDatabase, installModules, migrate } from '@bizcity/server';
+import type { MigrationSource } from '@bizcity/platform/db/migrate';
 import { PLATFORM_MIGRATIONS_DIR } from '@bizcity/platform/db/paths';
-import { ensureRuntimeRole } from '@bizcity/platform/db/runtime-role';
 import { CAKE_RECORD_TYPES } from '@open-cake/contracts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CAKE_MIGRATIONS_DIR = process.env.CAKE_MIGRATIONS_DIR || path.resolve(here, '../../../db/migrations');
-export const MIGRATION_SOURCES: MigrationSource[] = [{ name: 'platform', dir: PLATFORM_MIGRATIONS_DIR }, { name: 'cake', dir: CAKE_MIGRATIONS_DIR }];
+export const APP_MIGRATIONS = [{ name: 'cake', dir: CAKE_MIGRATIONS_DIR }]; // nguồn lõi do @bizcity/server tự đặt trước
+export const MIGRATION_SOURCES: MigrationSource[] = [{ name: 'platform', dir: PLATFORM_MIGRATIONS_DIR }, ...APP_MIGRATIONS];
 
 // [2026-12-07 12:04 AM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0001, open-silk ADR-0013) — bỏ bản chép ensureAppRole: lõi (0.8.0-beta.8) cấp vai chạy bằng ensureRuntimeRole
 //   (@bizcity/platform/db/runtime-role — cùng quyền như cũ, kiểm tên trước khi kết nối, dựng câu bằng format('%I'), từ chối vai superuser / BYPASSRLS có sẵn).
@@ -35,10 +36,22 @@ export async function syncRecordTypes(connectionString: string): Promise<void> {
   } finally { await c.end(); }
 }
 
-if (process.argv[1]?.endsWith('migrate.js')) {
-  const applied = await runMigrations(console.log, { sources: MIGRATION_SOURCES });
-  console.log(applied.length ? `Đã áp ${applied.length} migration.` : 'Cơ sở dữ liệu đã mới nhất.');
+// [2026-12-14 10:12 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-5 — job db-migrate của bản cài: migrate + cấp vai chạy, chép sổ loại bản ghi, cài module vào module_registry. Chạy bằng vai chủ CSDL, chạy lại an toàn.
+//   API lúc khởi động chỉ KIỂM: bản thật chưa cài module ⇒ không chạy.
+export async function migrateInstance(log: (m: string) => void = () => {}): Promise<string[]> {
+  const applied = await migrate({ migrations: APP_MIGRATIONS, log, runtimeRole: process.env.CAKE_APP_ROLE || undefined });
   await syncRecordTypes(process.env.DATABASE_URL!);
-  if (process.env.CAKE_APP_ROLE) { await ensureRuntimeRole(process.env.DATABASE_URL!, process.env.CAKE_APP_ROLE); console.log(`Vai ứng dụng: ${process.env.CAKE_APP_ROLE}`); }
-  process.exit(0);
+  const { cakeModule } = await import('./module.js');
+  const r = await installModules([cakeModule()], { by: process.env.INSTALLED_BY ?? 'db-migrate', log });
+  if (r.errors.length) throw new Error(`Cài module không xong:\n  ${r.errors.join('\n  ')}`);
+  for (const k of r.installed) log(`Đã cài module ${k}`);
+  for (const x of r.upgraded) log(`Đã nâng module ${x.key} ${x.from} → ${x.to}`);
+  return applied;
+}
+
+if (process.argv[1]?.endsWith('migrate.js')) {
+  const applied = await migrateInstance(console.log);
+  console.log(applied.length ? `Đã áp ${applied.length} migration.` : 'Cơ sở dữ liệu đã mới nhất.');
+  if (process.env.CAKE_APP_ROLE) console.log(`Vai ứng dụng: ${process.env.CAKE_APP_ROLE}`);
+  await closeDatabase(); // đóng pool để tiến trình tự thoát
 }

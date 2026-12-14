@@ -61,13 +61,17 @@ describe.skipIf(!url)('bằng chứng mỗi lệnh ghi', () => {
   // [2026-11-29 10:53 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — mã action đổi _ → -: khoá chống gửi lặp ghi bằng TÊN CŨ (trước nâng cấp) vẫn chặn được yêu cầu gửi lại sau nâng cấp
   it('khoá ghi bằng tên action cũ (trước khi đổi _ → -) ⇒ gửi lại vẫn replayed, không tạo thêm', async () => {
     const dem = async () => Number((await q(`SELECT count(*) AS n FROM catalog_items WHERE name = 'Váy nâng cấp'`)).rows[0]!.n);
-    // [2026-11-29 11:18 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — dòng tên cũ ngoài đời LUÔN do đường cũ ghi (băm kiểu cake) ⇒ lần đầu ép đường cũ, kể cả khi bộ test chạy với CAKE_CORE_RUNTIME
-    const co = process.env.CAKE_CORE_RUNTIME;
-    delete process.env.CAKE_CORE_RUNTIME;
-    try { expect((await post('/api/v1/catalog/items', item('101010009', 'Váy nâng cấp'), 'bang-chung-0009')).statusCode).toBe(200); } finally { if (co !== undefined) process.env.CAKE_CORE_RUNTIME = co; }
-    await q(`UPDATE action_requests SET action_id = 'cake.catalog_item.create' WHERE idem_key = 'bang-chung-0009'`); // như dòng ghi trước khi nâng cấp
+    expect((await post('/api/v1/catalog/items', item('101010009', 'Váy nâng cấp'), 'bang-chung-0009')).statusCode).toBe(200);
+    // [2026-12-14 10:14 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 — dựng lại đúng dòng bản trước để lại: mã cũ, băm kiểu cũ, phản hồi lưu thẳng (không bọc { saved })
+    const { catalogItemCreate } = await import('@open-cake/contracts');
+    const { legacyInputHash } = await import('../src/actions.js');
+    const bam = legacyInputHash(catalogItemCreate.input.parse(item('101010009', 'Váy nâng cấp')));
+    await q(`UPDATE action_requests SET action_id = 'cake.catalog_item.create', request_hash = '${bam}', response = (response->>'saved')::jsonb WHERE idem_key = 'bang-chung-0009'`);
     const lai = await post('/api/v1/catalog/items', item('101010009', 'Váy nâng cấp'), 'bang-chung-0009');
     expect(lai.json().meta).toMatchObject({ replayed: true });
+    expect(lai.json().data.itemId).toEqual(expect.any(String));
     expect(await dem()).toBe(1);
+    const khac = await post('/api/v1/catalog/items', item('101010009', 'Nội dung khác'), 'bang-chung-0009'); // khoá cũ + thân khác ⇒ không trả kết quả cũ
+    expect(khac.statusCode).toBe(409);
   });
 });
