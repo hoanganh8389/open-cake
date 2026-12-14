@@ -24,7 +24,7 @@
     "core:tim": "bizcity doctor --tim"
   },
   "devDependencies": {
-    "@bizcity/cli": "https://github.com/hoanganh8389/open-silk/releases/download/v0.8.0-beta.10/bizcity-cli-0.8.0-beta.10.tgz",
+    "@bizcity/cli": "https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-cli-0.8.1.tgz",
     "@types/node": "20.17.6",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
