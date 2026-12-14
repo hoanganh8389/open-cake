@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Đổi (action chạy bằng lõi, CRM là module)
+
+- 2026-12-14 — <!-- [2026-12-14 10:19 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 / S019-5 --> Mọi action của cake (đọc và ghi) chạy qua `runAction` của lõi. Bỏ bộ chạy riêng, `core-bridge.ts` và biến `CAKE_CORE_RUNTIME` (còn đặt trong `.env` thì không có tác dụng).
+- CRM khai thành module `cake` của lõi (`apps/api/module/bizcity.module.json`, 57 action). Job `db-migrate` cài module vào `module_registry`; API ở bản thật **không khởi động** khi module chưa cài. **Thêm hay bớt action phải nâng `version`** trong tệp đó.
+- **Lệnh ghi bắt buộc `Idempotency-Key`** (trước: nên có). Web đã gửi sẵn; tích hợp gọi thẳng API mà thiếu khoá nhận 400.
+- Người khác dùng lại khoá của mình ⇒ 409 (trước: nhận kết quả của người kia). Gửi lặp trả kèm biên nhận của lần đầu. Khoá quá 7 ngày coi như khoá mới.
+- Bằng chứng lệnh ghi có thêm `after_data.input.ref` (chỉ băm) và, khi thất bại, câu báo lỗi. `core.record.*` ghi `module_id = core` (trước: `cake`).
+- Khoá chống gửi lặp của bản trước vẫn nhận ra; gửi lại qua lúc nâng cấp không chạy hai lần.
+- Không có migration mới. Kiểm: 222 / 222 test ở cả hai đường khởi động (Postgres thật), ba phép đột biến đều bị bắt; diễn tập ảnh Docker từ bản `main` trước: chưa cài module thì API dừng, cài xong chạy, gửi lại khoá của bản cũ không tạo thêm, lùi về ảnh cũ vẫn chạy.
+
 ### Đổi (API chạy trên Universal App Runner của lõi)
 
 - 2026-12-14 — <!-- [2026-12-14 10:01 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> API lắp bằng `createServer` của `@bizcity/server` 0.8.1 thay cho Fastify tự dựng. Phần riêng của cake tách ra `routes.ts`, hai đường khởi động gắn cùng một bộ. Đường cũ còn để lùi: `CAKE_RUNNER=legacy`.
@@ -10,7 +20,6 @@
 - **Bản thật phải đặt `DB_SET_ROLE`** (compose mẫu đã đặt `cake_app`): API chạy bằng siêu người dùng thì `/health/ready` trả 503.
 - Lõi gắn thêm `core.meta.*`, `core.module.*`, `core.repair.*`, đều có quyền riêng. Không có migration mới.
 - **Test không rơi về CSDL mặc định của lõi** (CSDL dev của open-ketoan): `vitest.config.ts` đặt sẵn `DATABASE_URL`. Thêm `.gitattributes` (LF) sửa `loi-dev.test.ts` trượt trên Windows.
-- Còn nợ: route action vẫn do `runtime.ts` của cake gắn; CRM chưa khai thành module của lõi (S019-5).
 - Kiểm: 217 / 217 test ở cả hai đường (Postgres thật); diễn tập ảnh Docker trên CSDL dựng từ ảnh `main`.
 
 <!-- [2026-12-14 09:09 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 -->

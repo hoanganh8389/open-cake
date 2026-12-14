@@ -15,11 +15,7 @@ export async function freshDb(baseUrl: string, suffix: string): Promise<string> 
   u.pathname = `/${name}`;
   const url = u.toString();
   process.env.DATABASE_URL = url;
-  const { runMigrations } = await import('@bizcity/platform/db/migrate');
-  const { MIGRATION_SOURCES } = await import('../src/migrate.js');
-  await runMigrations(() => {}, { connectionString: url, sources: MIGRATION_SOURCES });
-  await (await import('../src/migrate.js')).syncRecordTypes(url); // [2026-11-25 09:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — như job db-migrate
-  // [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — có CAKE_APP_ROLE ⇒ tạo vai ứng dụng như job db-migrate (tệp test đặt DB_SET_ROLE để API chạy dưới vai này).
-  if (process.env.CAKE_APP_ROLE) await (await import('@bizcity/platform/db/runtime-role')).ensureRuntimeRole(url, process.env.CAKE_APP_ROLE); // [2026-12-07 12:04 AM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0001, open-silk ADR-0013)
+  // [2026-12-14 10:12 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-5 — chạy ĐÚNG job db-migrate (migrate + vai ứng dụng khi có CAKE_APP_ROLE + loại bản ghi + cài module), không chép lại từng bước ở test
+  await (await import('../src/migrate.js')).migrateInstance();
   return url;
 }

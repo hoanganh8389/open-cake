@@ -44,7 +44,7 @@
 | mỗi route ghi = một `defineAction` (`cake.<thực thể>.<việc>`) chạy qua `runAction` ⇒ quyền, idempotency, bằng chứng, outbox có sẵn | `cake.message.send`, `cake.contact.merge` |
 | `PUT /:code` chỉ cho danh mục theo mã (master data); cake dùng `PATCH` cho sửa một phần | `PATCH /api/v1/contacts/:id` `{displayName}` |
 
-**Không** route ghi nào bỏ qua `runAction` (kiểm SC-CAKE-API-1).
+**Không** route ghi nào bỏ qua `runAction` (kiểm SC-CAKE-API-1). <!-- [2026-12-14 10:19 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 --> Spec của cake thành action của lõi ở `apps/api/src/actions.ts`; không còn đường chạy riêng.
 
 ## 4. Đầu vào
 
@@ -56,8 +56,8 @@
 
 ## 5. Idempotency (R-API-9)
 
-- Mọi POST ghi từ ngoài (khoá API, MCP, Hub) **bắt buộc** `Idempotency-Key` (8–128 ký tự); web tự sinh cho thao tác gửi / ghép.
-- `action_requests UNIQUE(tenant_id, action_id, idem_key)` + `request_hash`: cùng khoá + cùng thân ⇒ trả kết quả cũ (`meta.replayed: true`); cùng khoá + khác thân ⇒ 409 `IDEMPOTENCY_CONFLICT`.
+- Mọi POST ghi từ ngoài (khoá API, MCP, Hub) **bắt buộc** `Idempotency-Key` (8–128 ký tự); web tự sinh cho mọi lệnh. <!-- [2026-12-14 10:19 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 --> Từ 2026-12-14 máy chủ chặn thật: lệnh có `idempotent: true` mà thiếu khoá ⇒ 400 `VALIDATION_ERROR`. Khoá giữ 7 ngày.
+- `action_requests UNIQUE(tenant_id, action_id, idem_key)` + `request_hash`: cùng khoá + cùng thân ⇒ trả kết quả cũ (`meta.replayed: true`, kèm biên nhận của lần đầu); cùng khoá + khác thân ⇒ 409 `IDEMPOTENCY_CONFLICT`; người khác dùng lại khoá ⇒ 409.
 - Ingress: khoá = `doc_key` của `bizcity_touch@1`; trùng ⇒ `data.status = "unchanged"`.
 
 ## 6. Phân trang

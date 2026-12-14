@@ -48,6 +48,9 @@ importers:
       '@bizcity/contracts':
         specifier: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-contracts-0.8.1.tgz
         version: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-contracts-0.8.1.tgz(zod@4.6.7)
+      '@bizcity/module-sdk':
+        specifier: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-module-sdk-0.8.1.tgz
+        version: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-module-sdk-0.8.1.tgz(@fastify/swagger@9.9.5)(fastify@5.12.8)(kysely@0.28.20)(openapi-types@12.1.3)(pg@8.13.1)(zod@4.6.7)
       '@bizcity/platform':
         specifier: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-platform-0.8.1.tgz
         version: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-platform-0.8.1.tgz(@fastify/swagger@9.9.5)(fastify@5.12.8)(kysely@0.28.20)(openapi-types@12.1.3)(pg@8.13.1)(zod@4.6.7)
@@ -409,6 +412,13 @@ packages:
     resolution: {tarball: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-contracts-0.8.1.tgz}
     version: 0.8.1
     peerDependencies:
+      zod: ^4.6.7
+
+  '@bizcity/module-sdk@https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-module-sdk-0.8.1.tgz':
+    resolution: {tarball: https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-module-sdk-0.8.1.tgz}
+    version: 0.8.1
+    peerDependencies:
+      kysely: ^0.28.20
       zod: ^4.6.7
 
   '@bizcity/platform@https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-platform-0.8.1.tgz':
@@ -2328,6 +2338,19 @@ snapshots:
   '@bizcity/contracts@https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-contracts-0.8.1.tgz(zod@4.6.7)':
     dependencies:
       zod: 4.6.7
+
+  '@bizcity/module-sdk@https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-module-sdk-0.8.1.tgz(@fastify/swagger@9.9.5)(fastify@5.12.8)(kysely@0.28.20)(openapi-types@12.1.3)(pg@8.13.1)(zod@4.6.7)':
+    dependencies:
+      '@bizcity/contracts': https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-contracts-0.8.1.tgz(zod@4.6.7)
+      '@bizcity/platform': https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-platform-0.8.1.tgz(@fastify/swagger@9.9.5)(fastify@5.12.8)(kysely@0.28.20)(openapi-types@12.1.3)(pg@8.13.1)(zod@4.6.7)
+      kysely: 0.28.20
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@fastify/swagger'
+      - fastify
+      - openapi-types
+      - pg
+      - supports-color
 
   '@bizcity/platform@https://github.com/hoanganh8389/open-silk/releases/download/v0.8.1/bizcity-platform-0.8.1.tgz(@fastify/swagger@9.9.5)(fastify@5.12.8)(kysely@0.28.20)(openapi-types@12.1.3)(pg@8.13.1)(zod@4.6.7)':
     dependencies:
