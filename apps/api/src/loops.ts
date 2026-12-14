@@ -10,12 +10,12 @@ import { retryChannelCommands } from './care/send.js';
 export interface CakeLoopJobs { retryQueuedOrders(): Promise<unknown>; reconcileSentOrders(): Promise<unknown>; retryChannelCommands(): Promise<unknown> }
 const JOBS: CakeLoopJobs = { retryQueuedOrders, reconcileSentOrders, retryChannelCommands };
 
-/** `lease: false` chỉ cho đường cũ (giữ nguyên hành vi); `jobs` chỉ cho test. */
-export function cakeLoops(opts: { lease?: boolean; jobs?: CakeLoopJobs } = {}): AppLoop[] {
+/** `jobs` chỉ cho test. */
+export function cakeLoops(opts: { jobs?: CakeLoopJobs } = {}): AppLoop[] {
   const jobs = opts.jobs ?? JOBS;
   const one = (name: string, everyMs: number, job: () => Promise<unknown>, needsLease: boolean): AppLoop => {
     const run = async () => { await job(); };
-    return { name, everyMs, run: needsLease && opts.lease !== false ? leased(name, run) : run };
+    return { name, everyMs, run: needsLease ? leased(name, run) : run };
   };
   return [
     // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — RC-ORDER-1: mỗi phút gửi lại yêu cầu đặt hàng chưa tới được cửa hàng.
