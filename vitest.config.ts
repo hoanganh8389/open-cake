@@ -12,6 +12,8 @@ if (url) {
   }
 }
 
+// [2026-12-14 09:46 PM Johnny Chu - Chu Hoàng Anh] UAR-05A — lõi có DATABASE_URL mặc định (CSDL dev của open-ketoan, cổng 5434) và đọc biến lúc nạp: tệp test nạp mã API TRƯỚC freshDb() thì pool nối vào CSDL đó.
+//   Đặt sẵn biến cho mọi tệp: có TEST_DATABASE_URL ⇒ CSDL test; không có ⇒ địa chỉ không tồn tại (lỗi kết nối, không chạm CSDL nào).
 export default defineConfig({
-  test: { include: ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.{ts,tsx}'] },
+  test: { env: { DATABASE_URL: url ?? 'postgres://test@127.0.0.1:1/khong_co_test' }, include: ['packages/*/test/**/*.test.ts', 'apps/*/test/**/*.test.{ts,tsx}'] },
 });

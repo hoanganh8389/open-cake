@@ -1,0 +1,7 @@
+# [2026-12-14 09:46 PM Johnny Chu - Chu Hoàng Anh] UAR-05A — mọi tệp văn bản lưu và lấy ra LF (như open-kiot): tệp .mjs có dòng #! mà xuống dòng CRLF thì vitest trên Windows báo SyntaxError (loi-dev.test.ts).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.tgz binary
