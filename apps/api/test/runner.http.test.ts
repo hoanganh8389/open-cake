@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // [2026-12-14 09:42 PM Johnny Chu - Chu Hoàng Anh] UAR-05A — open-cake trên Universal App Runner (Postgres thật): nghe cổng, sẵn sàng, ba vòng nền chạy trong runtime của lõi;
-//   vòng đơn hàng nhường khi bản API khác đang giữ lượt; đóng thì chờ lượt đang chạy xong. Bộ test còn lại chạy được cả hai đường: CAKE_RUNNER=legacy.
+//   vòng đơn hàng nhường khi bản API khác đang giữ lượt; đóng thì chờ lượt đang chạy xong.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
 import type { ServerHandle } from '@bizcity/server';
@@ -68,15 +68,5 @@ describe.skipIf(!url)('UAR-05A open-cake trên runner của lõi', () => {
     await sleep(300);
     expect(runs).toEqual(n);
     expect(server.status().state).toBe('STOPPED');
-  });
-});
-
-// đứng SAU: nạp server.js là nạp cấu hình lõi, phải sau freshDb()
-describe('UAR-05A chọn đường khởi động', () => {
-  it('mặc định là runner của lõi; legacy để lùi; giá trị lạ ⇒ lỗi', async () => {
-    const { runnerMode } = await import('../src/server.js');
-    expect(runnerMode({})).toBe('uar');
-    expect(runnerMode({ CAKE_RUNNER: 'legacy' })).toBe('legacy');
-    expect(() => runnerMode({ CAKE_RUNNER: 'cu' })).toThrow(/CAKE_RUNNER/);
   });
 });

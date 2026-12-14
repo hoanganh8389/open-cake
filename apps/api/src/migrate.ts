@@ -8,14 +8,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { closeDatabase, installModules, migrate } from '@bizcity/server';
-import type { MigrationSource } from '@bizcity/platform/db/migrate';
-import { PLATFORM_MIGRATIONS_DIR } from '@bizcity/platform/db/paths';
 import { CAKE_RECORD_TYPES } from '@open-cake/contracts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const CAKE_MIGRATIONS_DIR = process.env.CAKE_MIGRATIONS_DIR || path.resolve(here, '../../../db/migrations');
 export const APP_MIGRATIONS = [{ name: 'cake', dir: CAKE_MIGRATIONS_DIR }]; // nguồn lõi do @bizcity/server tự đặt trước
-export const MIGRATION_SOURCES: MigrationSource[] = [{ name: 'platform', dir: PLATFORM_MIGRATIONS_DIR }, ...APP_MIGRATIONS];
 
 // [2026-12-07 12:04 AM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0001, open-silk ADR-0013) — bỏ bản chép ensureAppRole: lõi (0.8.0-beta.8) cấp vai chạy bằng ensureRuntimeRole
 //   (@bizcity/platform/db/runtime-role — cùng quyền như cũ, kiểm tên trước khi kết nối, dựng câu bằng format('%I'), từ chối vai superuser / BYPASSRLS có sẵn).

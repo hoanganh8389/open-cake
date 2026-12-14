@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Bỏ (đường khởi động cũ)
+
+- 2026-12-14 — <!-- [2026-12-14 11:06 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> Xoá `server-legacy.ts` và biến `CAKE_RUNNER`: API chỉ còn chạy trên runner của lõi. Cần lùi thì dùng ảnh bản trước (đã diễn tập: ảnh cũ chạy được trên CSDL mới).
+- Xoá bản chép quan sát (`registerObservability`, `genReqId`, `/metrics`) và phần tự gắn route đọc của lõi; `@bizcity/server` đã lo.
+
 ### Đổi (action chạy bằng lõi, CRM là module)
 
 - 2026-12-14 — <!-- [2026-12-14 10:19 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B2 / S019-5 --> Mọi action của cake (đọc và ghi) chạy qua `runAction` của lõi. Bỏ bộ chạy riêng, `core-bridge.ts` và biến `CAKE_CORE_RUNTIME` (còn đặt trong `.env` thì không có tác dụng).
@@ -14,7 +19,7 @@
 
 ### Đổi (API chạy trên Universal App Runner của lõi)
 
-- 2026-12-14 — <!-- [2026-12-14 10:01 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> API lắp bằng `createServer` của `@bizcity/server` 0.8.1 thay cho Fastify tự dựng. Phần riêng của cake tách ra `routes.ts`, hai đường khởi động gắn cùng một bộ. Đường cũ còn để lùi: `CAKE_RUNNER=legacy`.
+- 2026-12-14 — <!-- [2026-12-14 10:01 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> API lắp bằng `createServer` của `@bizcity/server` 0.8.1 thay cho Fastify tự dựng. Phần riêng của cake tách ra `routes.ts`, hai đường khởi động gắn cùng một bộ.
 - **Ba vòng nền** (gửi lại đơn, gửi lại lệnh ra kênh, đối chiếu đơn) chạy trong runtime của lõi. Hai vòng đơn hàng có khoá lượt: nhiều bản API cùng chạy thì mỗi lượt chỉ một bản làm. Dừng máy chủ thì chờ lượt đang chạy xong.
 - **Đổi khuôn trả lời:** `/health/ready` khi chưa sẵn sàng vẫn là 503 `NOT_READY`, nhưng `details` là `{ state, checks }` (trước: `{ pending }`); khi đạt trả `status`, `state`, `checks` (trước: `schema`). `/health` vẫn có `app`, `version`.
 - **Bản thật phải đặt `DB_SET_ROLE`** (compose mẫu đã đặt `cake_app`): API chạy bằng siêu người dùng thì `/health/ready` trả 503.
