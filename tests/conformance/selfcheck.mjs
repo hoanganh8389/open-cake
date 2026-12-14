@@ -60,8 +60,9 @@ check('SC-CAKE-8', 'không route nhận tenantId / siteId từ body / query / in
 // ── Web (cùng luật với apps/web/test/*.test.ts — ở đây để một lệnh trả lời được) ──
 const WEB = walk(join(ROOT, 'apps/web/src'), /\.tsx?$/);
 const codeLines = (f) => read(f).split('\n').map((l) => l.replace(/^\s*\/\/.*$/, '').replace(/\{\/\*.*?\*\/\}/g, ''));
-check('SC-CAKE-WEB-1', 'màn web chỉ import react, @open-cake/{ui-kit,action-client,contracts} hoặc tệp nội bộ', () =>
-  WEB.flatMap((f) => [...read(f).matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((s) => !/^(react|react-dom\/client|@open-cake\/(ui-kit|action-client|contracts)(\/.*)?|\..*)$/.test(s)).map((s) => `${rel(f)}  import ${s}`)));
+// [2026-12-14 09:09 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 — cùng danh sách với apps/web/test/sc-cake-web.test.ts: khung giao diện của lõi @bizcity/web-shell được phép (PHASE-019 B3, S019-9)
+check('SC-CAKE-WEB-1', 'màn web chỉ import react, @open-cake/{ui-kit,action-client,contracts}, @bizcity/web-shell hoặc tệp nội bộ', () =>
+  WEB.flatMap((f) => [...read(f).matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((s) => !/^(react|react-dom\/client|@open-cake\/(ui-kit|action-client|contracts)(\/.*)?|@bizcity\/web-shell(\/(footer|dashboard|dashboard-css|slots|inspector-bar|inspector-css|action-client))?|\..*)$/.test(s)).map((s) => `${rel(f)}  import ${s}`)));
 check('SC-CAKE-WEB-2', 'không alert / confirm / prompt', () =>
   WEB.flatMap((f) => codeLines(f).flatMap((l, i) => (/(^|[^.\w])(alert|confirm|prompt)\(|window\.(alert|confirm|prompt)\(/.test(l) ? [`${rel(f)}:${i + 1}`] : []))));
 check('SC-CAKE-WEB-3', 'không màu hex trong .tsx (màu lấy từ token)', () =>
