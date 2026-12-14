@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+<!-- [2026-12-14 09:09 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 -->
+- Sửa `selfcheck`: SC-CAKE-WEB-1 cho phép `@bizcity/web-shell` như test `sc-cake-web` đã cho từ 2026-11-30. Hai bản của cùng một luật bị lệch nên `selfcheck` báo trượt giả.
+
 ### Đổi (lõi Open Silk 0.8.1 — bản chính thức)
 
 - 2026-12-14 — <!-- [2026-12-14 08:43 PM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.1 --> Gói lõi `@bizcity/*` 0.8.0-beta.10 → **0.8.1** (tarball của bản phát hành). Từ 0.8.0, `fastify` / `kysely` / `zod` / `pg` là peer dependency của lõi; app đã khai sẵn đúng phiên bản nên cây vẫn một bản lõi, một bản mỗi thư viện.
