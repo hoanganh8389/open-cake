@@ -28,9 +28,9 @@ Anh em dev giờ nhờ AI dựng một CRM chăm sóc khách nhanh lắm. Cái k
 **Đã chạy hôm nay:** máy chủ thật cho đăng nhập, quyền, sổ chạm khách, danh mục, hộp thư và đơn trên PostgreSQL. Kênh Zalo / Facebook là bước tiếp theo trên lộ trình. Cần CRM chạy thật ngay? Plugin WordPress [`open-crm`](https://github.com/hoanganh8389/open-crm) là bản Open CRM khách đang dùng.
 
 <!-- opensilk:campaign:start -->
-<p align="center"><a href="https://github.com/hoanganh8389/open-silk"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.svg" alt="KILL SAAS NOW. 10 minutes. 90% already done. If you want. Built for ownership. Powered by reuse. Verified by evidence." width="720"></a></p>
+<p align="center"><a href="https://github.com/hoanganh8389/open-silk"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.svg" alt="KILL SAAS NOW. 10 minutes. 90% done. If you want." width="720"></a></p>
 
-**KILL SAAS NOW. 10 minutes. 90% already done. If you want.** Built for ownership. Powered by reuse. Verified by evidence.
+**KILL SAAS NOW. 10 minutes. 90% done. If you want.**
 
 **Kill one SaaS. Own your business.**
 
@@ -257,7 +257,7 @@ Chưa có Silk Thread nào và chưa kiểm kê nghiệp vụ: số nghiệp v�
 
 ## [KILL SAAS NOW](https://github.com/hoanganh8389/open-silk)
 
-**10 minutes. 90% already done. If you want.**
+**10 minutes. 90% done. If you want.**
 
 Kill one SaaS. Own your business.
 
@@ -274,11 +274,9 @@ Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-
 
 ⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-cake/issues) — Built in the open by the OpenSilk maintainers.
 
-<sub>Built for ownership. Powered by reuse. Verified by evidence.</sub>
-
 ## [BỎ SAAS NGAY](https://github.com/hoanganh8389/open-silk)
 
-**10 phút. 90% đã làm sẵn. Nếu bạn muốn.**
+**10 phút. 90% đã xong. Nếu bạn muốn.**
 
 Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.
 
@@ -294,8 +292,6 @@ Công cụ của chiến dịch: [Clone Everything](https://github.com/hoanganh8
 **[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
 
 ⭐ [Star OpenSilk trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/open-cake/issues) — Được xây dựng công khai bởi nhóm OpenSilk.
-
-<sub>Xây để sở hữu. Nhanh nhờ dùng lại. Tin nhờ bằng chứng.</sub>
 <!-- opensilk:footer:end -->
 
 <!-- opensilk:contact:start -->
