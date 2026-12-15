@@ -9,7 +9,8 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "node tools/kiem-lint.mjs --in-test && vitest run",
+    "lint:opensilk": "node tools/kiem-lint.mjs",
     "typecheck": "tsc -p packages/contracts && tsc -p packages/care-kernel && tsc -p packages/ui-kit && tsc -p packages/action-client && tsc -p apps/web && pnpm --filter @open-cake/contracts run build && pnpm --filter @open-cake/care-kernel run build && tsc -p apps/api --noEmit",
     "contracts:check": "vitest run packages/contracts",
     "web:dev": "pnpm --filter @open-cake/web run dev",

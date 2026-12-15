@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Thêm (OpenSilk Lint)
+
+- 2026-12-15 — <!-- [2026-12-15 06:12 PM Johnny Chu - Chu Hoàng Anh] LINT-15 --> open-cake nhận OpenSilk Lint (`bizcity_lint@1`, bizcity-platform PHASE-010): chính sách `bizcity.lint.json`, sổ nợ `tools/lint/no.json` (rỗng), `tools/kiem-lint.mjs`. `pnpm test` chạy Lint trước vitest; quét riêng: `pnpm lint:opensilk`. Năm luật chỉ cảnh báo, không chặn; thiếu `../bizcity-platform` thì in SKIP (không phải đạt). Khối chỉ dẫn chung trong `AGENTS.md` đồng bộ lại theo mẫu (i18n, Lint, đọc theo ngân sách). Không đổi mã sản phẩm.
+
 ### Bỏ (đường khởi động cũ)
 
 - 2026-12-14 — <!-- [2026-12-14 11:06 PM Johnny Chu - Chu Hoàng Anh] UAR-05A --> Xoá `server-legacy.ts` và biến `CAKE_RUNNER`: API chỉ còn chạy trên runner của lõi. Cần lùi thì dùng ảnh bản trước (đã diễn tập: ảnh cũ chạy được trên CSDL mới).
