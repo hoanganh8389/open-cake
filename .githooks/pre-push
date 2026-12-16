@@ -1,0 +1,3 @@
+#!/bin/sh
+# [2026-12-16 08:19 PM Johnny Chu - Chu Hoàng Anh] open-silk PHASE-009 UIU-06b — cài: pnpm hooks:cai (chỉ repo này)
+exec node tools/hook-truoc-day.mjs

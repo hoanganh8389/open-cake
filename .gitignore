@@ -11,3 +11,5 @@ evidence/tmp/
 data/
 # [2026-11-25 02:12 PM Johnny Chu - Chu Hoàng Anh] S016-8 — bằng chứng selfcheck sinh mỗi lần chạy (output/latest/evidence.txt), không vào git
 output/
+# [2026-12-16 08:19 PM Johnny Chu - Chu Hoàng Anh] open-silk PHASE-009 UIU-06b — sổ bằng chứng + JUnit của hook (bizcity-evidence gate): không vào git; cây sạch thì lượt nền mới dùng lại được
+.bizcity/
