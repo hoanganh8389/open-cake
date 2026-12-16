@@ -1,6 +1,6 @@
 # CLAIMS
 
-<!-- [2026-12-17 12:33 AM Johnny Chu - Chu Hoàng Anh] STAB-INHERIT — trả chỗ (feat/stab-inherit-si02): #60 vào main (03ab0c63); giữ chỗ #59 -->
+<!-- [2026-12-17 12:31 AM Johnny Chu - Chu Hoàng Anh] STAB-INHERIT — trả chỗ (feat/stab-inherit-si02): #60 vào main (03ab0c63); giữ chỗ #59 -->
 | Đợt | Việc | Phạm vi | Người nhận | Nhánh | Trạng thái | Từ ngày |
 |---|---|---|---|---|---|---|
 | UIU-08 | Lên lõi 0.9.0 — chạy thử nâng cấp của open-silk PHASE-009 (UIU-08) <!-- [2026-12-16 12:35 PM Johnny Chu - Chu Hoàng Anh] UIU-08 (open-silk PHASE-009) --> | `package.json`, `apps/{api,web}/package.json` (ghim lõi), `pnpm-lock.yaml`, `CHANGELOG.md` | nhóm Lõi | `phase-009/uiu-08-cake-core-0.9.0` | xong — chủ duyệt 16/12, merge #55 <!-- [2026-12-16 12:45 PM Johnny Chu - Chu Hoàng Anh] UIU-08 --> | 2026-12-16 |
