@@ -22,10 +22,12 @@
     "selfcheck": "node tests/conformance/selfcheck.mjs",
     "core:link": "node tools/loi-dev.mjs link",
     "core:unlink": "node tools/loi-dev.mjs unlink",
-    "core:tim": "bizcity doctor --tim"
+    "core:tim": "bizcity doctor --tim",
+    "hooks:cai": "node tools/hook-truoc-day.mjs --cai"
   },
   "devDependencies": {
-    "@bizcity/cli": "https://github.com/hoanganh8389/open-silk/releases/download/v0.9.0/bizcity-cli-0.9.0.tgz",
+    "@bizcity/cli": "https://github.com/hoanganh8389/open-silk/releases/download/v0.9.4/bizcity-cli-0.9.4.tgz",
+    "@bizcity/testing": "https://github.com/hoanganh8389/open-silk/releases/download/v0.9.4/bizcity-testing-0.9.4.tgz",
     "@types/node": "20.17.6",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
