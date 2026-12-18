@@ -1,0 +1,59 @@
+{
+  "format": "bizcity_migrations@0",
+  "files": [
+    {
+      "file": "0101_care_kernel.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "c718350ad415dda1d60e11c6556236b8188b3083b093b565432404a4335ba279"
+    },
+    {
+      "file": "0102_catalog.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "484113d553e6c562a13645d8f1bc9536e70f7f579ac07dd58545446c816dc5d9"
+    },
+    {
+      "file": "0103_flex.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "2f279579a7adf7b23eec729a882301cdcdba4f87e1872aecfe4adaba10771f61"
+    },
+    {
+      "file": "0104_channel_account_members.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "23386ba2b5c01e1ce2176d6474fca2fe705189612a2ade5ac5736ef11745e85d"
+    },
+    {
+      "file": "0105_order_requests.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "e9a057763f980d762f315c0cfc1092b4a9e3b5353384ff3459024bfd26788d35"
+    },
+    {
+      "file": "0106_channel_commands.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "70cb159c5809c195ec6e79208a4b66ebedc15f40c3b86df3fdad8198f34886a3"
+    },
+    {
+      "file": "0107_channel_profile.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "035d9b6181690035d014c6aff1fbba2c2b96e0605450de6d61222dbd69c76d05"
+    },
+    {
+      "file": "0108_channel_links.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "908855358f2441b733d0f82472b6fc9054b03261b9b20f5a4ddce122ce1520d5"
+    },
+    {
+      "file": "0109_files.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "0a5a3e08d721863321c2a7cd1926f72d679c6d9b6e10c2327f1f6e21082bf3ec"
+    }
+  ]
+}
