@@ -15,6 +15,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const JUNIT = '.bizcity/junit/vitest.xml';
 const TEST = ['pnpm', 'exec', 'vitest', 'run', '--reporter=default', '--reporter=junit', `--outputFile.junit=${JUNIT}`];
 const EV = path.join(ROOT, 'node_modules', '@bizcity', 'testing', 'bin', 'bizcity-evidence.mjs');
+// [2026-12-18 01:28 PM Johnny Chu - Chu Hoàng Anh] open-silk PHASE-009 UIU-07b — siêu dữ liệu migration theo bản (bizcity migrate meta, @bizcity/cli ≥ 0.9.5): CHỈ BÁO như Lint
+const CLI = path.join(ROOT, 'node_modules', '@bizcity', 'cli', 'bin', 'bizcity.mjs');
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', windowsHide: true, ...opts });
 const git = (...args) => { const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true }); return r.status === 0 ? r.stdout.trim() : null; };
 
@@ -31,6 +33,9 @@ function install() {
 function prePush() {
   console.log('── OpenSilk Lint (chỉ báo, không chặn)');
   run(process.execPath, ['tools/kiem-lint.mjs', '--changed', 'origin/main']);
+  console.log('── Migration theo bản (chỉ báo, không chặn): db/migrations/migrations.meta.json — tệp mới: pnpm kiem:migration --write --since <bản sắp phát hành>');
+  if (existsSync(CLI)) run(process.execPath, [CLI, 'migrate', 'meta', '--dir', 'db/migrations']);
+  else console.log('migrate meta: BỎ QUA (không phải đạt) — chưa có @bizcity/cli ≥ 0.9.5; chạy pnpm install');
   console.log('── vitest: nhánh này ↔ điểm rẽ khỏi origin/main, theo từng ca (bizcity-evidence gate)');
   if (!existsSync(EV)) { console.log('gate: BỎ QUA (không phải đạt) — chưa có @bizcity/testing ≥ 0.9.4; chạy pnpm install'); return 0; }
   const r = run(process.execPath, [EV, 'gate', '--base', 'origin/main', '--name', 'vitest', '--report-file', JUNIT,

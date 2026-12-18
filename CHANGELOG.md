@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Đổi (lõi 0.9.5)
+
+- 2026-12-18 — <!-- [2026-12-18 01:28 PM Johnny Chu - Chu Hoàng Anh] UIU-07b (open-silk PHASE-009) --> Lên lõi open-silk **0.9.5** (từ 0.9.4). Thêm `db/migrations/migrations.meta.json` (`bizcity_migrations@0`: 9 tệp, `since` 0.1.0, không đảo được, checksum tại thẻ v0.1.0). Lệnh `pnpm kiem:migration` (`bizcity migrate meta`); hook trước khi đẩy chạy bước này ở chế độ chỉ báo, không chặn. Migration mới: `pnpm kiem:migration --write --since <bản sắp phát hành>`.
+
 ### Đổi (lõi 0.9.0)
 
 - 2026-12-16 — <!-- [2026-12-16 12:35 PM Johnny Chu - Chu Hoàng Anh] UIU-08 (open-silk PHASE-009) --> Lên lõi open-silk **0.9.0** (từ 0.8.1): sáu ghim `@bizcity/*` ở `package.json`, `apps/api`, `apps/web` + `pnpm-lock.yaml`. Làm bằng `bizcity upgrade plan` → `apply` (chỉ đổi chữ ghim, có nhật ký; bộ phát hành kiểm manifest, SHA256SUMS, sha256 / sha512 từng gói, thẻ v0.9.0 → `23bd2ae0`). Không đổi mã sản phẩm. Test 221/221 trước và sau, so từng ca: không ca nào mới hỏng.
