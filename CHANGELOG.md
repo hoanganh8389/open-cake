@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-### Đổi (lõi 0.9.5)
+### Đổi (lõi 0.9.6)
+
+- 2026-12-18 — <!-- [2026-12-18 09:01 PM Johnny Chu - Chu Hoàng Anh] UIU-05c SCG-5 (open-silk PHASE-009) --> Lên lõi open-silk **0.9.6** (thay cho 0.9.5 ở mục dưới; 0.9.6 chỉ thêm). Hook trước khi đẩy có bước **Silk Completion Gate**: `bizcity tool run silk.gate --base origin/main` chạy công cụ ở commit Platform đã ghim (`d4570b76`), không cần bản bizcity-platform đặt cạnh. Bước này **chỉ nhắc, không chặn** (chủ chốt 18/12): MISSING / INVALID / UNKNOWN in là CHƯA ĐẠT, thiếu công cụ in là BỎ QUA, không cái nào tính là đạt. Ghi quyết định bằng một dòng `Silk: CREATE|EVOLVE|REUSE <id>` hoặc `Silk: NO-OP — <lý do>` trong commit hoặc mô tả PR. Test: `tools/hook-truoc-day.test.mjs` (vitest đọc thêm `tools/*.test.mjs`).
 
 - 2026-12-18 — <!-- [2026-12-18 01:28 PM Johnny Chu - Chu Hoàng Anh] UIU-07b (open-silk PHASE-009) --> Lên lõi open-silk **0.9.5** (từ 0.9.4). Thêm `db/migrations/migrations.meta.json` (`bizcity_migrations@0`: 9 tệp, `since` 0.1.0, không đảo được, checksum tại thẻ v0.1.0). Lệnh `pnpm kiem:migration` (`bizcity migrate meta`); hook trước khi đẩy chạy bước này ở chế độ chỉ báo, không chặn. Migration mới: `pnpm kiem:migration --write --since <bản sắp phát hành>`.
 
