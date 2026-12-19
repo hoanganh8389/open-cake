@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Đổi (lõi 0.9.7)
+
+- 2026-12-19 — <!-- [2026-12-19 08:19 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.7 (open-silk PHASE-009) --> Lên lõi open-silk **0.9.7** (thay cho 0.9.6 ở mục dưới; 0.9.7 chỉ thêm, đã ký). Bảy ghim `@bizcity/*` ở `package.json`, `apps/api`, `apps/web` + `pnpm-lock.yaml`. Mang các sửa cờ của `bizcity tool run` (Silk Completion Gate).
+
 ### Đổi (lõi 0.9.6)
 
 - 2026-12-18 — <!-- [2026-12-18 09:01 PM Johnny Chu - Chu Hoàng Anh] UIU-05c SCG-5 (open-silk PHASE-009) --> Lên lõi open-silk **0.9.6** (thay cho 0.9.5 ở mục dưới; 0.9.6 chỉ thêm). Hook trước khi đẩy có bước **Silk Completion Gate**: `bizcity tool run silk.gate --base origin/main` chạy công cụ ở commit Platform đã ghim (`d4570b76`), không cần bản bizcity-platform đặt cạnh. Bước này **chỉ nhắc, không chặn** (chủ chốt 18/12): MISSING / INVALID / UNKNOWN in là CHƯA ĐẠT, thiếu công cụ in là BỎ QUA, không cái nào tính là đạt. Ghi quyết định bằng một dòng `Silk: CREATE|EVOLVE|REUSE <id>` hoặc `Silk: NO-OP — <lý do>` trong commit hoặc mô tả PR. Test: `tools/hook-truoc-day.test.mjs` (vitest đọc thêm `tools/*.test.mjs`).
