@@ -2,11 +2,13 @@
 // @bizcity-layer web
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/8 — sheet "Yêu cầu đặt hàng" (mockup-tao-don đã duyệt): dòng hàng + tồn Kế Toán, vượt tồn chỉ CẢNH BÁO
 //   (cửa hàng kiểm lại khi xác nhận), giá công ty KHÔNG sửa ở CRM, COD / chuyển khoản, hãng / lấy tại shop; Lưu nháp (cake.order-request.save) · Gửi (save rồi send).
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — bảng dòng hàng sang DataGrid của lõi (PlainGrid): cùng năm cột, nút − / + số lượng, cảnh báo vượt tồn. (đóng góp)
 import { useState } from 'react';
 import { orderRequestSave, orderRequestSend, type OrderRequest } from '@open-cake/contracts';
 import { useAction } from '@open-cake/action-client';
 import { Badge, Btn, Ic, Sheet, cx } from '@open-cake/ui-kit';
 import { ActionErrorNote } from '../../app/QueryView.js';
+import { PlainGrid } from '../../app/grid.js';
 import { vnd } from '../../app/format.js';
 import { StockBadge, useStock } from './parts.js';
 import { t } from '../../i18n/index.js';
@@ -44,20 +46,14 @@ export function OrderSheet({ open, onClose, contactId, conversationId, name, car
         <dt>{L.store}</dt><dd>{draft?.branchCode ?? stock.data?.branchCode ?? <span className="subtle">{L.storeNone}</span>}</dd>
       </dl>
       {cart.length === 0 ? <div className="note mt16">{L.empty}</div> : (
-        <table className="tbl mt16">
-          <thead><tr><th>{L.item}</th><th>{L.uom}</th><th>{L.qty}</th><th className="r">{L.price}</th><th>{L.stockAt(stock.data?.branchCode ?? '')}</th></tr></thead>
-          <tbody>{cart.map((c, i) => {
-            const a = stock.byItem.get(c.itemId)?.available;
-            return (
-              <tr key={c.itemId}>
-                <td><b style={{ fontWeight: 500 }}>{c.name}</b><div className="xs subtle">{c.sku}</div></td><td>{c.unit}</td>
-                <td><span className="qty"><button type="button" aria-label={L.remove} onClick={() => qty(i, -1)}>−</button><span>{c.qty}</span><button type="button" onClick={() => qty(i, 1)}>+</button></span></td>
-                <td className="r">{vnd(c.price)}</td>
-                <td><StockBadge available={a} />{a !== undefined && c.qty > a && <div className="xs mt8" style={{ color: 'var(--warning)' }}>{L.over(c.qty - Math.max(a, 0))}</div>}</td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
+        <div className="mt16"><PlainGrid rows={cart} rowKey={(c) => c.itemId} storageKey="cake.order.lines" columns={[
+          { key: 'name', header: L.item, render: (c) => <><b style={{ fontWeight: 500 }}>{c.name}</b><div className="xs subtle">{c.sku}</div></> },
+          { key: 'unit', header: L.uom },
+          { key: 'qty', header: L.qty, render: (c) => { const i = cart.indexOf(c); return <span className="qty"><button type="button" aria-label={L.remove} onClick={() => qty(i, -1)}>−</button><span>{c.qty}</span><button type="button" onClick={() => qty(i, 1)}>+</button></span>; } },
+          { key: 'price', header: L.price, className: 'bz-num', render: (c) => vnd(c.price) },
+          { key: 'stock', header: L.stockAt(stock.data?.branchCode ?? ''), noExport: true, render: (c) => { const a = stock.byItem.get(c.itemId)?.available;
+            return <><StockBadge available={a} />{a !== undefined && c.qty > a && <div className="xs mt8" style={{ color: 'var(--warning)' }}>{L.over(c.qty - Math.max(a, 0))}</div>}</>; } },
+        ]} /></div>
       )}
       <div className="row mt16" style={{ justifyContent: 'flex-end', gap: 24 }}><span className="muted">{L.subtotal}</span><b style={{ fontSize: 20 }}>{vnd(total)}</b></div>
       <div className="grid mt16" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
