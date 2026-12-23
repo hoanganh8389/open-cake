@@ -3,10 +3,12 @@
 // [2026-11-24 04:00 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-5: Danh bạ theo ảnh duyệt (contacts.png) trên cake.contact.list — lọc nhãn / giới tính / sinh nhật /
 //   tìm, sắp xếp, phân trang số, tất cả trên URL. Bấm dòng ⇒ Contact 360. Thanh trạng thái Send Guard chưa có nguồn ⇒ ghi rõ, không số giả.
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — bảng Danh bạ sang DataGrid của lõi (PlainGrid): cột, bấm dòng ⇒ Contact 360 giữ nguyên; sắp / lọc vẫn ở chip + URL (máy chủ). (đóng góp)
 import { contactList } from '@open-cake/contracts';
 import { useQueryAction } from '@open-cake/action-client';
 import { ChannelAvatar, Chip, Face, Ic, Pager, Search, StatusBar, Tabs, Tag, TAG_LOOK } from '@open-cake/ui-kit';
 import { QueryView } from '../app/QueryView.js';
+import { PlainGrid } from '../app/grid.js';
 import { ContactsChannelTools } from './contacts-channel.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ddmm, ddmmyyyy } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
@@ -44,25 +46,20 @@ export function Contacts() {
       <div className="grow" style={{ overflow: 'auto', padding: '0 32px' }}>
         <QueryView q={list} empty={{ title: t.inbox.contacts.emptyTitle, desc: t.inbox.contacts.emptyDesc }}>
           {(rows) => (
-            <table className="tbl">
-              <thead><tr><th style={{ width: 64 }}>{t.inbox.contacts.thisPage(rows.length)}</th><th /><th>{t.inbox.contacts.colGender}</th><th>{t.inbox.contacts.colBirthday}</th><th>{t.inbox.contacts.colPhone}</th><th className="r">{t.inbox.contacts.colLast}</th></tr></thead>
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.contact.contactId} onClick={() => go(`contacts/${r.contact.contactId}`)} style={{ cursor: 'pointer' }}>
-                    <td>{r.avatarRef ? <ChannelAvatar src={r.avatarRef} name={r.contact.displayName} size={48} /> : <Face name={r.contact.displayName} size={48} female={r.gender === t.inbox.contacts.female} />}</td>
-                    <td>
-                      <div style={{ fontSize: 19 }}>{r.contact.displayName}{r.state.unanswered && <span className="onl" title={t.inbox.contacts.unanswered} />}</div>
-                      {r.realName && r.realName !== r.contact.displayName && <div className="xs subtle">{r.realName}</div>}
-                      {r.state.tags.length > 0 && <div className="row gap8" style={{ marginTop: 6 }}>{r.state.tags.map((x) => <Tag key={x} name={x} />)}</div>}
-                    </td>
-                    <td>{r.gender && <span className={`gender ${r.gender === t.inbox.contacts.female ? 'f' : 'm'}`}>{r.gender === t.inbox.contacts.female ? '♀' : '♂'} {r.gender}</span>}</td>
-                    <td className="muted">{r.birthday ? ddmmyyyy(r.birthday) : ''}</td>
-                    <td>{r.phone ?? <span className="subtle">—</span>}</td>
-                    <td className="r muted">{r.state.lastInAt ? ddmm(r.state.lastInAt) : '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <PlainGrid rows={rows} rowKey={(r) => r.contact.contactId} storageKey="cake.contacts" onRowClick={(r) => go(`contacts/${r.contact.contactId}`)} columns={[
+              { key: 'avatar', header: t.inbox.contacts.thisPage(rows.length), width: 64, noExport: true,
+                render: (r) => (r.avatarRef ? <ChannelAvatar src={r.avatarRef} name={r.contact.displayName} size={48} /> : <Face name={r.contact.displayName} size={48} female={r.gender === t.inbox.contacts.female} />) },
+              { key: 'name', header: '', value: (r) => r.contact.displayName, render: (r) => (<>
+                <div style={{ fontSize: 19 }}>{r.contact.displayName}{r.state.unanswered && <span className="onl" title={t.inbox.contacts.unanswered} />}</div>
+                {r.realName && r.realName !== r.contact.displayName && <div className="xs subtle">{r.realName}</div>}
+                {r.state.tags.length > 0 && <div className="row gap8" style={{ marginTop: 6 }}>{r.state.tags.map((x) => <Tag key={x} name={x} />)}</div>}
+              </>) },
+              { key: 'gender', header: t.inbox.contacts.colGender, value: (r) => r.gender,
+                render: (r) => r.gender && <span className={`gender ${r.gender === t.inbox.contacts.female ? 'f' : 'm'}`}>{r.gender === t.inbox.contacts.female ? '♀' : '♂'} {r.gender}</span> },
+              { key: 'birthday', header: t.inbox.contacts.colBirthday, className: 'muted', value: (r) => r.birthday, render: (r) => (r.birthday ? ddmmyyyy(r.birthday) : '') },
+              { key: 'phone', header: t.inbox.contacts.colPhone, value: (r) => r.phone, render: (r) => r.phone ?? <span className="subtle">—</span> },
+              { key: 'last', header: t.inbox.contacts.colLast, className: 'bz-num muted', value: (r) => r.state.lastInAt, render: (r) => (r.state.lastInAt ? ddmm(r.state.lastInAt) : '—') },
+            ]} />
           )}
         </QueryView>
         {list.data && list.data.length > 0 && <div className="row" style={{ padding: '16px 0 24px' }}>

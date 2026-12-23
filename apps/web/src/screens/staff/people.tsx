@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-11-24 11:50 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-3/7 — tab Nhân viên — danh sách kiểu WordPress Users (mockup-nhan-vien).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang apps/web/src/i18n/vi/staff.ts.
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — bảng nhân viên sang DataGrid của lõi (PlainGrid): cùng bốn cột, bấm dòng mở sửa (trừ Chủ), người nghỉ mờ. (đóng góp)
 import { useState } from 'react';
 import { channelList, staffList, type Staff as StaffRow } from '@open-cake/contracts';
 import { useQueryAction } from '@open-cake/action-client';
@@ -11,6 +12,7 @@ import { needPermission, useCan } from '../../app/permissions.js';
 import { useRoute } from '../../app/route.js';
 import { EditSheet, InviteSheet } from './sheets.js';
 import { useRoles } from './shared.js';
+import { PlainGrid } from '../../app/grid.js';
 import { t } from '../../i18n/index.js';
 
 export function StaffTab() {
@@ -43,14 +45,13 @@ export function StaffTab() {
       ))}</div>
       <QueryView q={list} empty={{ title: t.staff.list.empty, when: () => rows.length === 0 }}>
         {() => (
-          <table className="tbl"><thead><tr><th>{t.staff.list.col.who}</th><th>{t.staff.list.col.role}</th><th>{t.staff.list.col.sees}</th><th>{t.staff.list.col.status}</th></tr></thead>
-            <tbody>{rows.map((s) => (
-              <tr key={s.userId} style={{ cursor: s.role === 'owner' ? 'default' : 'pointer', opacity: s.active ? 1 : 0.6 }} onClick={() => s.role !== 'owner' && setQuery({ user: s.userId })}>
-                <td><b style={{ fontWeight: 500 }}>{s.name}</b><div className="xs subtle">{s.email}</div></td>
-                <td>{label(s.role)}</td><td>{sees(s)}</td>
-                <td>{s.active ? <Badge tone="ok">{t.staff.list.active}</Badge> : <Badge>{t.staff.list.inactive}</Badge>}</td>
-              </tr>
-            ))}</tbody></table>
+          <PlainGrid rows={rows} rowKey={(s) => s.userId} storageKey="cake.staff.people" onRowClick={(s) => s.role !== 'owner' && setQuery({ user: s.userId })}
+            rowClassName={(s) => [s.active ? '' : 'cake-row-dim', s.role === 'owner' ? 'cake-row-static' : ''].join(' ').trim()} columns={[
+              { key: 'who', header: t.staff.list.col.who, value: (s) => s.name, render: (s) => <><b style={{ fontWeight: 500 }}>{s.name}</b><div className="xs subtle">{s.email}</div></> },
+              { key: 'role', header: t.staff.list.col.role, value: (s) => label(s.role) },
+              { key: 'sees', header: t.staff.list.col.sees, noExport: true, render: sees },
+              { key: 'status', header: t.staff.list.col.status, value: (s) => s.active, render: (s) => (s.active ? <Badge tone="ok">{t.staff.list.active}</Badge> : <Badge>{t.staff.list.inactive}</Badge>) },
+            ]} />
         )}
       </QueryView>
       <div className="xs subtle mt16">{t.staff.list.footA}<code>users:write</code>{t.staff.list.footB}</div>

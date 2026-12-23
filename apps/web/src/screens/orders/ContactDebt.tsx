@@ -2,11 +2,13 @@
 // @bizcity-layer web
 // [2026-11-26 12:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-2/3 — Contact 360 › Công nợ (mockup ⑥ ⑦ đã duyệt): số dư theo tài khoản đọc từ Kế Toán (Open CRM không lưu),
 //   Đọc lại bỏ đệm 5 phút, Kế Toán không trả lời ⇒ giữ số lần đọc gần nhất + nhãn "Chưa đọc được"; khách chưa liên kết ⇒ sheet "Tạo khách công nợ".
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — bảng số dư theo tài khoản sang DataGrid của lõi (PlainGrid): cùng ba cột, dòng đầu đậm. (đóng góp)
 import { useState } from 'react';
 import { partnerCreate, partnerGet, type PartnerDebt } from '@open-cake/contracts';
 import { useAction, useForceRead, useQueryAction } from '@open-cake/action-client';
 import { Badge, Btn, Card, Ic, Sheet } from '@open-cake/ui-kit';
 import { ActionErrorNote, QueryView } from '../../app/QueryView.js';
+import { PlainGrid } from '../../app/grid.js';
 import { when, vnd } from '../../app/format.js';
 import { needPermission, useCan } from '../../app/permissions.js';
 import { t } from '../../i18n/index.js';
@@ -29,10 +31,11 @@ function Balances({ d, contactId }: { d: PartnerDebt; contactId: string }) {
         </div>
         {b && (b.accounts.length ? (
           <>
-            <table className="tbl mt16">
-              <thead><tr><th>{L.colAccount}</th><th>{L.colName}</th><th className="r">{L.colBalance}</th></tr></thead>
-              <tbody>{b.accounts.map((a, i) => <tr key={a.accountCode}><td>{a.accountCode}</td><td>{a.accountName}</td><td className="r">{i === 0 ? <b>{vnd(a.balance)}</b> : vnd(a.balance)}</td></tr>)}</tbody>
-            </table>
+            <div className="mt16"><PlainGrid rows={b.accounts} rowKey={(a) => a.accountCode} storageKey="cake.debt.accounts" columns={[
+              { key: 'accountCode', header: L.colAccount },
+              { key: 'accountName', header: L.colName },
+              { key: 'balance', header: L.colBalance, className: 'bz-num', value: (a) => a.balance, render: (a) => (a === b.accounts[0] ? <b>{vnd(a.balance)}</b> : vnd(a.balance)) },
+            ]} /></div>
             <div className="row mt16" style={{ justifyContent: 'flex-end', gap: 24 }}><span className="muted">{L.owes}</span><b style={{ fontSize: 20 }}>{vnd(b.total)}</b></div>
           </>
         ) : <div className="muted mt16">{L.zero}</div>)}

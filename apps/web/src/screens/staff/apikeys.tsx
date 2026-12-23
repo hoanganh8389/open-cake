@@ -3,6 +3,7 @@
 // [2026-11-24 11:50 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-3 — tab Khoá API theo mockup đã duyệt (mockup-khoa-api, -tao-khoa, -hien-khoa, -thu-hoi-khoa):
 //   danh sách (tiền tố, phạm vi, dùng lần cuối), tạo ⇒ hiện khoá MỘT lần (chỉ trong bộ nhớ của sheet, không lên URL), thu hồi có xác nhận. Chỉ Chủ (settings:write).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang apps/web/src/i18n/vi/staff.ts.
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — bảng khoá API sang DataGrid của lõi (PlainGrid): cùng sáu cột, khoá đã thu hồi mờ, nút Thu hồi giữ nguyên. (đóng góp)
 import { useState } from 'react';
 import { apiKeyCreate, apiKeyList, apiKeyRevoke, type ApiKeyInfo } from '@open-cake/contracts';
 import { useAction, useQueryAction } from '@open-cake/action-client';
@@ -12,6 +13,7 @@ import { when } from '../../app/format.js';
 import { needPermission, useCan } from '../../app/permissions.js';
 import { useRoute } from '../../app/route.js';
 import { Field } from './shared.js';
+import { PlainGrid } from '../../app/grid.js';
 import { t } from '../../i18n/index.js';
 
 const SCOPE_LABEL = t.staff.keys.scope;
@@ -84,16 +86,16 @@ export function ApiKeysTab() {
       {!can ? <div className="note warn sm">{why} {t.staff.keys.ownerOnly}</div> : (
         <QueryView q={list} empty={{ title: t.staff.keys.empty, desc: t.staff.keys.emptyDesc, when: (d) => d.keys.length === 0 }}>
           {(d) => (
-            <table className="tbl"><thead><tr><th>{t.staff.keys.col.name}</th><th>{t.staff.keys.col.key}</th><th>{t.staff.keys.col.scopes}</th><th>{t.staff.keys.col.lastUsed}</th><th>{t.staff.keys.col.created}</th><th /></tr></thead>
-              <tbody>{d.keys.map((k) => (
-                <tr key={k.keyId} style={{ opacity: k.revokedAt ? 0.55 : 1 }}>
-                  <td><b style={{ fontWeight: k.revokedAt ? 400 : 500 }}>{k.name}</b></td><td><code>{k.prefix}…</code></td>
-                  <td>{k.scopes.map((s) => <Badge key={s}>{scopeLabel(s)}</Badge>)}</td>
-                  <td className={k.lastUsedAt ? undefined : 'muted'}>{k.revokedAt ? '—' : k.lastUsedAt ? when(k.lastUsedAt) : t.staff.keys.neverUsed}</td>
-                  <td className="muted">{day(k.createdAt)}</td>
-                  <td className="r">{k.revokedAt ? <Badge>{t.staff.keys.revokedAt(day(k.revokedAt))}</Badge> : <Btn sm ghost danger onClick={() => setQuery({ revoke: k.keyId })}>{t.staff.keys.revoke}</Btn>}</td>
-                </tr>
-              ))}</tbody></table>
+            <PlainGrid rows={d.keys} rowKey={(k) => k.keyId} storageKey="cake.staff.keys" rowClassName={(k) => (k.revokedAt ? 'cake-row-dim' : '')} columns={[
+              { key: 'name', header: t.staff.keys.col.name, render: (k) => <b style={{ fontWeight: k.revokedAt ? 400 : 500 }}>{k.name}</b> },
+              { key: 'prefix', header: t.staff.keys.col.key, render: (k) => <code>{k.prefix}…</code> },
+              { key: 'scopes', header: t.staff.keys.col.scopes, value: (k) => k.scopes.map(scopeLabel).join(', '), render: (k) => k.scopes.map((s) => <Badge key={s}>{scopeLabel(s)}</Badge>) },
+              { key: 'lastUsedAt', header: t.staff.keys.col.lastUsed, value: (k) => k.lastUsedAt,
+                render: (k) => <span className={k.lastUsedAt ? undefined : 'muted'}>{k.revokedAt ? '—' : k.lastUsedAt ? when(k.lastUsedAt) : t.staff.keys.neverUsed}</span> },
+              { key: 'createdAt', header: t.staff.keys.col.created, className: 'muted', value: (k) => k.createdAt, render: (k) => day(k.createdAt) },
+              { key: 'actions', header: '', className: 'bz-num', noExport: true,
+                render: (k) => (k.revokedAt ? <Badge>{t.staff.keys.revokedAt(day(k.revokedAt))}</Badge> : <Btn sm ghost danger onClick={() => setQuery({ revoke: k.keyId })}>{t.staff.keys.revoke}</Btn>) },
+            ]} />
           )}
         </QueryView>
       )}

@@ -16,7 +16,8 @@ describe('SC-CAKE-WEB', () => {
   it('SC-CAKE-WEB-1: chỉ import react, gói @open-cake cho phép, hoặc tệp nội bộ', () => {
     // [2026-11-30 05:19 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B3 — thêm khung giao diện của lõi @bizcity/web-shell (chân trang R-UX-13, DashboardScreen R-UX-14): khung chung của Open Silk, không phải thư viện giao diện khác
     // [2026-11-30 10:37 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-9 — thêm khe, thanh Bàn soi và action-client của web-shell (0.7.2)
-    const ok = /^(react|react-dom\/client|@open-cake\/(ui-kit|action-client|contracts)(\/.*)?|@bizcity\/web-shell(\/(footer|dashboard|dashboard-css|slots|inspector-bar|inspector-css|action-client))?|\..*)$/;
+    // [2026-12-23 02:08 PM Võ Hoàng] S047-51 — thêm bảng DataGrid của lõi (@bizcity/web-shell/data-grid) cho bảng danh sách: năng lực của Open Silk, không phải thư viện giao diện khác (đóng góp)
+    const ok = /^(react|react-dom\/client|@open-cake\/(ui-kit|action-client|contracts)(\/.*)?|@bizcity\/web-shell(\/(footer|dashboard|dashboard-css|slots|inspector-bar|inspector-css|action-client|data-grid))?|\..*)$/;
     const bad = files(WEB).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/from '([^']+)'/g)].map((m) => m[1]!).filter((s) => !ok.test(s)).map((s) => `${relative(ROOT, f)}: ${s}`));
     expect(bad).toEqual([]);
   });

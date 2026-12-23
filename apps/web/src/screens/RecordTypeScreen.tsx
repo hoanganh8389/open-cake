@@ -3,11 +3,13 @@
 // [2026-11-24 04:17 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-9: RecordTypeScreen — màn CRUD TỰ SINH từ record_type (≈ màn quản trị custom post type của WordPress):
 //   cột = listColumns, form = fields, kiểm = recordDataSchema (cùng hàm máy chủ). Thêm một loại bản ghi = thêm một khai báo, không viết màn mới (canon §4).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/catalog.ts.
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — bảng bản ghi sang DataGrid của lõi (PlainGrid): cột theo listColumns, bấm dòng mở sheet, bản lưu trữ mờ, nút Lưu trữ / Khôi phục không mở sheet. (đóng góp)
 import { useState } from 'react';
 import { recordArchive, recordCreate, recordDataSchema, recordList, recordTypeOf, recordUpdate, type FieldSpec, type RecordRow, type RecordTypeSpec } from '@open-cake/contracts';
 import { useAction, useQueryAction } from '@open-cake/action-client';
 import { Badge, Btn, Chip, Ic, Search, Sheet, State } from '@open-cake/ui-kit';
 import { ActionErrorNote, QueryView } from '../app/QueryView.js';
+import { PlainGrid } from '../app/grid.js';
 import { when } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
 import { t } from '../i18n/index.js';
@@ -66,16 +68,13 @@ export function RecordTypeScreen({ typeKey }: { typeKey: string }) {
       <ActionErrorNote error={archive.error} />
       <QueryView q={list} empty={{ title: R.empty(spec.label), action: <Btn pri onClick={() => setOpen('new')}>{R.add}</Btn> }}>
         {(rows) => (
-          <table className="tbl">
-            <thead><tr>{cols.map((c) => <th key={c.key}>{c.label}</th>)}<th>{R.updated}</th><th /></tr></thead>
-            <tbody>{rows.map((r) => (
-              <tr key={r.recordId} style={{ opacity: r.status === 'archived' ? 0.55 : 1, cursor: 'pointer' }} onClick={() => setOpen(r)}>
-                {cols.map((c) => <td key={c.key}>{c.pii ? '•••' : show(r.data[c.key])}</td>)}
-                <td className="muted sm">{when(r.updatedAt)}</td>
-                <td className="r" onClick={(e) => e.stopPropagation()}><Btn sm ghost disabled={archive.isPending} onClick={() => archive.mutate({ recordId: r.recordId, archived: r.status === 'active' })}>{r.status === 'active' ? R.archive : R.restore}</Btn></td>
-              </tr>
-            ))}</tbody>
-          </table>
+          <PlainGrid rows={rows} rowKey={(r) => r.recordId} storageKey={`cake.records.${spec.key}`} onRowClick={(r) => setOpen(r)}
+            rowClassName={(r) => (r.status === 'archived' ? 'cake-row-dim' : '')} columns={[
+              ...cols.map((c) => ({ key: c.key, header: c.label, value: (r: RecordRow) => (c.pii ? '' : show(r.data[c.key])), render: (r: RecordRow) => (c.pii ? '•••' : show(r.data[c.key])) })),
+              { key: 'updatedAt', header: R.updated, className: 'muted sm', value: (r) => r.updatedAt, render: (r) => when(r.updatedAt) },
+              { key: 'actions', header: '', className: 'bz-num', noExport: true, render: (r) => (
+                <span onClick={(e) => e.stopPropagation()}><Btn sm ghost disabled={archive.isPending} onClick={() => archive.mutate({ recordId: r.recordId, archived: r.status === 'active' })}>{r.status === 'active' ? R.archive : R.restore}</Btn></span>) },
+            ]} />
         )}
       </QueryView>
       {open && <RecordSheet key={open === 'new' ? 'new' : open.recordId} spec={spec} row={open} onClose={() => setOpen(null)} />}

@@ -3,6 +3,7 @@
 //   đếm "phần tử chính" rút từ chính ảnh chuẩn. Phần tử thuộc phase sau ghi `later` — báo ra nhưng không tính tỉ lệ. Màn < 90 % ⇒ trượt (điều kiện "Xong khi" của PHASE-007).
 //   Không so điểm ảnh: ảnh chuẩn là bản vẽ (dữ liệu, cỡ khung khác), so phần tử mới có nghĩa.
 // Chạy: pnpm run web:build && (cd apps/web && pnpm exec vite preview --port 4184) ; node tests/ui/chup-man.mjs http://localhost:4184 <thư-mục-ảnh>
+// [2026-12-23 02:08 PM Võ Hoàng] S047-51 — Danh bạ vẽ bằng DataGrid của lõi: bộ chọn table.tbl ⇒ .bz-grid-table (đóng góp)
 import { chromium } from 'playwright-core';
 
 const base = process.argv[2] ?? 'http://localhost:4184';
@@ -34,7 +35,7 @@ const SCREENS = [
     ['gợi ý trả lời AI', async () => false, 'PHASE-013'],
     ['thanh công cụ soạn đầy đủ (ảnh, tệp, video, ghi âm)', async () => false, 'PHASE-006'],
   ] },
-  { id: 'contacts', hash: '#/contacts', ready: 'table.tbl tbody tr', items: [
+  { id: 'contacts', hash: '#/contacts', ready: '.bz-grid-table tbody tr', items: [
     ['tab Liên hệ có số lượng', has('.tabs .tab.on .muted')],
     ['tab Nhóm / Lời mời / Lịch sử', has('.tabs .tab', 4)],
     ['lọc theo nhãn', has('.chip', 5)],
@@ -42,11 +43,11 @@ const SCREENS = [
     ['sắp xếp theo tên', text('A → Z')],
     ['ô tìm (tên, số điện thoại)', has('.search input')],
     ['cột Giới tính / Sinh nhật / Điện thoại', all(text('Giới tính'), text('Sinh nhật'), text('Điện thoại'))],
-    ['dòng khách có avatar + tên', has('table.tbl tbody tr', 5)],
-    ['nhãn trên dòng khách', has('table.tbl tbody .tags, table.tbl tbody [class*="tag"]')],
+    ['dòng khách có avatar + tên', has('.bz-grid-table tbody tr', 5)],
+    ['nhãn trên dòng khách', has('.bz-grid-table tbody .tags, .bz-grid-table tbody [class*="tag"]')],
     ['thanh trạng thái hàng chờ gửi', has('.statusbar')],
     ['phân trang', has('.pager')],
-    ['ô chọn nhiều + Thao tác', has('table.tbl tbody input[type="checkbox"]')],
+    ['ô chọn nhiều + Thao tác', has('.bz-grid-table tbody input[type="checkbox"]')],
     ['tên thật dưới tên hiển thị', text('Nguyễn Thu Hương')],
   ] },
   { id: 'dashboard', hash: '#/dashboard', ready: '.grid .card', items: [
