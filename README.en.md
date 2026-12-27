@@ -44,10 +44,10 @@ Open Cake does not stand alone. It is designed to run with [Open-Kiot](https://g
 
 ### What developers get
 
-- **No rebuilding the foundation.** Sign-in, permissions, per-tenant data isolation, duplicate-submit protection and the audit log come from the [OpenSilk](https://github.com/hoanganh8389/open-silk) core.
+- **No rebuilding the foundation.** Sign-in, permissions, per-tenant data isolation, duplicate-submit protection and the audit log come from the [Open Backend](https://github.com/hoanganh8389/open-silk) core.
 - **A customer core that already exists.** An append-only customer-touch log, `contact_id`, merge and unmerge with proof, and three contracts: `bizcity_touch@1` · `bizcity_channel_command@1` · `bizcity_contact@1`.
 - **Sales and accounting through contracts.** You do not write a ledger: `cake.order_request` → POS → Open Kế toán posts; the catalog follows Open Kế toán's shapes from day one.
-- **AI development on a foundation.** Claude Code, Cursor and Codex read AGENTS.md and the OpenSilk skills before writing code, so they guess less, rework less and spend fewer tokens.
+- **AI development on a foundation.** Claude Code, Cursor and Codex read AGENTS.md and the Open Backend skills before writing code, so they guess less, rework less and spend fewer tokens.
 
 
 ### From customer relationships to the accounting ledger
@@ -73,7 +73,7 @@ flowchart TD
 
 *Target architecture:* a customer messages the business; staff review the customer's profile and contact history and create an order request. The store completes the sale and receives payment; documents are reconciled before accounting posts. Customer-care staff aim to see fulfillment status, purchase history and outstanding receivables within their permissions, without re-entering data between apps. **Open Cake never posts to the accounting ledger; Open Kế toán is the sole posting authority.**
 
-**Project status:** the [CHANGELOG](CHANGELOG.md) records OpenSilk 0.9.7, a CRM API, permissions, customer-touch log, catalog, inbox and the order-request flow. The [roadmap](docs/phases/README.md) records partial integration for Zalo via Cell/Hub and CRM → POS → accounting; Facebook, MCP, broadcast and ecosystem-wide synchronization remain on the roadmap. Open Invoice and Store Day in the diagram represent the target integration, not accepted end-to-end workflows. The parallel WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) plugin has separate licensing terms.
+**Project status:** the [CHANGELOG](CHANGELOG.md) records Open Backend 0.9.7, a CRM API, permissions, customer-touch log, catalog, inbox and the order-request flow. The [roadmap](docs/phases/README.md) records partial integration for Zalo via Cell/Hub and CRM → POS → accounting; Facebook, MCP, broadcast and ecosystem-wide synchronization remain on the roadmap. Open Invoice and Store Day in the diagram represent the target integration, not accepted end-to-end workflows. The parallel WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) plugin has separate licensing terms.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — entry for assistants that only get the repo link -->
 **Where to start:**
@@ -122,7 +122,7 @@ No code needed. Paste into ChatGPT or Claude: *"https://github.com/hoanganh8389/
 
 AI can build a CRM very fast. The hard part is identifying the same customer across channels, enforcing permissions and connecting orders to reliable revenue and receivable figures.
 
-| Technical Trust · OpenSilk Core | Business Trust · Business Specs + Open-Kế Toán |
+| Technical Trust · Open Backend Core | Business Trust · Business Specs + Open-Kế Toán |
 | --- | --- |
 | Security | Business standards |
 | Data integrity | Correct stock figures |
@@ -136,7 +136,7 @@ AI can build a CRM very fast. The hard part is identifying the same customer acr
 
 In a CRM the usual pain is scattered customer data, and money recorded somewhere that is not a ledger. open-cake splits the work like this:
 
-- **Technical side** comes from the Open Silk core (OpenSilk 0.9.7): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
+- **Technical side** comes from the Open Backend core (Open Backend 0.9.7): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
 - **Business side:** open-cake **never writes to the accounting ledger itself**. Quotes, opportunities and order requests are Cake documents; money flows `cake.order_request` → POS → Open-Kế Toán, which posts it. Items, units and customer codes follow Open-Kế Toán's shapes from day one, so connecting accounting later does not mean redoing tables.
 
 
@@ -144,7 +144,7 @@ In a CRM the usual pain is scattered customer data, and money recorded somewhere
 
 Time to a first working version of the main workflow (real persistence, acceptance tests passing):
 
-| Software | From scratch (estimate) | OpenSilk, no skill (target) | OpenSilk + skill (target) |
+| Software | From scratch (estimate) | Open Backend, no skill (target) | Open Backend + skill (target) |
 | --- | --- | --- | --- |
 | Business accounting | 4–8 weeks | 1–2 weeks | 1–3 days |
 | Inventory management | 2–4 weeks | 3–5 days | 4–8 hours |
@@ -156,7 +156,7 @@ Time to a first working version of the main workflow (real persistence, acceptan
 
 Not included: staff training, initial data entry, bank/tax/shipping integrations, accountant review, server deployment, safety controls before real operations.
 
-Targets for the first working version of the main workflow, Open Silk's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
+Targets for the first working version of the main workflow, Open Backend's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
 Recorded in the [CHANGELOG](CHANGELOG.md): **221 / 221 tests** before and after the core 0.9.0 upgrade on 2026-12-16, with no newly failing cases. The repository was upgraded to core 0.9.7 on 2026-12-19; this result does not establish end-to-end integration acceptance. Full progress review: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md) (Vietnamese).
 
@@ -203,7 +203,7 @@ Add `?mock=empty|error|denied|slow` to see the four screen states. To run the AP
 | --- | --- | --- |
 | One zod contract set, capability catalog, three Cake contracts | shipped | [packages/contracts](packages/contracts) · [docs/contracts](docs/contracts/README.md) |
 | Append-only touch log, `contact_id`, merge / unmerge with proof | shipped; outbox pending (S005-6) | [packages/care-kernel](packages/care-kernel) · [PHASE-005](docs/phases/PHASE-005-CARE-KERNEL-SO-CHAM-KHACH/README.md) |
-| API server on the Open Silk core: actions → REST, idempotency, SSE, `/metrics` | shipped; CI and ops scripts pending | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
+| API server on the Open Backend core: actions → REST, idempotency, SSE, `/metrics` | shipped; CI and ops scripts pending | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
 | Users, roles, API keys, hash-chained audit log, RLS | shipped | [PHASE-004](docs/phases/PHASE-004-NGUOI-DUNG-QUYEN-BANG-CHUNG/README.md) · [40-SECURITY-USERS](docs/architecture/40-SECURITY-USERS.md) |
 | Inbox, contacts, Contact 360, catalog, channels, dashboard screens | available with sample data; several live server read/write flows connected, real channels still need acceptance | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
 | Standalone catalog in Open-Kế Toán's shape | shipped | [PHASE-017](docs/phases/PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/README.md) |
@@ -218,11 +218,11 @@ If you want to build a CRM with AI agents (Claude Code, Cursor, Codex, Gemini CL
 
 | Skill | Use it when | Command / sample prompt |
 | --- | --- | --- |
-| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | you build your own CRM and want the agent to reuse contacts, identity merging, inbox and permissions | `node tools/opensilk.mjs install-skill --project ../my-crm`, then ask: "Plan how to reuse OpenSilk's CRM parts for my customer-care workflow" |
-| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | you want the agent to know what Open Silk has before it writes code | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
+| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | you build your own CRM and want the agent to reuse contacts, identity merging, inbox and permissions | `node tools/opensilk.mjs install-skill --project ../my-crm`, then ask: "Plan how to reuse Open Backend's CRM parts for my customer-care workflow" |
+| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | you want the agent to know what Open Backend has before it writes code | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
 | [Clone Everything](https://github.com/hoanganh8389/clone-everything) | you have one page describing your business and want a working app | `npx skills add hoanganh8389/clone-everything`, then: "Build the app from the business document docs/customer-care.md" |
 | [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) | your customer and order lists live in Excel | `npx -y github:hoanganh8389/excel-to-anything extract customers.xlsx --out .excel-to-anything` |
-| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | you have screenshots of the CRM you use today and want to rebuild it | `npx skills add hoanganh8389/screenshot-to-anything`, then: "Rebuild this inbox screen on OpenSilk from the screenshot" |
+| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | you have screenshots of the CRM you use today and want to rebuild it | `npx skills add hoanganh8389/screenshot-to-anything`, then: "Rebuild this inbox screen on Open Backend from the screenshot" |
 
 ## Related repositories
 
@@ -232,11 +232,11 @@ If you want to build a CRM with AI agents (Claude Code, Cursor, Codex, Gemini CL
 | [Open-Kiot](https://github.com/hoanganh8389/open-kiot) / [Open POS](https://github.com/hoanganh8389/open-pos) | Sales, payments and store operations |
 | [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Accounting foundation, receivables, cost of goods, documents, ledger and reports |
 | Open Invoice (target) | Connected electronic invoice issuance, adjustments and tracking |
-| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Shared technical core: permissions, workspaces, documents, synchronization and Trust |
+| [Open Backend](https://github.com/hoanganh8389/open-silk) | Shared technical core: permissions, workspaces, documents, synchronization and Trust |
 | [Open BA](https://github.com/hoanganh8389/open-ba) | Business knowledge and experience for AI to reuse |
 | [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | System setup, provisioning and operation |
-| [OpenSilk CRM Kit](https://github.com/hoanganh8389/opensilk-crm-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | CRM reuse skills and efficiency evidence |
-| [OpenSilk Growth](https://github.com/hoanganh8389/opensilk-growth) | README standard and ecosystem messaging |
+| [Open Backend CRM Kit](https://github.com/hoanganh8389/opensilk-crm-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | CRM reuse skills and efficiency evidence |
+| [Open Backend Growth](https://github.com/hoanganh8389/opensilk-growth) | README standard and ecosystem messaging |
 
 **Own more than a CRM. Own your customers, data, revenue and all of your business software.**
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 2026-12-27 — <!-- [2026-12-27 11:10 PM Johnny Chu - Chu Hoàng Anh] OBM-1 --> Tài liệu: tên hiển thị OpenSilk → **Open Backend** (trước đây là OpenSilk) trong README và AGENTS; khối README sinh lại từ opensilk-growth. Định danh, URL ghim lõi và lịch sử không đổi.
+
 ### Tài liệu
 
 - 2026-12-27 — <!-- [2026-12-27 08:11 PM Johnny Chu - Chu Hoàng Anh] README-ERP --> README (vi + en): lời của chủ dự án ở đầu trang; phần đầu viết lại cho chủ doanh nghiệp và anh em dev, nhấn Open Cake là một mảnh của bộ ERP mã nguồn mở xuyên suốt tới sổ kế toán.
