@@ -1,9 +1,80 @@
-# open-cake
+# Open Cake
 
 <!-- [2026-11-24 02:40 PM Johnny Chu - Chu Hoàng Anh] INIT — chủ (2026-11-24): tạo repo open-cake; web TypeScript cùng khung open-ketoan; trục contact_id; song song với plugin WordPress open-crm. -->
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — chủ 2026-12-07: viết lại theo chuẩn tám mục (opensilk-growth docs/README-STANDARD.vi.md), giọng anh em dev; phần kỹ thuật dời xuống sau mục 7; thêm bản tiếng Anh README.en.md -->
 
 **Tiếng Việt** · [English](README.en.md)
+
+<!-- [2026-12-27 08:10 PM Johnny Chu - Chu Hoàng Anh] OWNER-LETTER — lời của chủ dự án đặt đầu README (chủ 2026-12-27): tự chủ mã nguồn, dữ liệu, công nghệ; cam kết hỗ trợ miễn phí 100% -->
+> Mình phát triển bộ mã nguồn open-ketoan, open-cake, open-kiot và hàng chục ứng dụng khác với mong muốn doanh nghiệp có thể **hoàn toàn tự chủ mã nguồn, dữ liệu, công nghệ và sử dụng AI để tùy chỉnh phần mềm theo nhu cầu của mình.**
+>
+> Từ bán hàng, CRM, kho, hóa đơn điện tử đến kế toán, tất cả hướng tới vận hành tự động, liền mạch và xuyên suốt trên một lõi kế toán thống nhất.
+>
+> Nếu doanh nghiệp, cửa hàng hoặc chuỗi bán lẻ nào muốn áp dụng, mình **CAM KẾT hỗ trợ miễn phí 100%** — từ tư vấn, cài đặt đến cập nhật, chỉnh sửa — cho tới khi hệ thống chạy ổn định và sử dụng được trong thực tế thì thôi.
+>
+> — **Johnny Chu (Chu Hoàng Anh)** · 📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com)
+
+<!-- [2026-12-27 07:49 PM Johnny Chu - Chu Hoàng Anh] README-ERP — định vị CRM liên thông hệ sinh thái một sổ, cập nhật trạng thái theo CHANGELOG và ROADMAP. -->
+
+<!-- [2026-12-27 08:10 PM Johnny Chu - Chu Hoàng Anh] README-ERP — chủ 2026-12-27: viết lại phần đầu như open-kiot: lời của chủ thành khối trích dẫn có ký tên; bảng so sánh CRM rời và Open Cake trong hệ sinh thái; được gì cho chủ doanh nghiệp và cho dev -->
+**Phần mềm CRM và quản lý bán hàng đa kênh mã nguồn mở cho doanh nghiệp Việt Nam, và là một mảnh của bộ ERP mã nguồn mở xuyên suốt: khách hàng, bán hàng, kho, hóa đơn và kế toán chạy trên cùng một lõi, ghi về cùng một sổ.**
+
+**Một khách hàng. Một hành trình xuyên suốt. Một hệ thống quản trị.**
+
+### Khác gì một phần mềm CRM thông thường?
+
+Nhiều doanh nghiệp đang để khách hàng nằm rải rác: tin nhắn ở Zalo, bình luận ở Facebook, số điện thoại trong sổ của nhân viên, đơn hàng ở phần mềm bán hàng, công nợ ở phần mềm kế toán. Nhân viên nghỉ là mất khách, sếp muốn biết một khách đã mua gì và còn nợ bao nhiêu thì phải hỏi ba người.
+
+Open Cake không đứng một mình. Nó được thiết kế để chạy cùng [Open-Kiot](https://github.com/hoanganh8389/open-kiot), [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) và các ứng dụng mã nguồn mở khác như **một hệ thống ERP thống nhất**, với **một sổ kế toán duy nhất cho mỗi pháp nhân**: từ tin nhắn đầu tiên của khách tới doanh thu và công nợ là một mạch, thành phần mềm nghiệp vụ liên thông kế toán (accounting-connected business software).
+
+| | CRM rời | Open Cake trong hệ sinh thái Open |
+|---|---|---|
+| Dữ liệu khách và mã nguồn | Nằm ở nhà cung cấp | Nằm trên máy chủ của bạn, bạn giữ cả mã nguồn |
+| Một khách, nhiều kênh | Mỗi kênh một hồ sơ, ghép bằng tay | Một định danh khách (`contact_id`), lịch sử Zalo, Facebook, đơn hàng gom về một chỗ; không ghép chỉ vì trùng tên |
+| Từ hội thoại tới đơn và tiền | Chép đơn sang phần mềm bán hàng, kế toán nhập lại | Yêu cầu đặt hàng đi sang POS, Open Kế toán ghi sổ; không ai nhập lại |
+| Người dùng và phân quyền | Khai lại ở từng phần mềm | Hướng tới khai một lần tại nguồn có thẩm quyền, dùng xuyên ứng dụng |
+| Sửa theo cách chăm sóc khách của mình | Phụ thuộc lộ trình của nhà cung cấp | Tự sửa, hoặc nhờ AI sửa trên nền có sẵn |
+| Chi phí | Thuê bao theo tháng, theo người dùng | Mã nguồn mở GPL-2.0-or-later; tự chịu chi phí máy chủ và vận hành |
+
+### Chủ doanh nghiệp được gì
+
+- **Khách hàng là của doanh nghiệp, không phải của từng nhân viên.** Mọi lần chạm khách được ghi vào sổ chạm khách, nhân viên nghỉ thì lịch sử vẫn còn.
+- **Nhìn một khách trên một màn.** Contact 360 gom hội thoại, cơ hội, đơn hàng; mục tiêu là thấy cả lịch sử mua và công nợ theo quyền.
+- **Không chép số qua lại.** Đơn từ CRM đi sang bán hàng rồi sang kế toán qua chứng từ, Open Cake không tự ghi sổ, nên số liệu không lệch.
+- **Lớn lên không phải đổi phần mềm.** Thêm bán hàng, kho, hóa đơn điện tử, kế toán khi cần; mỗi ứng dụng chạy độc lập và nối vào cùng hệ.
+
+### Anh em dev được gì
+
+- **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chống gửi lặp, nhật ký kiểm toán lấy từ lõi [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Lõi khách hàng có sẵn.** Sổ chạm khách chỉ thêm, `contact_id`, ghép và tách người có bằng chứng, ba hợp đồng `bizcity_touch@1` · `bizcity_channel_command@1` · `bizcity_contact@1`.
+- **Nối bán hàng và kế toán theo hợp đồng.** Không phải tự viết sổ cái: `cake.order_request` → POS → Open Kế toán ghi sổ; danh mục hàng đúng khuôn Open Kế toán từ đầu.
+- **Dùng AI có nền móng.** Claude Code, Cursor, Codex đọc AGENTS.md và skill OpenSilk trước khi viết mã, nên ít đoán, ít sửa đi sửa lại, đỡ tốn token.
+
+
+### Hệ sinh thái từ khách hàng đến sổ kế toán
+
+```mermaid
+flowchart TD
+    CH["Zalo · Facebook · Website · Điện thoại"]
+    CAKE["Open Cake · CRM · Contact 360"]
+    POS["Open-Kiot / Open POS · Đơn bán · Thu tiền"]
+    STOCK["Kho · Mua hàng · Chứng từ"]
+    INV["Open Invoice · Hóa đơn (định hướng)"]
+    DAY["Store Day · Đối soát, chốt ngày (định hướng)"]
+    GL["Open Kế toán · Một sổ cái theo pháp nhân"]
+    CH --> CAKE
+    CAKE --> POS
+    POS --> DAY
+    POS --> INV
+    STOCK --> DAY
+    INV --> DAY
+    DAY --> GL
+    GL -. "Công nợ, lịch sử mua theo quyền (mục tiêu)" .-> CAKE
+```
+
+*Kiến trúc đích:* từ một khách nhắn tin, nhân viên tra hồ sơ và lịch sử chăm sóc, lập yêu cầu đặt hàng. Cửa hàng hoàn tất đơn và thu tiền; các chứng từ được đối soát trước khi kế toán ghi sổ. Nhân viên chăm sóc khách hàng hướng tới xem được trạng thái đơn, lịch sử mua và công nợ theo quyền, không phải nhập lại số liệu từ nhiều phần mềm. **Open Cake không tự ghi sổ kế toán; Open Kế toán là nơi ghi sổ duy nhất.**
+
+**Tình trạng dự án:** theo [CHANGELOG](CHANGELOG.md), Open Cake đã dùng lõi OpenSilk 0.9.7, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](docs/phases/README.md), Zalo qua Cell/Hub và luồng CRM → POS → kế toán mới được tích hợp một phần; Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — trợ lý AI chỉ nhận link gốc vẫn thấy trang dẫn -->
 **Mở gì trước theo việc cần làm:**
@@ -14,18 +85,6 @@
 | Sửa mã, viết module | [AGENTS.md](AGENTS.md) |
 
 Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/hoanganh8389/open-cake — Research repo này để tạo tài liệu nghiệp vụ chăm sóc khách lâu ngày không mua, theo khuôn 20 mục của repo. Thể hiện flow và mockup, bôi đỏ phần cần bổ sung."*
-
-<!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 1: mở đầu nói với anh em dev -->
-**CRM web mã nguồn mở trên Open Silk: một khách hàng là một `contact_id`, dù khách đến từ kênh nào.**
-
-Anh em dev giờ nhờ AI dựng một CRM chăm sóc khách nhanh lắm. Cái khó đến sau: cùng một người nhắn Zalo, comment Facebook, gọi điện rồi đặt đơn, app lại sinh ra mấy hồ sơ khác nhau; tin nhắn lặp, ai được xem hội thoại nào thì lộn xộn. open-cake làm sẵn phần lõi khách hàng đó. Anh em giữ mã và dữ liệu trong tay, chỉ viết giao diện, quy trình ngành, module riêng; AI không phải tốn token dựng lại danh bạ, hộp thư, phân quyền; đóng gói bằng Docker là chạy.
-
-> **Open Cake** là bản **web** của Open CRM trong hệ Bizcity: một bản mã, mỗi site một database PostgreSQL, do `bizcity-open-setup` cấp site — cùng khung với [open-ketoan](https://github.com/hoanganh8389/open-ketoan). Trái tim là **sổ chạm khách chỉ thêm** và **`contact_id` là trục duy nhất**: tin nhắn, bình luận, thẻ, việc, đơn, giấy tờ từ **mọi kênh** (Zalo cá nhân, Zalo OA, Facebook cá nhân, Facebook Page, Facebook Group, comment, web, điện thoại) đều rơi về một người.
->
-> **Định hướng:** *Lõi khách hàng ổn định — Kênh sống ở Cell — Hợp đồng rõ ràng — Dữ liệu do người dùng kiểm soát.*
-
-<!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
-**Đã chạy hôm nay:** máy chủ thật cho đăng nhập, quyền, sổ chạm khách, danh mục, hộp thư và đơn trên PostgreSQL. Kênh Zalo / Facebook là bước tiếp theo trên lộ trình. Cần CRM chạy thật ngay? Plugin WordPress [`open-crm`](https://github.com/hoanganh8389/open-crm) là bản Open CRM khách đang dùng.
 
 <!-- opensilk:campaign:start -->
 <p align="center"><a href="https://github.com/hoanganh8389/awesome-kill-saas"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.svg" alt="KILL SAAS NOW. 10 minutes. 90% done. If you want." width="720"></a></p>
@@ -63,7 +122,7 @@ Anh em dev giờ nhờ AI dựng một CRM chăm sóc khách nhanh lắm. Cái k
 ## Nỗi đau và vì sao Dual Trust
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 2: bảng hai trục trích nguyên văn opensilk-growth brand/messaging.json › dualTrust.vi; vai của open-cake theo docs/00-CANON.md (R-CAKE-SIB-2, R-CAKE-MASTER-*) -->
 
-AI hiện nay có thể tạo ra một ứng dụng bán hàng rất nhanh. Nhưng ứng dụng chạy được chưa chắc đã tính đúng tồn kho, công nợ, giá vốn và lợi nhuận.
+AI có thể dựng một CRM rất nhanh. Cái khó là nhiều kênh vẫn nhận đúng một khách hàng, phân quyền chính xác và nối yêu cầu đặt hàng với doanh thu, công nợ có căn cứ.
 
 | Technical Trust · OpenSilk Core | Business Trust · Business Specs + Open-Kế Toán |
 | --- | --- |
@@ -79,7 +138,7 @@ AI hiện nay có thể tạo ra một ứng dụng bán hàng rất nhanh. Như
 
 Với CRM, nỗi đau hay gặp nhất là dữ liệu khách rời rạc và tiền bị ghi ở chỗ không phải sổ. open-cake chia việc như sau:
 
-- **Trục kỹ thuật** lấy từ lõi Open Silk (`@bizcity/platform` 0.8.1): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
+- **Trục kỹ thuật** lấy từ lõi Open Silk (OpenSilk 0.9.7): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
 - **Trục nghiệp vụ:** open-cake **không tự ghi sổ kế toán**. Báo giá, cơ hội, yêu cầu đặt hàng là chứng từ của Cake; tiền đi `cake.order_request` → POS → Open-Kế Toán ghi sổ. Hàng hoá, đơn vị tính, mã khách đặt đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
 
 
@@ -102,7 +161,7 @@ Không gồm: đào tạo nhân viên, nhập dữ liệu ban đầu, tích hợ
 
 Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Silk. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
-Số đo thật của repo này (nguồn: [CHANGELOG](CHANGELOG.md), 2026-12-07): **209 / 209 test** đạt trên PostgreSQL thật. Đánh giá tiến độ đầy đủ: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md).
+Số đo ghi trong [CHANGELOG](CHANGELOG.md): **221 / 221 test** trước và sau lần lên lõi 0.9.0 ngày 16/12/2026, không có ca mới hỏng. Ngày 19/12 repo cập nhật lên lõi 0.9.7; không dùng kết quả này để suy ra toàn bộ tích hợp đã nghiệm thu. Đánh giá tiến độ đầy đủ: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md).
 
 <!-- opensilk:scoreboard:start -->
 ## Vision and scoreboard for AI-built business applications
@@ -151,7 +210,7 @@ Thêm `?mock=empty|error|denied|slow` để xem bốn trạng thái của màn. 
 | Sổ chạm khách chỉ thêm, `contact_id`, ghép / tách người có bằng chứng | có; còn outbox (S005-6) | [packages/care-kernel](packages/care-kernel) · [PHASE-005](docs/phases/PHASE-005-CARE-KERNEL-SO-CHAM-KHACH/README.md) |
 | Máy chủ API trên lõi Open Silk: action → REST, chống gửi lặp, SSE, `/metrics` | có; còn CI và script vận hành | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
 | Người dùng, vai, khoá API, nhật ký kiểm toán hash-chain, RLS | có | [PHASE-004](docs/phases/PHASE-004-NGUOI-DUNG-QUYEN-BANG-CHUNG/README.md) · [40-SECURITY-USERS](docs/architecture/40-SECURITY-USERS.md) |
-| Giao diện hộp thư, danh bạ, Contact 360, danh mục, kênh, bảng điều khiển | có, chạy ngay với dữ liệu mẫu; đang nối dần máy chủ thật | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
+| Giao diện hộp thư, danh bạ, Contact 360, danh mục, kênh, bảng điều khiển | có, chạy với dữ liệu mẫu; nhiều luồng đọc/ghi máy chủ đã nối, kênh thật còn cần nghiệm thu | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
 | Danh mục hàng độc lập theo khuôn Open-Kế Toán | có | [PHASE-017](docs/phases/PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/README.md) |
 | Kênh Zalo qua Cell / Hub (cổng nhận, hàng chờ lệnh gửi) | một phần: phía Cake có, chưa chạy thật đầu-cuối | [PHASE-006](docs/phases/PHASE-006-HOP-DONG-INGRESS-CELL-ZALO/README.md) |
 | Yêu cầu đặt hàng → POS → Kế Toán | một phần: chạy với POS / Kế Toán giả | [PHASE-010](docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) |
@@ -172,16 +231,22 @@ Anh em muốn *build a CRM with AI agents* (Claude Code, Cursor, Codex, Gemini C
 | [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | anh em có ảnh chụp một phần mềm CRM đang dùng và muốn dựng lại | `npx skills add hoanganh8389/screenshot-to-anything` rồi: "Dựng lại màn hộp thư theo ảnh chụp này trên OpenSilk" |
 
 ## Các repo liên quan
-<!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 7: profile core không có khối ecosystem, bảng tay, chỉ repo công khai -->
 
-| Repo | Vai |
+| Ứng dụng / nền tảng | Vai trò |
 | --- | --- |
-| [open-silk](https://github.com/hoanganh8389/open-silk) | lõi kỹ thuật `@bizcity/*` mà open-cake chạy trên |
-| [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | sổ kế toán, nơi duy nhất ghi tiền |
-| [open-kiot](https://github.com/hoanganh8389/open-kiot) | POS bán lẻ, nhận yêu cầu đặt hàng từ Cake |
-| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | bộ skill để agent dùng lại phần CRM |
-| [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | bằng chứng đo thời gian và token |
-| [opensilk-growth](https://github.com/hoanganh8389/opensilk-growth) | chuẩn README, thông điệp, từ khoá |
+| **[Open Cake](https://github.com/hoanganh8389/open-cake)** / [Open CRM](https://github.com/hoanganh8389/open-crm) | Khách hàng, hội thoại, chăm sóc, cơ hội bán hàng, yêu cầu đặt hàng |
+| [Open-Kiot](https://github.com/hoanganh8389/open-kiot) / [Open POS](https://github.com/hoanganh8389/open-pos) | Bán hàng, thanh toán, vận hành cửa hàng |
+| [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Lõi quản trị kế toán, công nợ, giá vốn, chứng từ, sổ cái và báo cáo |
+| Open Invoice (định hướng) | Liên thông phát hành, điều chỉnh, theo dõi hóa đơn điện tử |
+| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Lõi kỹ thuật dùng chung: quyền, workspace, chứng từ, đồng bộ, Trust |
+| [Open BA](https://github.com/hoanganh8389/open-ba) | Thư viện nghiệp vụ và kinh nghiệm cho AI kế thừa |
+| [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | Nền tảng thiết lập, cấp phát và vận hành hệ thống |
+| [OpenSilk CRM Kit](https://github.com/hoanganh8389/opensilk-crm-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Skill tái sử dụng năng lực CRM, bằng chứng đo hiệu quả |
+| [OpenSilk Growth](https://github.com/hoanganh8389/opensilk-growth) | Chuẩn README và thông điệp hệ sinh thái |
+
+**Không chỉ sở hữu một CRM. Hãy sở hữu khách hàng, dữ liệu, doanh thu và toàn bộ hệ thống phần mềm doanh nghiệp mình.**
+
+Anh em muốn dùng thử hoặc đóng góp nghiệp vụ, vui lòng [mở issue](https://github.com/hoanganh8389/open-cake/issues).
 
 ---
 
