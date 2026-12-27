@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Tài liệu
+
+- 2026-12-27 — <!-- [2026-12-27 08:11 PM Johnny Chu - Chu Hoàng Anh] README-ERP --> README (vi + en): lời của chủ dự án ở đầu trang; phần đầu viết lại cho chủ doanh nghiệp và anh em dev, nhấn Open Cake là một mảnh của bộ ERP mã nguồn mở xuyên suốt tới sổ kế toán.
+
 ### Đổi (lõi 0.9.7)
 
 - 2026-12-19 — <!-- [2026-12-19 08:19 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.7 (open-silk PHASE-009) --> Lên lõi open-silk **0.9.7** (thay cho 0.9.6 ở mục dưới; 0.9.7 chỉ thêm, đã ký). Bảy ghim `@bizcity/*` ở `package.json`, `apps/api`, `apps/web` + `pnpm-lock.yaml`. Mang các sửa cờ của `bizcity tool run` (Silk Completion Gate).

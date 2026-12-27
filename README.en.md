@@ -1,8 +1,79 @@
-# open-cake
+# Open Cake
 
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — owner 2026-12-07: English edition of the README, same eight sections and voice as README.md (Vietnamese stays the primary document) -->
 
 [Tiếng Việt](README.md) · **English**
+
+<!-- [2026-12-27 08:10 PM Johnny Chu - Chu Hoàng Anh] OWNER-LETTER — lời của chủ dự án đặt đầu README (chủ 2026-12-27): tự chủ mã nguồn, dữ liệu, công nghệ; cam kết hỗ trợ miễn phí 100% -->
+> I build open-ketoan, open-cake, open-kiot and dozens of other applications so that businesses can **fully own their source code, data and technology, and use AI to customize the software to their own needs.**
+>
+> From sales, CRM, inventory and e-invoicing to accounting, everything aims to run automatically, seamlessly and end to end on one unified accounting core.
+>
+> If any business, store or retail chain wants to adopt it, I **COMMIT to 100% free support** — from consulting and installation to updates and changes — until the system runs stably and is usable in real operations.
+>
+> — **Johnny Chu (Chu Hoàng Anh)** · 📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com)
+
+<!-- [2026-12-27 07:49 PM Johnny Chu - Chu Hoàng Anh] README-ERP — định vị CRM liên thông hệ sinh thái một sổ, cập nhật trạng thái theo CHANGELOG và ROADMAP. -->
+
+<!-- [2026-12-27 08:10 PM Johnny Chu - Chu Hoàng Anh] README-ERP — owner 2026-12-27: opening rewritten like open-kiot: owner letter as a signed quote; comparison of a standalone CRM and Open Cake in the ecosystem; what owners and developers get -->
+**Open-source omnichannel CRM and sales management software for Vietnamese businesses, and one piece of an end-to-end open-source ERP: customers, sales, inventory, invoicing and accounting run on one core and post to one ledger.**
+
+**One customer. One continuous journey. One business management system.**
+
+### How is it different from a regular CRM?
+
+Many businesses keep their customers scattered: messages in Zalo, comments on Facebook, phone numbers in each salesperson's notebook, orders in the POS, receivables in the accounting software. When a salesperson leaves, the customers leave too, and finding out what one customer bought and still owes means asking three people.
+
+Open Cake does not stand alone. It is designed to run with [Open-Kiot](https://github.com/hoanganh8389/open-kiot), [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) and the other open-source applications as **one unified ERP**, with **one authoritative accounting ledger per legal entity**: from a customer's first message to revenue and receivables is one flow, which makes it accounting-connected business software.
+
+| | Standalone CRM | Open Cake in the Open ecosystem |
+|---|---|---|
+| Customer data and source code | Held by the vendor | On your own server, and you keep the source code |
+| One customer, many channels | One profile per channel, merged by hand | One customer identity (`contact_id`) gathering Zalo, Facebook and order history; never merged just because names match |
+| From conversation to order and money | Copy the order into the POS, the accountant re-enters it | The order request goes to the POS and Open Kế toán posts it, with no re-entry |
+| Users and permissions | Set up again in every tool | Aim: set up once at the authoritative source and use across applications |
+| Changing it to fit how you care for customers | Depends on the vendor's roadmap | Change it yourself, or have AI change it on an existing foundation |
+| Cost | Monthly subscription per user | Open source, GPL-2.0-or-later; you pay for your own servers and operations |
+
+### What business owners get
+
+- **Customers belong to the business, not to each salesperson.** Every customer touch is written to the customer-touch log, so the history stays when people leave.
+- **One customer on one screen.** Contact 360 brings together conversations, opportunities and orders; the aim is to show purchase history and receivables too, within permissions.
+- **No copying numbers back and forth.** Orders move from CRM to sales to accounting as documents; Open Cake never posts to the ledger itself, so the numbers do not drift apart.
+- **Grow without switching software.** Add sales, inventory, e-invoicing and accounting when you need them; each application runs on its own and joins the same system.
+
+### What developers get
+
+- **No rebuilding the foundation.** Sign-in, permissions, per-tenant data isolation, duplicate-submit protection and the audit log come from the [OpenSilk](https://github.com/hoanganh8389/open-silk) core.
+- **A customer core that already exists.** An append-only customer-touch log, `contact_id`, merge and unmerge with proof, and three contracts: `bizcity_touch@1` · `bizcity_channel_command@1` · `bizcity_contact@1`.
+- **Sales and accounting through contracts.** You do not write a ledger: `cake.order_request` → POS → Open Kế toán posts; the catalog follows Open Kế toán's shapes from day one.
+- **AI development on a foundation.** Claude Code, Cursor and Codex read AGENTS.md and the OpenSilk skills before writing code, so they guess less, rework less and spend fewer tokens.
+
+
+### From customer relationships to the accounting ledger
+
+```mermaid
+flowchart TD
+    CH["Zalo · Facebook · Websites · Phone"]
+    CAKE["Open Cake · CRM · Contact 360"]
+    POS["Open-Kiot / Open POS · Sales · Payments"]
+    STOCK["Inventory · Purchasing · Documents"]
+    INV["Open Invoice · Invoicing (target)"]
+    DAY["Store Day · Day-end reconciliation (target)"]
+    GL["Open Kế toán · One ledger per legal entity"]
+    CH --> CAKE
+    CAKE --> POS
+    POS --> DAY
+    POS --> INV
+    STOCK --> DAY
+    INV --> DAY
+    DAY --> GL
+    GL -. "Authorized debt and purchase history (target)" .-> CAKE
+```
+
+*Target architecture:* a customer messages the business; staff review the customer's profile and contact history and create an order request. The store completes the sale and receives payment; documents are reconciled before accounting posts. Customer-care staff aim to see fulfillment status, purchase history and outstanding receivables within their permissions, without re-entering data between apps. **Open Cake never posts to the accounting ledger; Open Kế toán is the sole posting authority.**
+
+**Project status:** the [CHANGELOG](CHANGELOG.md) records OpenSilk 0.9.7, a CRM API, permissions, customer-touch log, catalog, inbox and the order-request flow. The [roadmap](docs/phases/README.md) records partial integration for Zalo via Cell/Hub and CRM → POS → accounting; Facebook, MCP, broadcast and ecosystem-wide synchronization remain on the roadmap. Open Invoice and Store Day in the diagram represent the target integration, not accepted end-to-end workflows. The parallel WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) plugin has separate licensing terms.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — entry for assistants that only get the repo link -->
 **Where to start:**
@@ -14,20 +85,42 @@
 
 No code needed. Paste into ChatGPT or Claude: *"https://github.com/hoanganh8389/open-cake — research this repo and write a business specification to win back customers who stopped buying, using the repo's 20-section template. Show the flow and mockups, and mark what is missing in red."*
 
-**An open-source web CRM on Open Silk: one customer is one `contact_id`, whatever channel they come from.**
+<!-- opensilk:campaign:start -->
+<p align="center"><a href="https://github.com/hoanganh8389/awesome-kill-saas"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.svg" alt="KILL SAAS NOW. 10 minutes. 90% done. If you want." width="720"></a></p>
 
-With AI, you can stand up a customer-care CRM very fast. The trouble comes later: the same person messages you on Zalo, comments on Facebook, calls, then places an order, and your app ends up with several profiles for them; messages get duplicated and nobody is sure who may read which conversation. open-cake ships that customer core already built. You keep the code and the data, and you write only your screens, your industry workflow and your own modules; your AI does not burn tokens rebuilding contacts, inboxes and permissions; and it packages with Docker.
+**KILL SAAS NOW. 10 minutes. 90% done. If you want.**
 
-> **Open Cake** is the **web** edition of Open CRM in the Bizcity ecosystem: one codebase, one PostgreSQL database per site, sites provisioned by `bizcity-open-setup`, on the same stack as [open-ketoan](https://github.com/hoanganh8389/open-ketoan). Its heart is an **append-only customer-touch log** with **`contact_id` as the only axis**: messages, comments, tags, tasks, orders and documents from **every channel** (personal Zalo, Zalo OA, personal Facebook, Facebook Page, Facebook Group, comments, web, phone) all land on one person.
+**Kill one SaaS. Own your business.**
+
+- **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
+- **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
+- **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
+- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+
+**This repo: Kill CRM SaaS. Own Your Customers.**
+
+<sub>Kill means ending a subscription by choice, after you migrate, back up and accept the result. Keep your SaaS if it is the right choice.</sub>
+<!-- opensilk:campaign:end -->
+
+<!-- opensilk:value:start -->
+> **AI has intelligence. Silks give it experience.**
 >
-> **Direction:** *a stable customer core, channels live in the Cell, clear contracts, data controlled by the user.*
-
-<!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
-**What runs today:** a real server for sign-in, permissions, the touch log, catalog, inbox and orders on PostgreSQL. Zalo and Facebook channels are next on the roadmap. Need a CRM in production right now? The WordPress plugin [`open-crm`](https://github.com/hoanganh8389/open-crm) is the Open CRM edition customers use today.
+> **Agent Less. Build More.** Why pay AI to solve the same problem twice?
+>
+> - **Less Rebuilding:** reuse the OpenSilk foundation.
+> - **Less Rewriting:** reuse capabilities from Open BA.
+> - **Less Rediscovery:** reuse business knowledge through Silk Threads.
+>
+> **This repo — Less Rediscovery:** customer identity and CRM rules.
+>
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+>
+> **OpenSilk — The open-source Neuralese framework for accumulating real-world business expertise for AI-built, accounting-connected software.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
+<!-- opensilk:value:end -->
 
 ## The pain, and why Dual Trust
 
-AI can build a sales app very fast. But an app that runs is not necessarily correct about stock, debt, cost of goods and profit.
+AI can build a CRM very fast. The hard part is identifying the same customer across channels, enforcing permissions and connecting orders to reliable revenue and receivable figures.
 
 | Technical Trust · OpenSilk Core | Business Trust · Business Specs + Open-Kế Toán |
 | --- | --- |
@@ -43,7 +136,7 @@ AI can build a sales app very fast. But an app that runs is not necessarily corr
 
 In a CRM the usual pain is scattered customer data, and money recorded somewhere that is not a ledger. open-cake splits the work like this:
 
-- **Technical side** comes from the Open Silk core (`@bizcity/platform` 0.8.1): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
+- **Technical side** comes from the Open Silk core (OpenSilk 0.9.7): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
 - **Business side:** open-cake **never writes to the accounting ledger itself**. Quotes, opportunities and order requests are Cake documents; money flows `cake.order_request` → POS → Open-Kế Toán, which posts it. Items, units and customer codes follow Open-Kế Toán's shapes from day one, so connecting accounting later does not mean redoing tables.
 
 
@@ -65,7 +158,31 @@ Not included: staff training, initial data entry, bank/tax/shipping integrations
 
 Targets for the first working version of the main workflow, Open Silk's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
-Measured in this repo (source: [CHANGELOG](CHANGELOG.md), 2026-12-07): **209 / 209 tests** pass on real PostgreSQL. Full progress review: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md) (Vietnamese).
+Recorded in the [CHANGELOG](CHANGELOG.md): **221 / 221 tests** before and after the core 0.9.0 upgrade on 2026-12-16, with no newly failing cases. The repository was upgraded to core 0.9.7 on 2026-12-19; this result does not establish end-to-end integration acceptance. Full progress review: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md) (Vietnamese).
+
+<!-- opensilk:scoreboard:start -->
+## Vision and scoreboard for AI-built business applications
+
+**Vision:** Anyone can build and own trustworthy software with AI.
+
+**Mission:** Democratize ownership of technology, data and business operations, so people and AI can build, use, replace and upgrade applications independently as one continuous, trusted, self-owned system.
+
+**North Star:** Time and cost to turn a business intent into a correct, safe, verifiable and maintainable result, not lines of code generated.
+
+| North Star metric | D90 target | D365 target |
+| --- | ---: | ---: |
+| PE03 · Cost per accepted app reduction | ≥ 40 % | ≥ 60 % |
+| PE04 · Time to trusted app reduction | ≥ 50 % | ≥ 70 % |
+| AD11 · Organic agent selection rate | ≥ 15 % | ≥ 35 % |
+| BR03 · Business reuse rate | ≥ 40 % | ≥ 65 % |
+| FW01 · Verified learning conversion | ≥ 75 % | ≥ 95 % |
+| FW03 · Known error recurrence | ≤ 15 / 1000 runs | ≤ 4 / 1000 runs |
+| TR08 · Context continuity task success | ≥ 90 % | ≥ 98 % |
+| AP01 · Repeat adoption | ≥ 35 % | ≥ 60 % |
+| AP03 · Verified cross-app agent task rate | ≥ 90 % | ≥ 98 % |
+
+<sub>D90 and D365 targets. Live status, evidence and all 59 metrics: [OpenSilk Agent Adoption Scoreboard](https://github.com/hoanganh8389/opensilk-growth/blob/main/reports/scoreboard.md) · strategy: [Bizcity Agent-Centric](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/strategy/BIZCITY-AGENT-CENTRIC-STRATEGY.md).</sub>
+<!-- opensilk:scoreboard:end -->
 
 ## Quick start
 
@@ -88,7 +205,7 @@ Add `?mock=empty|error|denied|slow` to see the four screen states. To run the AP
 | Append-only touch log, `contact_id`, merge / unmerge with proof | shipped; outbox pending (S005-6) | [packages/care-kernel](packages/care-kernel) · [PHASE-005](docs/phases/PHASE-005-CARE-KERNEL-SO-CHAM-KHACH/README.md) |
 | API server on the Open Silk core: actions → REST, idempotency, SSE, `/metrics` | shipped; CI and ops scripts pending | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
 | Users, roles, API keys, hash-chained audit log, RLS | shipped | [PHASE-004](docs/phases/PHASE-004-NGUOI-DUNG-QUYEN-BANG-CHUNG/README.md) · [40-SECURITY-USERS](docs/architecture/40-SECURITY-USERS.md) |
-| Inbox, contacts, Contact 360, catalog, channels, dashboard screens | shipped, runs with sample data out of the box; wiring to the real server in progress | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
+| Inbox, contacts, Contact 360, catalog, channels, dashboard screens | available with sample data; several live server read/write flows connected, real channels still need acceptance | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
 | Standalone catalog in Open-Kế Toán's shape | shipped | [PHASE-017](docs/phases/PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/README.md) |
 | Zalo through Cell / Hub (ingress, send queue) | partial: Cake side done, not run end to end | [PHASE-006](docs/phases/PHASE-006-HOP-DONG-INGRESS-CELL-ZALO/README.md) |
 | Order request → POS → accounting | partial: runs against a fake POS and fake accounting | [PHASE-010](docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) |
@@ -109,14 +226,21 @@ If you want to build a CRM with AI agents (Claude Code, Cursor, Codex, Gemini CL
 
 ## Related repositories
 
-| Repository | Role |
+| Application / foundation | Role |
 | --- | --- |
-| [open-silk](https://github.com/hoanganh8389/open-silk) | the `@bizcity/*` technical core open-cake runs on |
-| [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | the accounting ledger, the only place money is posted |
-| [open-kiot](https://github.com/hoanganh8389/open-kiot) | retail POS, receives order requests from Cake |
-| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | skill kit so agents reuse the CRM parts |
-| [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | evidence for time and token measurements |
-| [opensilk-growth](https://github.com/hoanganh8389/opensilk-growth) | README standard, messaging, keywords |
+| **[Open Cake](https://github.com/hoanganh8389/open-cake)** / [Open CRM](https://github.com/hoanganh8389/open-crm) | Customers, conversations, care, opportunities and order requests |
+| [Open-Kiot](https://github.com/hoanganh8389/open-kiot) / [Open POS](https://github.com/hoanganh8389/open-pos) | Sales, payments and store operations |
+| [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Accounting foundation, receivables, cost of goods, documents, ledger and reports |
+| Open Invoice (target) | Connected electronic invoice issuance, adjustments and tracking |
+| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Shared technical core: permissions, workspaces, documents, synchronization and Trust |
+| [Open BA](https://github.com/hoanganh8389/open-ba) | Business knowledge and experience for AI to reuse |
+| [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | System setup, provisioning and operation |
+| [OpenSilk CRM Kit](https://github.com/hoanganh8389/opensilk-crm-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | CRM reuse skills and efficiency evidence |
+| [OpenSilk Growth](https://github.com/hoanganh8389/opensilk-growth) | README standard and ecosystem messaging |
+
+**Own more than a CRM. Own your customers, data, revenue and all of your business software.**
+
+To try the software or contribute business knowledge, [open an issue](https://github.com/hoanganh8389/open-cake/issues).
 
 ---
 
@@ -178,31 +302,6 @@ The Zalo Brain Cell is the orchestrating brain (AI, scenarios, skills, channel s
 
 Code: GPL-2.0-or-later ([LICENSE](LICENSE)). BizCity trademark: [TRADEMARK.md](TRADEMARK.md).
 
----
-
-## [Clone Everything](https://github.com/hoanganh8389/clone-everything)
-
-<!-- [2026-12-22 02:28 PM Johnny Chu - Chu Hoàng Anh] KSN — chủ 2026-12-22: "10 phút" / "90% đã xong" là tuyên bố, bỏ (target) / (mục tiêu) -->
-**Start with 90% done.**
-
-One Business Document. One App. 10 Minutes.
-
-- 90% of the foundation ready (target).
-- Focus on your unique business logic.
-- Build with trust.
-- Connect applications by design.
-- Own your code. Own your data.
-
-**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
-
-⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-cake/issues) — Built in the open by the OpenSilk maintainers.
-
-<sub>The 90% figure is a design target, not a measured result.</sub>
-
-**Contact · Liên hệ:** Johnny Chu (Chu Hoàng Anh)
-
-📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com) · [x.com/hlvchu](https://x.com/hlvchu) · [x.com/johnnychubiz](https://x.com/johnnychubiz) · [bizcity.vn](https://bizcity.vn)
-
 <!-- bizcity:silk-value:start -->
 ## Business capabilities and Silk Threads
 
@@ -210,3 +309,51 @@ No Silk Thread yet and no capability inventory: the number of capabilities is UN
 
 **Efficiency:** not measured. Thread counts say nothing about token or cost savings.
 <!-- bizcity:silk-value:end -->
+
+<!-- opensilk:footer:start -->
+---
+
+## [KILL SAAS NOW](https://github.com/hoanganh8389/awesome-kill-saas)
+
+**10 minutes. 90% done. If you want.**
+
+Kill one SaaS. Own your business.
+
+- **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
+- **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
+- **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
+- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+
+Start with 90% done. Aim for up to 90% fewer AI tokens.
+
+Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
+
+**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+
+⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-cake/issues) — Built in the open by the OpenSilk maintainers.
+
+## [Bỏ SaaS chỉ trong 10 phút](https://github.com/hoanganh8389/awesome-kill-saas)
+
+**90% đã xong, nếu bạn muốn.**
+
+Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.
+
+- **Sở hữu khách hàng** — [Open Cake](https://github.com/hoanganh8389/open-cake).
+- **Sở hữu bán hàng** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
+- **Sở hữu số liệu** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
+- **Sở hữu công nghệ** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+
+Bắt đầu với 90% đã làm sẵn. Hướng tới giảm đến 90% token AI.
+
+Công cụ của chiến dịch: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
+
+**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+
+⭐ [Star OpenSilk trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/open-cake/issues) — Được xây dựng công khai bởi nhóm OpenSilk.
+<!-- opensilk:footer:end -->
+
+<!-- opensilk:contact:start -->
+**Contact · Liên hệ:** Johnny Chu (Chu Hoàng Anh)
+
+📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com) · [x.com/hlvchu](https://x.com/hlvchu) · [x.com/johnnychubiz](https://x.com/johnnychubiz) · [bizcity.vn](https://bizcity.vn)
+<!-- opensilk:contact:end -->
