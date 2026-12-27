@@ -45,10 +45,10 @@ Open Cake không đứng một mình. Nó được thiết kế để chạy cù
 
 ### Anh em dev được gì
 
-- **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chống gửi lặp, nhật ký kiểm toán lấy từ lõi [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chống gửi lặp, nhật ký kiểm toán lấy từ lõi [Open Backend](https://github.com/hoanganh8389/open-silk).
 - **Lõi khách hàng có sẵn.** Sổ chạm khách chỉ thêm, `contact_id`, ghép và tách người có bằng chứng, ba hợp đồng `bizcity_touch@1` · `bizcity_channel_command@1` · `bizcity_contact@1`.
 - **Nối bán hàng và kế toán theo hợp đồng.** Không phải tự viết sổ cái: `cake.order_request` → POS → Open Kế toán ghi sổ; danh mục hàng đúng khuôn Open Kế toán từ đầu.
-- **Dùng AI có nền móng.** Claude Code, Cursor, Codex đọc AGENTS.md và skill OpenSilk trước khi viết mã, nên ít đoán, ít sửa đi sửa lại, đỡ tốn token.
+- **Dùng AI có nền móng.** Claude Code, Cursor, Codex đọc AGENTS.md và skill Open Backend trước khi viết mã, nên ít đoán, ít sửa đi sửa lại, đỡ tốn token.
 
 
 ### Hệ sinh thái từ khách hàng đến sổ kế toán
@@ -74,7 +74,7 @@ flowchart TD
 
 *Kiến trúc đích:* từ một khách nhắn tin, nhân viên tra hồ sơ và lịch sử chăm sóc, lập yêu cầu đặt hàng. Cửa hàng hoàn tất đơn và thu tiền; các chứng từ được đối soát trước khi kế toán ghi sổ. Nhân viên chăm sóc khách hàng hướng tới xem được trạng thái đơn, lịch sử mua và công nợ theo quyền, không phải nhập lại số liệu từ nhiều phần mềm. **Open Cake không tự ghi sổ kế toán; Open Kế toán là nơi ghi sổ duy nhất.**
 
-**Tình trạng dự án:** theo [CHANGELOG](CHANGELOG.md), Open Cake đã dùng lõi OpenSilk 0.9.7, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](docs/phases/README.md), Zalo qua Cell/Hub và luồng CRM → POS → kế toán mới được tích hợp một phần; Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
+**Tình trạng dự án:** theo [CHANGELOG](CHANGELOG.md), Open Cake đã dùng lõi Open Backend 0.9.7, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](docs/phases/README.md), Zalo qua Cell/Hub và luồng CRM → POS → kế toán mới được tích hợp một phần; Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — trợ lý AI chỉ nhận link gốc vẫn thấy trang dẫn -->
 **Mở gì trước theo việc cần làm:**
@@ -96,7 +96,7 @@ Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/
 - **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
 - **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
 - **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
-- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Own your technology** — [Open Backend](https://github.com/hoanganh8389/open-silk).
 
 **This repo: Kill CRM SaaS. Own Your Customers.**
 
@@ -108,15 +108,15 @@ Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/
 >
 > **Agent Less. Build More.** Why pay AI to solve the same problem twice?
 >
-> - **Less Rebuilding:** reuse the OpenSilk foundation.
+> - **Less Rebuilding:** reuse the Open Backend foundation.
 > - **Less Rewriting:** reuse capabilities from Open BA.
 > - **Less Rediscovery:** reuse business knowledge through Silk Threads.
 >
 > **This repo — Less Rediscovery:** customer identity and CRM rules.
 >
-> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [Open Backend](https://github.com/hoanganh8389/open-silk) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
 >
-> **OpenSilk — The open-source Neuralese framework for accumulating real-world business expertise for AI-built, accounting-connected software.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
+> **Open Backend — An open-source, self-hostable, experience-driven backend for developers and AI agents.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
 <!-- opensilk:value:end -->
 
 ## Nỗi đau và vì sao Dual Trust
@@ -124,7 +124,7 @@ Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/
 
 AI có thể dựng một CRM rất nhanh. Cái khó là nhiều kênh vẫn nhận đúng một khách hàng, phân quyền chính xác và nối yêu cầu đặt hàng với doanh thu, công nợ có căn cứ.
 
-| Technical Trust · OpenSilk Core | Business Trust · Business Specs + Open-Kế Toán |
+| Technical Trust · Open Backend Core | Business Trust · Business Specs + Open-Kế Toán |
 | --- | --- |
 | Bảo mật | Chuẩn nghiệp vụ |
 | Toàn vẹn dữ liệu | Đúng số liệu tồn kho |
@@ -138,7 +138,7 @@ AI có thể dựng một CRM rất nhanh. Cái khó là nhiều kênh vẫn nh�
 
 Với CRM, nỗi đau hay gặp nhất là dữ liệu khách rời rạc và tiền bị ghi ở chỗ không phải sổ. open-cake chia việc như sau:
 
-- **Trục kỹ thuật** lấy từ lõi Open Silk (OpenSilk 0.9.7): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
+- **Trục kỹ thuật** lấy từ lõi Open Backend (Open Backend 0.9.7): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
 - **Trục nghiệp vụ:** open-cake **không tự ghi sổ kế toán**. Báo giá, cơ hội, yêu cầu đặt hàng là chứng từ của Cake; tiền đi `cake.order_request` → POS → Open-Kế Toán ghi sổ. Hàng hoá, đơn vị tính, mã khách đặt đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
 
 
@@ -147,7 +147,7 @@ Với CRM, nỗi đau hay gặp nhất là dữ liệu khách rời rạc và ti
 
 Thời gian tới bản chạy được đầu tiên của quy trình chính (lưu dữ liệu thật, test nghiệm thu qua):
 
-| Loại phần mềm | Từ đầu (ước tính) | OpenSilk, chưa dùng skill (mục tiêu) | OpenSilk + skill (mục tiêu) |
+| Loại phần mềm | Từ đầu (ước tính) | Open Backend, chưa dùng skill (mục tiêu) | Open Backend + skill (mục tiêu) |
 | --- | --- | --- | --- |
 | Kế toán doanh nghiệp | 4–8 tuần | 1–2 tuần | 1–3 ngày |
 | Quản lý kho | 2–4 tuần | 3–5 ngày | 4–8 giờ |
@@ -159,7 +159,7 @@ Thời gian tới bản chạy được đầu tiên của quy trình chính (l�
 
 Không gồm: đào tạo nhân viên, nhập dữ liệu ban đầu, tích hợp ngân hàng/thuế/vận chuyển, rà soát của kế toán viên, triển khai máy chủ, kiểm soát an toàn trước khi vận hành thật.
 
-Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Silk. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
+Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Backend. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
 Số đo ghi trong [CHANGELOG](CHANGELOG.md): **221 / 221 test** trước và sau lần lên lõi 0.9.0 ngày 16/12/2026, không có ca mới hỏng. Ngày 19/12 repo cập nhật lên lõi 0.9.7; không dùng kết quả này để suy ra toàn bộ tích hợp đã nghiệm thu. Đánh giá tiến độ đầy đủ: [DANH-GIA-TIEN-DO-2026-11-28](docs/phases/DANH-GIA-TIEN-DO-2026-11-28.md).
 
@@ -184,7 +184,7 @@ Số đo ghi trong [CHANGELOG](CHANGELOG.md): **221 / 221 test** trước và sa
 | AP01 · Repeat adoption | ≥ 35 % | ≥ 60 % |
 | AP03 · Verified cross-app agent task rate | ≥ 90 % | ≥ 98 % |
 
-<sub>D90 and D365 targets. Live status, evidence and all 59 metrics: [OpenSilk Agent Adoption Scoreboard](https://github.com/hoanganh8389/opensilk-growth/blob/main/reports/scoreboard.md) · strategy: [Bizcity Agent-Centric](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/strategy/BIZCITY-AGENT-CENTRIC-STRATEGY.md).</sub>
+<sub>D90 and D365 targets. Live status, evidence and all 59 metrics: [Open Backend Agent Adoption Scoreboard](https://github.com/hoanganh8389/opensilk-growth/blob/main/reports/scoreboard.md) · strategy: [Bizcity Agent-Centric](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/strategy/BIZCITY-AGENT-CENTRIC-STRATEGY.md).</sub>
 <!-- opensilk:scoreboard:end -->
 
 ## Chạy thử nhanh
@@ -208,7 +208,7 @@ Thêm `?mock=empty|error|denied|slow` để xem bốn trạng thái của màn. 
 | --- | --- | --- |
 | Hợp đồng zod một chỗ, danh mục năng lực, 3 hợp đồng của Cake | có | [packages/contracts](packages/contracts) · [docs/contracts](docs/contracts/README.md) |
 | Sổ chạm khách chỉ thêm, `contact_id`, ghép / tách người có bằng chứng | có; còn outbox (S005-6) | [packages/care-kernel](packages/care-kernel) · [PHASE-005](docs/phases/PHASE-005-CARE-KERNEL-SO-CHAM-KHACH/README.md) |
-| Máy chủ API trên lõi Open Silk: action → REST, chống gửi lặp, SSE, `/metrics` | có; còn CI và script vận hành | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
+| Máy chủ API trên lõi Open Backend: action → REST, chống gửi lặp, SSE, `/metrics` | có; còn CI và script vận hành | [apps/api](apps/api) · [PHASE-016](docs/phases/PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/README.md) |
 | Người dùng, vai, khoá API, nhật ký kiểm toán hash-chain, RLS | có | [PHASE-004](docs/phases/PHASE-004-NGUOI-DUNG-QUYEN-BANG-CHUNG/README.md) · [40-SECURITY-USERS](docs/architecture/40-SECURITY-USERS.md) |
 | Giao diện hộp thư, danh bạ, Contact 360, danh mục, kênh, bảng điều khiển | có, chạy với dữ liệu mẫu; nhiều luồng đọc/ghi máy chủ đã nối, kênh thật còn cần nghiệm thu | [apps/web](apps/web) · [PHASE-007](docs/phases/PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) |
 | Danh mục hàng độc lập theo khuôn Open-Kế Toán | có | [PHASE-017](docs/phases/PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/README.md) |
@@ -224,11 +224,11 @@ Anh em muốn *build a CRM with AI agents* (Claude Code, Cursor, Codex, Gemini C
 
 | Skill | Dùng khi | Lệnh / prompt mẫu |
 | --- | --- | --- |
-| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | anh em làm CRM riêng và muốn AI dùng lại danh bạ, ghép danh tính, hộp thư, quyền có sẵn | `node tools/opensilk.mjs install-skill --project ../my-crm` rồi hỏi agent: "Lập kế hoạch dùng lại phần CRM có sẵn của OpenSilk cho quy trình chăm sóc khách của tôi" |
-| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | anh em muốn agent biết Open Silk có gì trước khi viết mã | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
+| [opensilk-crm-kit](https://github.com/hoanganh8389/opensilk-crm-kit) | anh em làm CRM riêng và muốn AI dùng lại danh bạ, ghép danh tính, hộp thư, quyền có sẵn | `node tools/opensilk.mjs install-skill --project ../my-crm` rồi hỏi agent: "Lập kế hoạch dùng lại phần CRM có sẵn của Open Backend cho quy trình chăm sóc khách của tôi" |
+| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | anh em muốn agent biết Open Backend có gì trước khi viết mã | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
 | [Clone Everything](https://github.com/hoanganh8389/clone-everything) | anh em có một trang mô tả nghiệp vụ và muốn ra app chạy được | `npx skills add hoanganh8389/clone-everything` rồi: "Dựng ứng dụng từ tài liệu nghiệp vụ docs/cham-soc-khach.md" |
 | [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) | danh sách khách, đơn đang nằm trong file Excel | `npx -y github:hoanganh8389/excel-to-anything extract khach-hang.xlsx --out .excel-to-anything` |
-| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | anh em có ảnh chụp một phần mềm CRM đang dùng và muốn dựng lại | `npx skills add hoanganh8389/screenshot-to-anything` rồi: "Dựng lại màn hộp thư theo ảnh chụp này trên OpenSilk" |
+| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | anh em có ảnh chụp một phần mềm CRM đang dùng và muốn dựng lại | `npx skills add hoanganh8389/screenshot-to-anything` rồi: "Dựng lại màn hộp thư theo ảnh chụp này trên Open Backend" |
 
 ## Các repo liên quan
 
@@ -238,11 +238,11 @@ Anh em muốn *build a CRM with AI agents* (Claude Code, Cursor, Codex, Gemini C
 | [Open-Kiot](https://github.com/hoanganh8389/open-kiot) / [Open POS](https://github.com/hoanganh8389/open-pos) | Bán hàng, thanh toán, vận hành cửa hàng |
 | [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Lõi quản trị kế toán, công nợ, giá vốn, chứng từ, sổ cái và báo cáo |
 | Open Invoice (định hướng) | Liên thông phát hành, điều chỉnh, theo dõi hóa đơn điện tử |
-| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Lõi kỹ thuật dùng chung: quyền, workspace, chứng từ, đồng bộ, Trust |
+| [Open Backend](https://github.com/hoanganh8389/open-silk) | Lõi kỹ thuật dùng chung: quyền, workspace, chứng từ, đồng bộ, Trust |
 | [Open BA](https://github.com/hoanganh8389/open-ba) | Thư viện nghiệp vụ và kinh nghiệm cho AI kế thừa |
 | [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | Nền tảng thiết lập, cấp phát và vận hành hệ thống |
-| [OpenSilk CRM Kit](https://github.com/hoanganh8389/opensilk-crm-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Skill tái sử dụng năng lực CRM, bằng chứng đo hiệu quả |
-| [OpenSilk Growth](https://github.com/hoanganh8389/opensilk-growth) | Chuẩn README và thông điệp hệ sinh thái |
+| [Open Backend CRM Kit](https://github.com/hoanganh8389/opensilk-crm-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Skill tái sử dụng năng lực CRM, bằng chứng đo hiệu quả |
+| [Open Backend Growth](https://github.com/hoanganh8389/opensilk-growth) | Chuẩn README và thông điệp hệ sinh thái |
 
 **Không chỉ sở hữu một CRM. Hãy sở hữu khách hàng, dữ liệu, doanh thu và toàn bộ hệ thống phần mềm doanh nghiệp mình.**
 
@@ -331,15 +331,15 @@ Kill one SaaS. Own your business.
 - **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
 - **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
 - **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
-- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Own your technology** — [Open Backend](https://github.com/hoanganh8389/open-silk).
 
 Start with 90% done. Aim for up to 90% fewer AI tokens.
 
 Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
 
-**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+**[Powered by Open Backend](https://github.com/hoanganh8389/open-silk).**
 
-⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-cake/issues) — Built in the open by the OpenSilk maintainers.
+⭐ [Star Open Backend on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-cake/issues) — Built in the open by the Open Backend maintainers.
 
 ## [Bỏ SaaS chỉ trong 10 phút](https://github.com/hoanganh8389/awesome-kill-saas)
 
@@ -350,15 +350,15 @@ Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.
 - **Sở hữu khách hàng** — [Open Cake](https://github.com/hoanganh8389/open-cake).
 - **Sở hữu bán hàng** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
 - **Sở hữu số liệu** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
-- **Sở hữu công nghệ** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Sở hữu công nghệ** — [Open Backend](https://github.com/hoanganh8389/open-silk).
 
 Bắt đầu với 90% đã làm sẵn. Hướng tới giảm đến 90% token AI.
 
 Công cụ của chiến dịch: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
 
-**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+**[Powered by Open Backend](https://github.com/hoanganh8389/open-silk).**
 
-⭐ [Star OpenSilk trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/open-cake/issues) — Được xây dựng công khai bởi nhóm OpenSilk.
+⭐ [Star Open Backend trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/open-cake/issues) — Được xây dựng công khai bởi nhóm Open Backend.
 <!-- opensilk:footer:end -->
 
 <!-- opensilk:contact:start -->
