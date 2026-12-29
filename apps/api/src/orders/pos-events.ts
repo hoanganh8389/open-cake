@@ -35,7 +35,11 @@ export function registerPosEvents(app: FastifyInstance): void {
       const ev = req.body as Ev;
       if (!ev?.id || !ev.type || !STATUS[ev.type] || !ev.tenant || !ev.data || typeof ev.data.docRef !== 'string') throw failure('VALIDATION_ERROR', 'Sự kiện sai khuôn bizcity_order_flow@1 §5.');
       const t = await db.selectFrom('tenants').select('id').where('code', '=', ev.tenant).executeTakeFirst();
-      const link = t ? await db.selectFrom('pos_links').select('secret_sealed').where('tenant_id', '=', String(t.id)).executeTakeFirst() : undefined;
+      // [2026-12-29 10:28 AM Johnny Chu - Chu Hoàng Anh] OB-L0 / core 0039 — pos_links có FORCE RLS (0105:71-73): đọc bí mật cặp TRONG ngữ cảnh đơn vị của sự kiện.
+      //   Lõi ≥ 0.9.18 đóng RLS khi thiếu đơn vị ⇒ đọc trần không ra dòng ⇒ mọi sự kiện đúng chữ ký bị 401. Lõi 0.9.7 chưa có withKnownTenant (core/security/tenant-bind):
+      //   withRequestContext là cách tương đương ở 0.9.7 (pool đặt bizcity.tenant_id theo ngữ cảnh mỗi lần mượn kết nối, db/client.ts của lõi).
+      const link = t ? await withRequestContext({ requestId: String(req.id), correlationId: ev.id, tenantId: String(t.id) },
+        () => db.selectFrom('pos_links').select('secret_sealed').where('tenant_id', '=', String(t.id)).executeTakeFirst()) : undefined;
       if (!t || !link || !verifyBody(open(link.secret_sealed), (req as unknown as { rawBody: string }).rawBody, req.headers['bizcity-signature'] as string | undefined)) throw failure('UNAUTHORIZED', 'Chữ ký cửa hàng không hợp lệ hoặc lệch giờ.');
       const tenantId = String(t.id);
       const id = /^cake\.order_request:([0-9A-HJKMNP-TV-Z]{26})$/.exec(ev.data.docRef as string)?.[1];
