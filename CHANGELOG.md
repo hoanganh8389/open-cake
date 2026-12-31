@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 2027-01-01 — <!-- [2027-01-01 12:03 AM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST --> Tài liệu: README viết lại cho chủ doanh nghiệp; phần chi tiết chuyển sang docs/GIOI-THIEU-CHI-TIET.md và docs/DETAILS.en.md.
+
 - 2026-12-29 — <!-- [2026-12-29 10:43 AM Johnny Chu - Chu Hoàng Anh] OB-0039 --> Sửa: cổng nhận sự kiện cửa hàng (`POST /ingress/v1/pos-events`) đọc bí mật cặp trong `pos_links` trong ngữ cảnh đơn vị của sự kiện. Với lõi ≥ 0.9.18 (RLS đóng khi thiếu đơn vị), đọc trần không ra dòng nên mọi sự kiện ký đúng bị trả 401 như sai chữ ký. Lõi đang ghim 0.9.7 chưa có `withKnownTenant` nên dùng `withRequestContext` (cách tương đương ở 0.9.7). Test mới `pos-events-rls.http.test.ts` chạy dưới vai ứng dụng với hàm RLS của 0039.
 
 - 2026-12-27 — <!-- [2026-12-27 11:32 PM Johnny Chu - Chu Hoàng Anh] OBM-3 --> Tài liệu: repo lõi đổi tên thành `hoanganh8389/open-backend`; khối README sinh lại để link trỏ tên mới. Ghim lõi giữ URL cũ (vẫn chuyển hướng) tới bản phát hành kế tiếp.
