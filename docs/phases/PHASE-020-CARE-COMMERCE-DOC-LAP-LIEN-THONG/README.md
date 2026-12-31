@@ -68,7 +68,29 @@ Mỗi tệp lane có ma trận từng chức năng: hiện có gì, lõi cho gì
 7. **Chưa lên lõi 0.9.18 ngay được.** Lõi mới đóng dữ liệu khi thiếu đơn vị; đăng nhập, cổng nhận tin và các vòng nền đang đọc ngoài ngữ cảnh đơn vị.
 8. **Chưa có sự kiện nào được phát,** nên quy trình tự động, webhook và báo tin chưa có đầu vào.
 
-Các điểm trên đọc từ mã; phase này chưa chạy test hay tái hiện lỗi trên máy.
+Các điểm trên đọc từ mã; riêng phần dưới đo trên bản chạy.
+
+### Đo trên bản chạy
+
+<!-- [2027-01-01 01:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — đo open-cake a073c73 chạy API và PostgreSQL thật -->
+
+Bản `a073c73`, API và PostgreSQL thật, dữ liệu giả lập: 302 khách, 3 006 tin, 60 mặt hàng. Trình duyệt chạy bằng kịch bản, mỗi tác vụ ba lần, lấy trung vị; chưa có người trực chat thật dùng thử.
+
+| Tác vụ | Kết quả | Việc |
+|---|---|---|
+| Gắn nhãn trong chat | 1 bấm, 0,5 giây | — |
+| Mở lịch sử khách từ chat | 1 bấm, 0,6 giây | — |
+| Tìm hàng, chèn câu báo giá | 2 bấm, 0,6 giây | — |
+| Tìm khách theo tên có dấu | 0,8 giây | — |
+| Tìm khách gõ không dấu, theo số, theo nội dung tin | không ra kết quả | S020-304 |
+| Tìm hàng gõ không dấu | không ra kết quả | chưa có việc; đề xuất gộp vào S020-304 |
+| Ra đơn trong chat | nháp: 4 bấm, 2 ô; chốt: bị chặn vì chưa nối Kế toán | S020-413 |
+| Đổi sang khách khác | **tái hiện được lỗi**: chữ đang gõ và giỏ hàng đi theo | S020-427 |
+| Lưu số khách vừa nhắn, gửi ảnh, hẹn việc | không có nút | S020-309, S020-204, S020-307 |
+| Giảm giá, mã voucher | không có | câu hỏi L4-7 |
+| Báo cáo | màn ghi chưa có | S020-511, S020-515 |
+| Gỡ nhãn | dòng thời gian vẫn ghi "Gắn nhãn" | chưa có việc |
+| Dựng bằng `docker compose up -d --build` | **hỏng**: ảnh web chạy `loi-dev.test.ts` nhưng không chép `tools/` | chưa có việc; nên sửa trước S016-7 |
 
 ## Câu hỏi cần chủ chốt
 
