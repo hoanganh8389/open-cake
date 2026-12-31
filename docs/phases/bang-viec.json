@@ -1,6 +1,6 @@
 {
   "schema": "bizcity_task_board@1",
-  "generated": "2026-12-14T16:09:48.855Z",
+  "generated": "2026-12-31T19:49:00.148Z",
   "phases": [
     {
       "name": "PHASE-001-KIEN-TRUC-TRUC-CONTACT-ID",
@@ -473,56 +473,56 @@
           "group": "Đang làm / có mã",
           "text": "cake — cake.order_request (LD-CAKE-1)",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 10
+          "line": 12
         },
         {
           "id": "S010-2",
           "group": "Đang làm / có mã",
           "text": "cake — tạo khách công nợ",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 11
+          "line": 13
         },
         {
           "id": "S010-3",
           "group": "Đang làm / có mã",
           "text": "cake — công nợ ở Contact 360",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 12
+          "line": 14
         },
         {
           "id": "S010-4",
           "group": "Theo dõi ở repo khác",
           "text": "open-pos-backend PHASE-003 — đơn chờ (LD-OPB-*)",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 13
+          "line": 15
         },
         {
           "id": "S010-5",
-          "group": "Đang làm / có mã",
-          "text": "cake — nghe sự kiện POS ⇒ Contact 360 (LD-CAKE-4)",
+          "group": "Bị chặn",
+          "text": "cake — nghe sự kiện POS ⇒ Contact 360 (LD-CAKE-4) — đã gỡ 2027-01-01, thay bằng PHASE-020 S020-413",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 14
+          "line": 16
         },
         {
           "id": "S010-6",
-          "group": "Đang làm / có mã",
-          "text": "cake — RC-ORDER-1 + RC-ORDER-3 (LD-CAKE-5)",
+          "group": "Bị chặn",
+          "text": "cake — RC-ORDER-1 + RC-ORDER-3 (LD-CAKE-5) — đã gỡ 2027-01-01, thay bằng PHASE-020 S020-121 / S020-518",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 15
+          "line": 17
         },
         {
           "id": "S010-7",
           "group": "Đang làm / có mã",
           "text": "cake — đọc tồn Kế Toán, mockup trước (LD-CAKE-2)",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 16
+          "line": 18
         },
         {
           "id": "S010-8",
-          "group": "Đang làm / có mã",
-          "text": "cake — gửi đơn sang POS (LD-CAKE-3)",
+          "group": "Bị chặn",
+          "text": "cake — gửi đơn sang POS (LD-CAKE-3) — bỏ 2027-01-01, thay bằng PHASE-020 S020-440…443",
           "file": "docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md",
-          "line": 17
+          "line": 19
         }
       ]
     },

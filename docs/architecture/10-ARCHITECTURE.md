@@ -8,6 +8,9 @@
 <!-- [2026-11-28 04:22 PM Johnny Chu - Chu Hoàng Anh] NC-003 — gói chung ở repo open-core (R-CANON-17, R-CANON-18) -->
 > **Ba vai nền:** open-platform (`bizcity-platform`: chuẩn + bộ kiểm) quy định → **open-core** (repo `open-core`: lõi `@bizcity/*`) hiện thực → **open-cake = open-core + module `cake.crm` (+ `cake.catalog`)** → open-setup cấp instance. Phần chung đang viết ở đây trước (Storage, lớp mềm, máy chủ action, web shell) dời lên open-core ở NC-003 C5.
 
+<!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 -->
+> 2027-01-01: đường gửi đơn sang Open POS đã gỡ. Open CRM không gọi cửa hàng; đơn bán sẽ nộp thẳng Open-Kế toán (chưa có).
+
 ## 1. Bối cảnh hệ (C4 mức 1)
 
 ```text
@@ -23,7 +26,7 @@
  ┌─────────────────────────── OPEN CAKE (site cake_<slug>) ───────────────────────────┐
  │  nhân viên (web /app, SSO WordPress)   Twin Brain (MCP)   POS / Kế toán (REST)      │
  └─────────────────────────────────────────────────────────────────────────────────────┘
-        │ PUT /api/v1/partners/:code (bizcity_master_data@1)   document_links → pos.* / ketoan
+        │ PUT /api/v1/partners/:code (bizcity_master_data@1)   document_links → ketoan      
         ▼
  Open Kế Toán · Open POS / Kiot              bizcity-open-setup ── bizcity_site_provisioning@1 ──► /_sites/v1
 ```

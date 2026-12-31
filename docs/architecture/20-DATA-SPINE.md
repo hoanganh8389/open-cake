@@ -86,20 +86,18 @@ vào: (channel, scope, external_id, hints{phone?, email?, tax_code?, private_rep
 
 ## 6. Nối với Document và Accounting Events
 
+<!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 -->
+
 ```text
-Contact 360 ──(touch kind=document)──► cake.order_request:01J…   (business_documents của cake, nhóm trạng thái draft→done)
-                                            │ document_links role=source (ghi ở POS)
+Contact 360 ──(touch kind=document)──► cake.order_request:01J…   (business_documents của cake, nhóm trạng thái draft / cancelled)
+                                            │ (đơn bán của CRM, nộp qua phễu ngày — đang thiết kế)
                                             ▼
-                                       pos.order:8812 ──► pos ledger intake: docKey pos:shop1:sale:8812
-                                            │                          │ bizcity_ledger_intake@1
-                                            ▼                          ▼
-                                       pos.delivery:…            accounting_events (ketoan) → entry
+                                       accounting_events (ketoan) → entry
 ```
 
 - Cake tạo **`cake.order_request`** (khách chốt trong chat) và **`cake.quote`** — chứng từ nghiệp vụ, **không** nộp sổ.
-- open-pos-backend nhận `order_request` vào **hàng đơn chờ** (`bizcity_order_request@1`), POS xác nhận rồi **bàn giao vận chuyển mới ghi nhận bán**; ghi `document_links (pos.order → cake.order_request, role source)`. Hợp đồng và quyết định: [`bizcity_order_flow@1`](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/standard/BIZCITY-ORDER-FLOW-v1.md); việc: [PHASE-010](../phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md). <!-- [2026-11-25 06:20 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — theo luồng đơn xuyên app đã chốt -->
-- Cake nghe sự kiện POS (`pos.order.*` qua webhook) để ghi touch `kind=document` với `dims.doc_ref` ⇒ Contact 360 thấy đơn, giao hàng, hoá đơn **bằng tham chiếu**, không sao chép.
-- Đối chiếu 3 chiều (Twin Brain, canon §5): `cake.order_request` ⇄ `pos.delivery` ⇄ thu tiền ketoan; lệch ⇒ finding `CAKE-DOC-*`.
+- Đơn bán thật của Open CRM sẽ là loại chứng từ riêng, nộp thẳng Open-Kế toán (PHASE-020 lane 4); chưa có trong mã.
+- **Lịch sử (đến 2027-01-01):** yêu cầu được gửi sang open-pos-backend (`bizcity_order_flow@1`) và nhận trạng thái `pos.order.*`. Đường đó đã gỡ; yêu cầu cũ chỉ đọc, dấu chạm `kind=document` và mã `pos_ref` vẫn giữ.
 
 ## 7. Bất biến kiểm bằng `selfcheck` (SC-CAKE-*)
 

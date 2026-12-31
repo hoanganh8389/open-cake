@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- 2027-01-01 — <!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 --> **Gỡ (phá vỡ):** đường gửi đơn sang Open POS (action gửi, kết nối cửa hàng, `POST /ingress/v1/pos-events`, hai vòng nền đơn hàng). Đơn sau này nộp thẳng Open-Kế toán (chưa có). Nháp đơn vẫn lưu / huỷ được; yêu cầu cũ chỉ đọc. Migration 0117 chép chi nhánh sang `tenant_links` và đóng yêu cầu đã rời nháp, không xoá bảng. **Việc của người vận hành sau khi nâng:** vào Cài đặt kiểm "Yêu cầu cũ cần kiểm với cửa hàng" và hỏi cửa hàng từng yêu cầu; thu hồi khoá `opb_…` ở phía cửa hàng.
+- 2027-01-01 — <!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 --> Sửa: đổi hội thoại không còn mang chữ đang gõ, giỏ và nháp đơn của khách này sang khách khác; máy chủ từ chối đổi khách của đơn đã có (`CAKE_ORDER_CONTACT_FIXED`).
 - 2027-01-01 — <!-- [2027-01-01 02:20 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT --> **Đổi:** bỏ đường BizCity Hub; Zalo và Facebook cá nhân nối thẳng vào Open CRM bằng máy kết nối chạy sẵn trong Docker Compose. Bỏ `CAKE_HUB_*`; `CAKE_SECRET_KEY` thành bắt buộc. Số từng nối qua Hub phải đăng nhập lại (khách, hội thoại, tin giữ nguyên — migration 0110). Gửi ảnh / tệp ra kênh tạm tắt tới khi máy kết nối gửi được. Sửa: cài mới dừng ở bước cấp khoá và bước dựng web.
 - 2027-01-01 — <!-- [2027-01-01 12:03 AM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST --> Tài liệu: README viết lại cho chủ doanh nghiệp; phần chi tiết chuyển sang docs/GIOI-THIEU-CHI-TIET.md và docs/DETAILS.en.md.
 

@@ -2,12 +2,12 @@
 
 <!-- Tệp sinh tự động bởi bizcity-platform tools/bang-viec.mjs (R-STD-DLV-6) — không sửa tay; đổi trạng thái ở checklist / README của phase rồi sinh lại. -->
 
-> **Tệp sinh tự động — không sửa tay.** Sinh lại: `node ../bizcity-platform/tools/bang-viec.mjs --repo . --write` · ngày sinh 2026-12-14
+> **Tệp sinh tự động — không sửa tay.** Sinh lại: `node ../bizcity-platform/tools/bang-viec.mjs --repo . --write` · ngày sinh 2026-12-31
 
 | Cột | Số việc |
 |---|---|
-| Đang làm / có mã | 22 |
-| Bị chặn | 0 |
+| Đang làm / có mã | 19 |
+| Bị chặn | 3 |
 | Chưa làm | 51 |
 | Hoãn | 0 |
 | Xong | 57 |
@@ -31,7 +31,7 @@
 | [PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360](PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/) | Đang làm / có mã | 3 | 5 | 0 | 0 | 8 |
 | [PHASE-008-FACEBOOK-PAGE-COMMENT](PHASE-008-FACEBOOK-PAGE-COMMENT/) | Chưa làm | 0 | 0 | 0 | 6 | 6 |
 | [PHASE-009-FACEBOOK-CA-NHAN-NHOM](PHASE-009-FACEBOOK-CA-NHAN-NHOM/) | Chưa làm | 0 | 0 | 0 | 4 | 4 |
-| [PHASE-010-TRUC-CHUNG-TU-MASTER-DATA](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/) | Đang làm / có mã | 0 | 7 | 0 | 0 | 8 |
+| [PHASE-010-TRUC-CHUNG-TU-MASTER-DATA](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/) | Đang làm / có mã | 0 | 4 | 3 | 0 | 8 |
 | [PHASE-011-GUI-HANG-LOAT-SEND-GUARD](PHASE-011-GUI-HANG-LOAT-SEND-GUARD/) | Chưa làm | 0 | 0 | 0 | 4 | 4 |
 | [PHASE-012-BAO-CAO-CONG-VIEC](PHASE-012-BAO-CAO-CONG-VIEC/) | Chưa làm | 0 | 0 | 0 | 3 | 3 |
 | [PHASE-013-MCP-TWIN-BRAIN](PHASE-013-MCP-TWIN-BRAIN/) | Chưa làm | 0 | 0 | 0 | 6 | 6 |
@@ -42,7 +42,7 @@
 | [PHASE-018-NOI-LUU-TEP](PHASE-018-NOI-LUU-TEP/) | Đang làm / có mã | 4 | 0 | 0 | 4 | 8 |
 | [PHASE-019-TACH-OPEN-CORE](PHASE-019-TACH-OPEN-CORE/) | Đang làm / có mã | 2 | 2 | 0 | 5 | 9 |
 
-## Đang làm / có mã (22)
+## Đang làm / có mã (19)
 
 | Mã | Phase | Việc |
 |---|---|---|
@@ -55,19 +55,24 @@
 | [S007-4](PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/CHECKLIST.md#L12) | PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360 | Danh bạ: bảng, lọc nhãn / giới tính / sinh nhật, chọn nhiều, gắn nhãn, xuất (quyền cao) |
 | [S007-5](PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/CHECKLIST.md#L13) | PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360 | **Contact 360**: dòng thời gian mọi kênh, danh tính + độ tin, Ghép / Tách |
 | [S007-6](PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/CHECKLIST.md#L14) | PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360 | **Kênh** + sheet Kết nối kênh 4 bước (Zalo trước) |
-| [S010-1](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L10) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — cake.order_request (LD-CAKE-1) |
-| [S010-2](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L11) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — tạo khách công nợ |
-| [S010-3](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L12) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — công nợ ở Contact 360 |
-| [S010-5](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L14) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — nghe sự kiện POS ⇒ Contact 360 (LD-CAKE-4) |
-| [S010-6](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L15) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — RC-ORDER-1 + RC-ORDER-3 (LD-CAKE-5) |
-| [S010-7](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L16) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — đọc tồn Kế Toán, mockup trước (LD-CAKE-2) |
-| [S010-8](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L17) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — gửi đơn sang POS (LD-CAKE-3) |
+| [S010-1](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L12) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — cake.order_request (LD-CAKE-1) |
+| [S010-2](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L13) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — tạo khách công nợ |
+| [S010-3](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L14) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — công nợ ở Contact 360 |
+| [S010-7](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L18) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — đọc tồn Kế Toán, mockup trước (LD-CAKE-2) |
 | [S016-1](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L9) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | npm workspaces apps/{api,web}, packages/{contracts,platform,care-kernel,module-sdk,ui-kit,cli}, modules/; Node ≥ 22.12, TS strict |
 | [S016-2](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L10) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | phụ thuộc @bizcity/platform, @bizcity/contracts, @bizcity/module-sdk, @bizcity/ui-kit, @bizcity/cli, @bizcity/conformance **theo phiên bản*… |
 | [S016-5](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L14) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | /api/v1/system/health, /health/ready, /capabilities; phong bì + Errors.* |
 | [S016-Q4](PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT/CHECKLIST.md#L22) | PHASE-016-KHUNG-CHAY-PLATFORM-QUAN-SAT | nối bộ giám sát chung của máy chủ (infrastructure/monitoring: đoạn scrape + OTLP) |
 | [S019-5](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L13) | PHASE-019-TACH-OPEN-CORE | open-core |
 | [S019-9](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L17) | PHASE-019-TACH-OPEN-CORE | cake |
+
+## Bị chặn (3)
+
+| Mã | Phase | Việc |
+|---|---|---|
+| [S010-5](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L16) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — nghe sự kiện POS ⇒ Contact 360 (LD-CAKE-4) — đã gỡ 2027-01-01, thay bằng PHASE-020 S020-413 |
+| [S010-6](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L17) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — RC-ORDER-1 + RC-ORDER-3 (LD-CAKE-5) — đã gỡ 2027-01-01, thay bằng PHASE-020 S020-121 / S020-518 |
+| [S010-8](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/CHECKLIST.md#L19) | PHASE-010-TRUC-CHUNG-TU-MASTER-DATA | cake — gửi đơn sang POS (LD-CAKE-3) — bỏ 2027-01-01, thay bằng PHASE-020 S020-440…443 |
 
 ## Chưa làm (51)
 

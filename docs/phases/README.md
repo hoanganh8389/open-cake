@@ -21,7 +21,7 @@ Ký hiệu: ☐ chưa · ◐ đang · ☑ xong (mã + bằng chứng) · ⏸ ch�
 | [007](PHASE-007-GIAO-DIEN-HOP-THU-DANH-BA-360/README.md) Giao diện nối dữ liệu thật | W3 | đổi adapter giả lập → `http`; SSE realtime | cake | — | ◐ mọi việc không cần kênh thật xong (đọc + ghi, SSE, ErrorBoundary, i18n, phím tắt, gửi tin kèm ảnh / tệp qua Hub giả); còn gửi tin thật, bình luận (008), NỢ-007-1 |
 | [008](PHASE-008-FACEBOOK-PAGE-COMMENT/README.md) FB Page | W4 | chat Page, comment, private reply | cake · Cell · router | G1–G4 | ☐ |
 | [009](PHASE-009-FACEBOOK-CA-NHAN-NHOM/README.md) FB cá nhân + Group | W5 | fbchat-v2 (mở lại WP 017), group_feed, Ghép / Tách | cake · zalo-hub | G5–G6 | ☐ |
-| [010](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) Bốn trục | W5 | `cake.order_request` → POS → Kế Toán | cake · ketoan · pos | G7–G8 | ◐ phía Cake S010-1, 2, 3, 5, 6, 7, 8 có mã (cửa hàng giả + Kế Toán giả); chưa chạy POS / Kế Toán thật |
+| [010](PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) Bốn trục | W5 | `cake.order_request` → Kế Toán | cake · ketoan | G7–G8 | ◐ khách công nợ, đọc tồn, nháp đơn có mã; đường Open POS đã gỡ 2027-01-01, nộp đơn thẳng sang Kế Toán chưa có <!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 --> |
 | [011](PHASE-011-GUI-HANG-LOAT-SEND-GUARD/README.md) Gửi hàng loạt | W6 | module broadcast, Send Guard | cake | — | ☐ |
 | [012](PHASE-012-BAO-CAO-CONG-VIEC/README.md) Báo cáo + Việc | W6 | báo cáo đọc sổ, Kanban | cake | — | ☐ |
 | [013](PHASE-013-MCP-TWIN-BRAIN/README.md) MCP | W6 | Twin Brain đọc / nháp / gửi có xác nhận | cake · twin-brain | — | ☐ |
