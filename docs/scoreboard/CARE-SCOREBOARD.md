@@ -11,8 +11,8 @@
 | Kênh | 56 | 5 | 0 | 0.0 |
 | Chat và chăm sóc | 70 | 5 | 0 | 0.0 |
 | Bán hàng | 43 | 3 | 0 | 0.0 |
-| Tự động hoá và vận hành | 84 | 9 | 9 | 5.2 |
-| **Tất cả** | 318 | 26 | 9 | 1.4 |
+| Tự động hoá và vận hành | 84 | 9 | 10 | 6.0 |
+| **Tất cả** | 318 | 26 | 10 | 1.6 |
 
 ## Dòng có khai ca test
 
@@ -21,6 +21,7 @@
 | F10-01 | Sao lưu CSDL hằng ngày, giữ 14 bản | S0 | 40 |
 | F10-02 | Sao lưu tệp đính kèm cùng mốc | S0 | 40 |
 | F10-03 | Kiểm khoá mã hoá còn đúng | S0 | 40 |
+| F10-05 | Diễn tập khôi phục và đối soát nghiệp vụ | S0 | 60 |
 | F10-07 | Lưu tệp ở đĩa hoặc bucket S3 | S0 | 40 |
 | F10-08 | Tải lên / tải về có kiểm quyền, chống trùng | S0 | 60 |
 | F10-11 | Lệnh kênh hỏng thì tự thử lại, quá hạn thì báo "chưa rõ đã gửi" | S0 | 60 |
@@ -63,4 +64,4 @@ Không có.
 
 ## Lượt chạy làm bằng chứng
 
-- test · commit 2fd0230 · 2026-12-31
+- test · commit 81e5640 · 2026-12-31
