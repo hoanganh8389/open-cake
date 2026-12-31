@@ -36,6 +36,8 @@ export class MemoryRepo implements CareRepo {
   async lock() {}
 
   async findEvent(source: string, docKey: string) { return this.d.events.find((e) => e.source === source && e.docKey === docKey); }
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: đọc theo mã sự việc.
+  async getEvent(id: string) { return this.d.events.find((e) => e.eventId === id); }
   async insertEvent(e: EventRow) { this.d.events.push(e); }
   async replaceEvent(e: EventRow) { this.d.events = this.d.events.map((x) => (x.eventId === e.eventId ? e : x)); }
   async archiveEventVersion(e: EventRow) { this.d.versions.push(structuredClone(e)); }

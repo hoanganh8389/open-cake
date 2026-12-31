@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KernelError, requestSend, assignConversation, computeState, effectiveRows, mergeContacts, sameState, submitTouchIn, tagContact, unmergeContact, type AccountRow, type KernelDeps, type LedgerRow } from '../src/index.js';
+import { KernelError, recordRefTouch, requestSend, assignConversation, computeState, effectiveRows, mergeContacts, sameState, submitTouchIn, tagContact, unmergeContact, type AccountRow, type KernelDeps, type LedgerRow } from '../src/index.js';
 
 export interface Probe {
   ledger(): Promise<LedgerRow[]>;
@@ -113,11 +113,11 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
     it('gắn / gỡ nhãn ⇒ dòng sổ kind=tag chỉ khi thực sự đổi; nhãn = dẫn xuất (dựng lại khớp)', async () => {
       const a = await submit(comment());
       const conv = (await deps.repo.conversationsOf(a.contactId!))[0]!;
-      expect(await tagContact(deps, { conversationId: conv.conversationId, add: ['Khách VIP', 'Đặt hàng'], remove: [], actor: '7' })).toEqual({ tags: ['Khách VIP', 'Đặt hàng'] });
+      expect(await tagContact(deps, { conversationId: conv.conversationId, add: ['Khách VIP', 'Đặt hàng'], remove: [], actor: 'user:7' })).toEqual({ tags: ['Khách VIP', 'Đặt hàng'] });
       const n = (await probe.ledger()).length;
-      await tagContact(deps, { conversationId: conv.conversationId, add: ['Khách VIP'], remove: ['Chưa có'], actor: '7' }); // không đổi gì
+      await tagContact(deps, { conversationId: conv.conversationId, add: ['Khách VIP'], remove: ['Chưa có'], actor: 'user:7' }); // không đổi gì
       expect((await probe.ledger()).length).toBe(n);
-      expect((await tagContact(deps, { conversationId: conv.conversationId, add: [], remove: ['Đặt hàng'], actor: '7' })).tags).toEqual(['Khách VIP']);
+      expect((await tagContact(deps, { conversationId: conv.conversationId, add: [], remove: ['Đặt hàng'], actor: 'user:7' })).tags).toEqual(['Khách VIP']);
       expect((await probe.ledger()).filter((r) => r.kind === 'tag')).toHaveLength(3);
       const id = a.contactId!;
       expect(sameState(await deps.repo.getState(id), await computeState(deps.repo, id, await deps.repo.mergedFrom(id)))).toBe(true);
@@ -125,11 +125,11 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
     it('giao hội thoại ⇒ người phụ trách + dòng sổ kind=assign; giao lại cùng người ⇒ không ghi thêm', async () => {
       const a = await submit(comment());
       const conv = (await deps.repo.conversationsOf(a.contactId!))[0]!;
-      await assignConversation(deps, { conversationId: conv.conversationId, userId: 'wp:12', actor: '7' });
-      await assignConversation(deps, { conversationId: conv.conversationId, userId: 'wp:12', actor: '7' });
+      await assignConversation(deps, { conversationId: conv.conversationId, userId: 'wp:12', actor: 'user:7' });
+      await assignConversation(deps, { conversationId: conv.conversationId, userId: 'wp:12', actor: 'user:7' });
       expect((await deps.repo.getConversation(conv.conversationId))?.assigneeUserId).toBe('wp:12');
       expect((await probe.ledger()).filter((r) => r.kind === 'assign').map((r) => r.dims.to)).toEqual(['wp:12']);
-      await expect(assignConversation(deps, { conversationId: '01JDBV99999999999999999999', userId: null, actor: '7' })).rejects.toBeInstanceOf(KernelError);
+      await expect(assignConversation(deps, { conversationId: '01JDBV99999999999999999999', userId: null, actor: 'user:7' })).rejects.toBeInstanceOf(KernelError);
     });
   });
 
@@ -137,21 +137,83 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
     it('ghép có người xác nhận ⇒ chuyển danh tính + hội thoại; tách lại khôi phục; contact_state luôn khớp dựng lại', async () => {
       const a = await submit(comment());
       const b = await submit(pageMsg()); // chưa có trả lời riêng ⇒ khách riêng
-      await expect(mergeContacts(deps, { from: b.contactId!, into: a.contactId!, proof: { kind: 'name' } as never, actor: '7' })).rejects.toThrow();
-      await expect(mergeContacts(deps, { from: a.contactId!, into: a.contactId!, proof: { kind: 'human', userId: '7' }, actor: '7' })).rejects.toThrow(/chính nó/);
-      await mergeContacts(deps, { from: b.contactId!, into: a.contactId!, proof: { kind: 'human', userId: '7' }, actor: '7' });
+      await expect(mergeContacts(deps, { from: b.contactId!, into: a.contactId!, proof: { kind: 'name' } as never, actor: 'user:7' })).rejects.toThrow();
+      await expect(mergeContacts(deps, { from: a.contactId!, into: a.contactId!, proof: { kind: 'human', userId: '7' }, actor: 'user:7' })).rejects.toThrow(/chính nó/);
+      await mergeContacts(deps, { from: b.contactId!, into: a.contactId!, proof: { kind: 'human', userId: '7' }, actor: 'user:7' });
       expect((await deps.repo.identitiesOf(a.contactId!)).map((i) => i.channel).sort()).toEqual(['facebook_comment', 'facebook_page']);
       expect(await deps.repo.getContact(b.contactId!)).toMatchObject({ status: 'merged', mergedInto: a.contactId });
       expect((await deps.repo.getState(a.contactId!))?.channels).toEqual({ facebook_comment: 1, facebook_page: 1 });
       // tin mới tới PSID đã chuyển ⇒ đi thẳng về khách đích
       const next = { ...pageMsg(), eventId: '01JDAB0000000000000000T099', docKey: 'facebook_page|1234567890|t_2468|m_next', hints: {} };
       expect((await submit(next)).contactId).toBe(a.contactId);
-      await unmergeContact(deps, { contactId: b.contactId!, actor: '7' });
+      await unmergeContact(deps, { contactId: b.contactId!, actor: 'user:7' });
       expect((await deps.repo.getContact(b.contactId!))?.status).toBe('active');
       expect((await deps.repo.identitiesOf(b.contactId!)).map((i) => i.channel)).toEqual(['facebook_page']);
       for (const id of await probe.contactIds()) {
         expect(sameState(await deps.repo.getState(id), await computeState(deps.repo, id, await deps.repo.mergedFrom(id))), id).toBe(true);
       }
+    });
+  });
+
+  // [2027-01-01 02:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: ai ghi (ngữ pháp nguồn) và dòng tham chiếu đơn / ghi chú / việc.
+  describe(`${label} · nguồn ghi và dòng tham chiếu (S020-001)`, () => {
+    const seedContact = async () => {
+      const a = await submit(comment());
+      return { contactId: a.contactId!, conversationId: (await deps.repo.conversationsOf(a.contactId!))[0]!.conversationId };
+    };
+    const ref = (contactId: string, o: Record<string, unknown> = {}) => ({ contactId, kind: 'document' as const, source: 'system:don-hang', docKey: 'cake.order:01A', version: 1, ref: 'cake.order:01A', verb: 'submitted', actor: 'user:7', ...o });
+    const refused = (reason: string) => expect.objectContaining({ reason });
+
+    it('người, quy trình, khoá máy ⇒ ba nguồn khác nhau, không lặp tiền tố', async () => {
+      const { conversationId } = await seedContact();
+      for (const [actor, tag] of [['user:7', 'A'], ['auto:nhan-vip@3', 'B'], ['apikey:12', 'C']] as const) await tagContact(deps, { conversationId, add: [tag], remove: [], actor });
+      const rows = (await probe.ledger()).filter((r) => r.kind === 'tag');
+      expect(rows.map((r) => r.dims.by)).toEqual(['user:7', 'auto:nhan-vip@3', 'apikey:12']);
+      expect(await Promise.all(rows.map(async (r) => (await deps.repo.getEvent(r.eventId))?.source))).toEqual(['user:7', 'auto:nhan-vip@3', 'apikey:12']);
+    });
+    it('nguồn sai khuôn ⇒ CAKE_SOURCE_INVALID, không ghi gì', async () => {
+      const { contactId, conversationId } = await seedContact();
+      const before = [await probe.events(), (await probe.ledger()).length];
+      for (const actor of ['7', 'user:user:7', 'user:apikey:12', 'auto:nhan-vip', 'robot:1']) {
+        await expect(tagContact(deps, { conversationId, add: ['X'], remove: [], actor }), actor).rejects.toEqual(refused('CAKE_SOURCE_INVALID'));
+        await expect(recordRefTouch(deps, ref(contactId, { actor })), actor).rejects.toEqual(refused('CAKE_SOURCE_INVALID'));
+      }
+      expect([await probe.events(), (await probe.ledger()).length]).toEqual(before);
+    });
+    it('quy trình tự động và khoá máy không được ghép / tách; app bạn chỉ ghi chứng từ mang tiền tố của mình', async () => {
+      const { contactId, conversationId } = await seedContact();
+      const other = (await submit(pageMsg())).contactId!;
+      for (const actor of ['auto:ghep@1', 'apikey:12', 'mcp:claude', 'app:kiot']) {
+        await expect(mergeContacts(deps, { from: other, into: contactId, proof: { kind: 'human', userId: '7' }, actor }), actor).rejects.toEqual(refused('CAKE_SOURCE_NOT_ALLOWED'));
+        await expect(unmergeContact(deps, { contactId: other, actor }), actor).rejects.toEqual(refused('CAKE_SOURCE_NOT_ALLOWED'));
+      }
+      await expect(tagContact(deps, { conversationId, add: ['X'], remove: [], actor: 'app:kiot' })).rejects.toEqual(refused('CAKE_SOURCE_NOT_ALLOWED'));
+      await expect(recordRefTouch(deps, ref(contactId, { source: 'app:kiot', actor: undefined }))).rejects.toEqual(refused('CAKE_SOURCE_NOT_ALLOWED'));
+      await expect(recordRefTouch(deps, ref(contactId, { source: 'app:kiot', actor: undefined, kind: 'note', ref: 'kiot.note:1', docKey: 'kiot.note:1' }))).rejects.toEqual(refused('CAKE_SOURCE_NOT_ALLOWED'));
+      expect(await recordRefTouch(deps, ref(contactId, { source: 'app:kiot', actor: undefined, ref: 'kiot.sale:9', docKey: 'kiot.sale:9' }))).toMatchObject({ status: 'accepted' });
+    });
+    it('một dòng cho mỗi phiên bản: phát lại ⇒ unchanged; bản mới ⇒ đảo + ghi; bản cũ ⇒ từ chối', async () => {
+      const { contactId, conversationId } = await seedContact();
+      const a = await recordRefTouch(deps, ref(contactId, { conversationId }));
+      expect(a).toMatchObject({ status: 'accepted', contactId });
+      expect(await recordRefTouch(deps, ref(contactId, { conversationId }))).toMatchObject({ status: 'unchanged', touchId: a.touchId });
+      const b = await recordRefTouch(deps, ref(contactId, { version: 2, verb: 'posted' }));
+      expect(b.touchId).not.toBe(a.touchId);
+      await expect(recordRefTouch(deps, ref(contactId))).rejects.toEqual(refused('CAKE_TOUCH_VERSION_STALE'));
+      const lines = effectiveRows(await probe.ledger()).filter((r) => r.kind === 'document');
+      expect(lines.map((r) => r.dims)).toEqual([{ doc_ref: 'cake.order:01A', verb: 'posted', by: 'user:7' }]);
+      expect((await probe.ledger()).filter((r) => r.kind === 'document')).toHaveLength(3);
+      for (const kind of ['note', 'task'] as const) await recordRefTouch(deps, ref(contactId, { kind, docKey: `cake.${kind}:1`, ref: `cake.${kind}:1`, verb: 'created' }));
+      expect(sameState(await deps.repo.getState(contactId), await computeState(deps.repo, contactId))).toBe(true);
+    });
+    it('khách không có / ref sai khuôn ⇒ lỗi, không ghi; khách đã ghép ⇒ dòng ghi vào khách còn lại', async () => {
+      const { contactId } = await seedContact();
+      const other = (await submit(pageMsg())).contactId!;
+      await expect(recordRefTouch(deps, ref('01JDBC99999999999999999999'))).rejects.toBeInstanceOf(KernelError);
+      await expect(recordRefTouch(deps, ref(contactId, { ref: 'đơn của chị A' }))).rejects.toBeInstanceOf(KernelError);
+      await expect(recordRefTouch(deps, ref(contactId, { verb: '0909 123 456' }))).rejects.toBeInstanceOf(KernelError);
+      await mergeContacts(deps, { from: other, into: contactId, proof: { kind: 'human', userId: '7' }, actor: 'user:7' });
+      expect(await recordRefTouch(deps, ref(other))).toMatchObject({ contactId });
     });
   });
 
@@ -165,7 +227,7 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
     it('gửi ⇒ 1 dòng sổ ra + tin "đang gửi" mang khoá lệnh; delivery.updated (commandKey) ⇒ đổi trạng thái + gắn mã thật, không thêm dòng; phát lại không đổi', async () => {
       const a = await submit(zIn());
       const conv = (await deps.repo.conversationsOf(a.contactId!))[0]!;
-      const r = await requestSend(deps, { conversationId: conv.conversationId, text: 'Dạ còn ạ', actor: '7', userId: '7' });
+      const r = await requestSend(deps, { conversationId: conv.conversationId, text: 'Dạ còn ạ', actor: 'user:7', userId: '7' });
       expect(r.commandKey).toBe(`cake:${r.touchId}:send:1`);
       expect(await deps.repo.findMessage(conv.conversationId, r.commandKey)).toMatchObject({ delivery: 'accepted', direction: 'out', sentBy: '7' });
       expect(await deps.repo.getState(a.contactId!)).toMatchObject({ unanswered: false });

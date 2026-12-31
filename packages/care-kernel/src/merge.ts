@@ -8,11 +8,14 @@ import { ProofSchema, type Proof } from '@open-cake/contracts';
 import { KernelError } from './errors.js';
 import { effectiveRows, refreshState } from './state.js';
 import { lockPeople } from './locks.js';
+import { assertSource } from './source.js';
 import type { KernelDeps } from './types.js';
 
 export const UNMERGE_WINDOW_DAYS = 30;
 
 export async function mergeContacts(deps: KernelDeps, input: { from: string; into: string; proof: Proof; actor: string }) {
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: chỉ người được ghép.
+  assertSource(input.actor, 'merge');
   const proof = ProofSchema.parse(input.proof);
   const { repo, now, newId } = deps;
   if (input.from === input.into) throw KernelError.of('CAKE_MERGE_SELF');
@@ -23,7 +26,7 @@ export async function mergeContacts(deps: KernelDeps, input: { from: string; int
     if (!from || !into) throw new KernelError('NOT_FOUND', 'Không tìm thấy khách.');
     if (from.status !== 'active' || into.status !== 'active') throw new KernelError('CONFLICT', 'Chỉ ghép hai khách đang hoạt động.');
     const at = now();
-    const event = { eventId: newId('event'), source: `user:${input.actor}`, docKey: `merge|${input.from}|${input.into}|${at}`, version: 1, type: 'contact.merged', payload: { ...input, proof }, receivedAt: at, actor: input.actor };
+    const event = { eventId: newId('event'), source: input.actor, docKey: `merge|${input.from}|${input.into}|${at}`, version: 1, type: 'contact.merged', payload: { ...input, proof }, receivedAt: at, actor: input.actor };
     await repo.insertEvent(event);
     const moved: string[] = [];
     for (const idn of await repo.identitiesOf(from.contactId)) {
@@ -47,6 +50,8 @@ export async function mergeContacts(deps: KernelDeps, input: { from: string; int
 
 export async function unmergeContact(deps: KernelDeps, input: { contactId: string; actor: string }) {
   const { repo, now } = deps;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: chỉ người được tách.
+  assertSource(input.actor, 'merge');
   return repo.tx(async () => {
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: tách cũng đổi người ⇒ cổng riêng.
     await lockPeople(repo, 'exclusive');

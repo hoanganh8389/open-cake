@@ -28,6 +28,8 @@ export interface CareRepo {
   lock(key: string, mode?: 'shared' | 'exclusive'): Promise<void>;
   // một cửa
   findEvent(source: string, docKey: string): Promise<EventRow | undefined>;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: đọc sự việc theo mã (ai ghi; bằng chứng của lần ghép).
+  getEvent(eventId: string): Promise<EventRow | undefined>;
   insertEvent(e: EventRow): Promise<void>;
   replaceEvent(e: EventRow): Promise<void>; // bản cũ đã vào archiveEventVersion trước
   archiveEventVersion(e: EventRow): Promise<void>;

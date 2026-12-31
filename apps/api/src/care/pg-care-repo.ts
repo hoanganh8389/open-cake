@@ -51,6 +51,11 @@ export class PgCareRepo implements CareRepo {
     const r = await this.t(this.c.selectFrom('touch_events').selectAll()).where('source', '=', source).where('doc_key', '=', docKey).executeTakeFirst();
     return r ? toEvent(r) : undefined;
   }
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: đọc theo mã sự việc.
+  async getEvent(id: string) {
+    const r = await this.t(this.c.selectFrom('touch_events').selectAll()).where('event_id', '=', id).executeTakeFirst();
+    return r ? toEvent(r) : undefined;
+  }
   async insertEvent(e: EventRow) {
     await this.c.insertInto('touch_events').values({ event_id: e.eventId, tenant_id: this.tenantId, source: e.source, doc_key: e.docKey, version: e.version, type: e.type, payload: js(e.payload), actor: e.actor, received_at: e.receivedAt }).execute();
   }

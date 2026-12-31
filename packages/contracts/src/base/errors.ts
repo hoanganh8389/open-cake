@@ -36,6 +36,9 @@ export const CAKE_REASONS = {
   CAKE_IDENTITY_CONFLICT: { code: 'CONFLICT', message: 'Danh tính này đang thuộc một khách khác.', hint: 'Dùng Ghép nếu chắc là cùng một người.' },
   CAKE_MERGE_NO_PROOF: { code: 'VALIDATION_ERROR', message: 'Ghép hai khách cần bằng chứng (số điện thoại, email, mã số thuế hoặc người xác nhận).', hint: 'Không ghép chỉ vì trùng tên.' },
   CAKE_MERGE_SELF: { code: 'VALIDATION_ERROR', message: 'Không ghép một khách với chính nó.', hint: 'Chọn khách khác.' },
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: ai được ghi lên trục contact_id.
+  CAKE_SOURCE_INVALID: { code: 'VALIDATION_ERROR', message: 'Nguồn ghi sai khuôn.', hint: 'Dùng user:<mã>, apikey:<mã>, auto:<quy trình>@<phiên bản>…' },
+  CAKE_SOURCE_NOT_ALLOWED: { code: 'FORBIDDEN', message: 'Nguồn này không được làm việc đó.', hint: 'Nhờ người có quyền thao tác trên màn hình.' },
   CAKE_UNMERGE_EXPIRED: { code: 'CONFLICT', message: 'Đã quá hạn tách lại.', hint: 'Liên hệ quản trị nếu cần sửa.' },
   CAKE_TOUCH_VERSION_STALE: { code: 'CONFLICT', message: 'Sự việc này đã có phiên bản mới hơn.', hint: 'Không cần gửi lại.' },
   CAKE_SIGNATURE_INVALID: { code: 'UNAUTHORIZED', message: 'Chữ ký máy kết nối không hợp lệ hoặc lệch giờ.', hint: 'Kiểm đồng hồ máy chủ và khoá ký.' },
