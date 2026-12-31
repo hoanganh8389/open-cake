@@ -4,7 +4,8 @@
 //   một sự việc nguồn user:<actor> + MỘT dòng sổ kind=message direction=out (lượt chạm tính lúc nhân viên bấm gửi, không đợi kênh) + tin với
 //   external_message_id = khoá lệnh `cake:<touch_id>:send:1` và delivery = accepted ("đang gửi"). Khi Cell báo delivery.updated (hints.commandKey)
 //   submitTouchIn tìm lại đúng tin này, đổi trạng thái + gắn mã tin thật — KHÔNG thêm dòng sổ.
-import { KernelError } from './errors.js';
+import { lockConversation } from './locks.js';
+import { assertSource } from './source.js';
 import { refreshState } from './state.js';
 import type { ConversationRow, KernelDeps } from './types.js';
 
@@ -12,13 +13,15 @@ export type SendResult = { messageId: string; touchId: number; commandKey: strin
 
 export async function requestSend(deps: KernelDeps, input: { conversationId: string; text: string; operation?: 'send' | 'reply' | 'private_reply'; actor: string; userId: string | null }): Promise<SendResult> {
   const { repo, now, newId } = deps;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: actor là nguồn đã dựng sẵn.
+  assertSource(input.actor, 'send');
   return repo.tx(async () => {
-    const conv = await repo.getConversation(input.conversationId);
-    if (!conv) throw new KernelError('NOT_FOUND', 'Không tìm thấy hội thoại.');
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách của hội thoại trước khi ghi sổ và dựng lại trạng thái.
+    const conv = await lockConversation(repo, input.conversationId);
     const at = now();
     const messageId = newId('message');
     const op = input.operation ?? 'send';
-    const event = { eventId: newId('event'), source: `user:${input.actor}`, docKey: `${op}|${conv.conversationId}|${messageId}`, version: 1, type: 'message.requested', payload: { conversationId: conv.conversationId, messageId }, receivedAt: at, actor: input.actor };
+    const event = { eventId: newId('event'), source: input.actor, docKey: `${op}|${conv.conversationId}|${messageId}`, version: 1, type: 'message.requested', payload: { conversationId: conv.conversationId, messageId }, receivedAt: at, actor: input.actor };
     await repo.insertEvent(event);
     const row = await repo.appendLedger({ eventId: event.eventId, contactId: conv.contactId, conversationId: conv.conversationId, channelAccountId: conv.channelAccountId, channel: null,
       kind: conv.kind === 'comment_thread' ? 'comment' : 'message', direction: 'out', qty: 1, isReversal: false, reversesId: null, dims: { type: 'message.requested', by: input.actor }, at });

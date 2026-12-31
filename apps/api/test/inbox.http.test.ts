@@ -103,7 +103,15 @@ describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', (
     const raw = await app.inject({ method: 'POST', url: `/api/v1/contacts/${khoa.contactId}/merge`, payload: { intoContactId: huong.contactId, proof: { kind: 'name' } }, headers: { authorization: `Bearer ${token}` } });
     expect([raw.statusCode, raw.json().error.code]).toEqual([400, 'VALIDATION_ERROR']);
     const before = (await c.call(contactList, { sort: 'name', page: 1, pageSize: 50 })).meta?.total as number;
-    const m = await c.call(contactMerge, { contactId: khoa.contactId, intoContactId: huong.contactId, proof: { kind: 'human', userId: '7' } });
+    // [2027-01-01 02:44 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: khai "số điện thoại" mà không có sự việc trùng số ⇒ từ chối, không đổi gì; userId gửi kèm bị bỏ qua.
+    await expect(c.call(contactMerge, { contactId: khoa.contactId, intoContactId: huong.contactId, proof: { kind: 'phone' } })).rejects.toMatchObject({ reason: 'CAKE_MERGE_PROOF_UNVERIFIED' });
+    expect((await c.call(contactList, { sort: 'name', page: 1, pageSize: 50 })).meta?.total).toBe(before);
+    const m = await c.call(contactMerge, { contactId: khoa.contactId, intoContactId: huong.contactId, proof: { kind: 'human', userId: '999' } });
+    const { db } = await import('@bizcity/platform/db/client');
+    const row = await db.selectFrom('touch_ledger').select(['dims', 'event_id']).where('kind', '=', 'merge').orderBy('touch_id', 'desc').executeTakeFirstOrThrow();
+    const ev = await db.selectFrom('touch_events').select(['source', 'actor', 'payload']).where('event_id', '=', row.event_id).executeTakeFirstOrThrow();
+    expect([row.dims, ev.source, ev.actor]).toMatchObject([{ by: `user:${me}` }, `user:${me}`, `user:${me}`]);
+    expect(ev.payload).toMatchObject({ proof: { kind: 'human', userId: me } });
     expect(m.data.intoContactId).toBe(huong.contactId);
     expect((await c.call(contactList, { sort: 'name', page: 1, pageSize: 50 })).meta?.total).toBe(before - 1);
     expect((await c.call(contactGet, { contactId: huong.contactId })).data.identities.map((d) => d.channel).sort()).toEqual(['facebook_comment', 'facebook_page', 'zalo_personal']);

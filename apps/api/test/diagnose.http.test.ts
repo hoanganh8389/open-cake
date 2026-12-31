@@ -29,9 +29,9 @@ describe.skipIf(!url)('chẩn đoán dữ liệu thật SC-CAKE-2..5', () => {
   }, 90_000);
   afterAll(async () => { await app?.close(); });
 
-  it('dữ liệu do kernel ghi ⇒ cả bốn phép kiểm ĐẠT; cần quyền reports:read', async () => {
+  it('dữ liệu do kernel ghi ⇒ mọi phép kiểm ĐẠT; cần quyền reports:read', async () => {
     const r = await run();
-    expect(r.checks.map((c) => c.id)).toEqual(['SC-CAKE-2', 'SC-CAKE-3', 'SC-CAKE-4', 'SC-CAKE-5', 'SC-STOR-0']);
+    expect(r.checks.map((c) => c.id)).toEqual(['SC-CAKE-2', 'SC-CAKE-3', 'SC-CAKE-4', 'SC-CAKE-5', 'SC-CAKE-16', 'SC-STOR-0']);
     expect(r).toMatchObject({ ok: true });
     for (const c of r.checks) expect(c).toMatchObject({ ok: true, count: 0, sample: [] });
     expect((await app.inject({ method: 'GET', url: '/api/v1/system/diagnostics' })).statusCode).toBe(401);
@@ -46,8 +46,12 @@ describe.skipIf(!url)('chẩn đoán dữ liệu thật SC-CAKE-2..5', () => {
       WHERE a.is_reversal = false AND NOT EXISTS (SELECT 1 FROM touch_ledger z WHERE z.reverses_id = a.touch_id) ORDER BY a.touch_id LIMIT 1`);
     await q(`INSERT INTO touch_ledger (tenant_id, event_id, contact_id, kind, direction, qty, is_reversal, reverses_id, dims, at) VALUES (${pair!.tenant_id}, '${pair!.ev}', '${pair!.other}', 'message', 'in', -1, true, ${pair!.orig}, '{}', now())`);
 
+    // [2027-01-01 02:44 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: lần ghép cũ khai số mà không có sự việc trùng số ⇒ báo để người xem lại.
+    await q(`INSERT INTO touch_ledger (tenant_id, event_id, contact_id, kind, direction, qty, is_reversal, dims, at) VALUES (${base!.tenant_id}, '${base!.event_id}', '${base!.contact_id}', 'merge', 'none', 1, false, '{"proof":"phone"}', now())`);
+
     const r = await run();
     expect(r.ok).toBe(false);
+    expect(by(r, 'SC-CAKE-16')).toMatchObject({ ok: false, count: 1 });
     expect(by(r, 'SC-CAKE-4')).toMatchObject({ ok: false, count: 1 });
     expect(by(r, 'SC-CAKE-2')).toMatchObject({ ok: false, count: 1 });
     expect(by(r, 'SC-CAKE-2').sample[0]).toMatch(/^đảo khác khách: \d+$/);

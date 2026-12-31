@@ -36,11 +36,24 @@ export class PgCareRepo implements CareRepo {
       try { return await fn(); } finally { this.c = this.root; }
     });
   }
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: pg_advisory_xact_lock theo (đơn vị, khoá) — nhả khi commit / rollback.
+  async lock(key: string, mode: 'shared' | 'exclusive' = 'exclusive') {
+    if (!this.c.isTransaction) throw new Error('CareRepo.lock phải gọi trong tx()');
+    const name = `cake:${this.tenantId}:${key}`;
+    await (mode === 'shared'
+      ? sql`SELECT pg_advisory_xact_lock_shared(hashtextextended(${name}, 0))`
+      : sql`SELECT pg_advisory_xact_lock(hashtextextended(${name}, 0))`).execute(this.c);
+  }
   private t<Q extends { where: (...a: any[]) => Q }>(q: Q): Q { return q.where('tenant_id', '=', this.tenantId); } // eslint-disable-line @typescript-eslint/no-explicit-any
 
   // một cửa
   async findEvent(source: string, docKey: string) {
     const r = await this.t(this.c.selectFrom('touch_events').selectAll()).where('source', '=', source).where('doc_key', '=', docKey).executeTakeFirst();
+    return r ? toEvent(r) : undefined;
+  }
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: đọc theo mã sự việc.
+  async getEvent(id: string) {
+    const r = await this.t(this.c.selectFrom('touch_events').selectAll()).where('event_id', '=', id).executeTakeFirst();
     return r ? toEvent(r) : undefined;
   }
   async insertEvent(e: EventRow) {

@@ -62,6 +62,15 @@ export const ProofSchema = z.object({
 });
 export type Proof = z.infer<typeof ProofSchema>;
 
+// [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: bằng chứng NGƯỜI GỌI được khai khi ghép. Người xác nhận lấy từ phiên: userId (bản web cũ còn gửi) bị bỏ qua.
+export const MergeProofSchema = z.object({
+  kind: z.enum(PROOF_KINDS),
+  eventId: z.string().max(40).optional(),
+  note: z.string().max(500).optional(),
+  userId: z.string().optional(),
+});
+export type MergeProof = z.infer<typeof MergeProofSchema>;
+
 // [2026-12-07 12:30 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — zod 4.6.7 cùng lõi 0.8: zod 4 không bọc refine (không còn .innerType()) ⇒ tách phần đối tượng để touch.ts .omit được.
 export const IdentityKeyBaseSchema = z.object({
   channel: ChannelSchema,

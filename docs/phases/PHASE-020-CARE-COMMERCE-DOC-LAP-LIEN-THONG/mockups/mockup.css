@@ -1,0 +1,45 @@
+/* [2027-01-01 02:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-301: token chép từ @bizcity/web-shell/ui-kit (bộ "Sáng"); phần chat là của Cake, chỉ đọc var(). */
+:root{--background:#e9edf4;--card:#fff;--muted:#e7ecf2;--accent:#dee6ef;--border:#c9d1de;--foreground:#1c273b;--muted-fg:#5a6574;--subtle:#838c9b;
+--primary:#235da7;--primary-soft:#dce5f1;--success:#1e8a52;--success-soft:#e5f5ec;--warning:#a86a00;--warning-soft:#fdf3dc;--danger:#c0392b;--danger-soft:#fbe9e7;
+--radius:12px;--radius-sm:8px;--control:44px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 Manrope,"Segoe UI",Roboto,sans-serif;background:var(--background);color:var(--foreground)}
+button,input,select,textarea{font:inherit;color:inherit}
+.review{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:8px 12px;background:#1c2b45;color:#fff;font-size:13px}
+.review select{color:var(--foreground)}
+.only-phone{display:none}.is-phone .only-phone{display:inline}
+.app{position:relative;display:grid;grid-template-columns:84px 320px 1fr 320px;grid-template-rows:auto 1fr;height:calc(100vh - 48px);min-height:620px;overflow:hidden;background:var(--card)}
+.app.wide{grid-template-columns:84px 1fr}
+.banner{grid-column:1/-1;padding:8px 16px;background:var(--warning-soft);color:var(--warning);font-weight:600}
+.nav{grid-row:2;background:var(--muted);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:4px;padding:8px 4px;font-size:12px;text-align:center}
+.nav a{padding:10px 2px;border-radius:var(--radius-sm);color:var(--muted-fg);text-decoration:none}.nav a.on{background:var(--primary);color:#fff}.nav .end{margin-top:auto}
+.col{grid-row:2;min-height:0;overflow:auto;border-right:1px solid var(--border);display:flex;flex-direction:column}
+.pad{padding:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1;min-width:0}
+.tabs{display:flex;border-bottom:1px solid var(--border)}.tabs span{flex:1;text-align:center;padding:10px 2px;font-size:13px;cursor:pointer}.tabs span.on{color:var(--primary);border-bottom:3px solid var(--primary);font-weight:700}
+.item{padding:10px 12px;border-bottom:1px solid var(--muted);cursor:pointer}.item.on{background:var(--primary-soft)}
+.sub{color:var(--muted-fg);font-size:13px}.tiny{color:var(--subtle);font-size:12px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:var(--accent)}.tag.ok{background:var(--success-soft);color:var(--success)}.tag.warn{background:var(--warning-soft);color:var(--warning)}.tag.bad{background:var(--danger-soft);color:var(--danger)}
+.btn{min-height:var(--control);padding:0 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--card);cursor:pointer}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}.btn:disabled{opacity:.5;cursor:not-allowed}
+.msgs{flex:1;overflow:auto;padding:12px;background:var(--background);display:flex;flex-direction:column;gap:8px}
+.bub{max-width:75%;padding:8px 12px;border-radius:var(--radius);background:var(--card)}.bub.out{align-self:flex-end;background:var(--primary-soft)}.bub.note{align-self:flex-end;background:var(--warning-soft);border:1px dashed var(--warning)}
+.card{border:1px solid var(--border);border-radius:var(--radius);background:var(--card);padding:10px 12px}.card.suggest{border-color:var(--primary);max-width:85%}
+.composer{border-top:1px solid var(--border);padding:8px 12px}.composer.note{background:var(--warning-soft)}
+.seg button{border:1px solid var(--border);background:var(--card);padding:6px 12px;cursor:pointer}.seg button.on{background:var(--foreground);color:#fff}
+textarea,input[type=text],input[type=date],.field select{width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;background:var(--card)}
+details{border-bottom:1px solid var(--border);padding:8px 12px}summary{cursor:pointer;font-weight:700}
+.skel{height:56px;margin:8px 12px;border-radius:var(--radius-sm);background:linear-gradient(90deg,var(--muted),var(--accent),var(--muted))}
+.state{margin:12px;padding:14px;border:1px dashed var(--border);border-radius:var(--radius);text-align:center}.state.bad{border-color:var(--danger);background:var(--danger-soft)}
+.overlay{position:absolute;inset:0;background:rgba(28,43,69,.28);display:flex;justify-content:flex-end}
+.sheet{width:420px;max-width:100%;height:100%;background:var(--card);display:flex;flex-direction:column}
+.sheet>h2{font-size:17px;margin:0;padding:14px 16px;border-bottom:1px solid var(--border)}.sheet .body{flex:1;overflow:auto;padding:12px 16px;display:grid;gap:10px;align-content:start}.sheet footer{border-top:1px solid var(--border);padding:10px 16px;display:flex;gap:8px;justify-content:flex-end}
+.field{display:grid;gap:4px;font-size:13px;color:var(--muted-fg)}.err{background:var(--danger-soft);color:var(--danger);padding:10px;border-radius:var(--radius-sm)}
+.page{grid-row:2;overflow:auto;padding:16px}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}.nums b{font-size:20px;display:block}
+table{width:100%;border-collapse:collapse;background:var(--card);margin:8px 0}td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left;font-size:14px}
+.back{display:none}
+/* điện thoại: một cột, ba tầng list -> conv -> 360 */
+.is-phone .app{width:390px;max-width:100%;margin:8px auto;height:760px;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;border:1px solid var(--border);border-radius:24px}
+.is-phone .nav{grid-row:3;flex-direction:row;justify-content:space-around;border-top:1px solid var(--border)}.is-phone .nav .end{margin:0}
+.is-phone .col,.is-phone .page{grid-row:2;grid-column:1;display:none;border:0}.is-phone .page{display:block}
+.is-phone[data-tier=list] .c-list,.is-phone[data-tier=conv] .c-chat,.is-phone[data-tier="360"] .c-360{display:flex}
+.is-phone .back{display:inline-block}.is-phone .sheet{width:100%}.is-phone .sheet footer .btn.primary{flex:1}.is-phone .overlay{z-index:2}
+.is-phone table,.is-phone tbody,.is-phone tr,.is-phone td{display:block}.is-phone th{display:none}
