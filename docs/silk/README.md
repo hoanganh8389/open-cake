@@ -5,3 +5,13 @@
 Mỗi năng lực nghiệp vụ đáng giữ là một tệp `<nhóm.tên>.silk.md`; agent tự tạo và sửa theo luật trong `AGENTS.md`. Chưa có nghiệp vụ thật thì để trống, không tạo sợi mẫu.
 
 Khuôn: [TEMPLATE.silk.md](https://github.com/hoanganh8389/bizcity-platform/blob/main/templates/silk-thread/TEMPLATE.silk.md) · chuẩn: [bizcity_silk_thread@1](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/standard/BIZCITY-SILK-THREAD-v1.md). `index.json` do máy sinh, không sửa tay.
+
+<!-- [2026-12-31 11:56 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST — khối số liệu Silk chuyển từ README gốc sang đây -->
+
+<!-- bizcity:silk-value:start -->
+## Nghiệp vụ và Silk Thread
+
+Chưa có Silk Thread nào và chưa kiểm kê nghiệp vụ: số nghiệp vụ là UNKNOWN, không phải 0.
+
+**Hiệu quả:** chưa đo. Không suy ra tiết kiệm token hay chi phí từ số sợi.
+<!-- bizcity:silk-value:end -->
