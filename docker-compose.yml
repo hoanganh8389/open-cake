@@ -84,6 +84,16 @@ services:
     restart: unless-stopped
     logging: *log
 
+  # [2027-01-01 02:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-540/541/542: sao lưu hằng ngày (CSDL + tệp + phiên kênh), giữ 14 bộ, diễn tập khôi phục hằng tuần (docs/ops/SAO-LUU-KHOI-PHUC.md).
+  backup:
+    build: { context: ., dockerfile: docker/api.Dockerfile, target: backup }
+    image: open-cake-backup:0.1.0
+    environment: { <<: *dbenv, CAKE_SECRET_KEY: "${CAKE_SECRET_KEY:-}", CONNECTOR_ENCRYPTION_KEY: "${CONNECTOR_ENCRYPTION_KEY:-}", DATA_DIR: /app/data, STORAGE_DRIVER: "${STORAGE_DRIVER:-local}", STORAGE_S3_ENDPOINT: "${STORAGE_S3_ENDPOINT:-}", STORAGE_S3_BUCKET: "${STORAGE_S3_BUCKET:-}", STORAGE_S3_ACCESS_KEY: "${STORAGE_S3_ACCESS_KEY:-}", STORAGE_S3_SECRET_KEY: "${STORAGE_S3_SECRET_KEY:-}", CAKE_BACKUP_KEEP: "${CAKE_BACKUP_KEEP:-14}" }
+    volumes: ["${CAKE_BACKUP_DIR:-cake-backups}:/backups", cake-files:/app/data, cake-connector-data:/connector]
+    depends_on: { db-migrate: { condition: service_completed_successfully } }
+    restart: unless-stopped
+    logging: *log
+
   web:
     build: { context: ., dockerfile: docker/web.Dockerfile }
     image: open-cake-web:0.1.0
@@ -98,3 +108,4 @@ volumes:
   cake-files:
   cake-link:
   cake-connector-data:
+  cake-backups:

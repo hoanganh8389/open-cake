@@ -12,7 +12,7 @@
 | `web` | `docker/web.Dockerfile` (nginx:1.27-alpine) | `${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8110}:80`; proxy `/api/`, `/mcp`, `/ingress/`, `/_sites/`, `/metrics` (chặn ngoài) → `api:4200`; cho phép nhúng iframe wp-admin theo `FRAME_ANCESTORS` |
 | `redis` | `redis:7-alpine`, **profile `redis`** | `docker compose --profile redis up -d` |
 
-Compose project `cake` (khác `ketoan`, `zalo-hub`); log json-file 10m × 3; volume `appdata`, `logs` (`LOG_HOST_DIR`). Giám sát: `infrastructure/monitoring/docker-compose.monitoring.yml`; sao lưu: `infrastructure/backup/docker-compose.pitr.yml`.
+Compose project `cake` (khác `ketoan`, `zalo-hub`); log json-file 10m × 3; volume `appdata`, `logs` (`LOG_HOST_DIR`). Giám sát: `infrastructure/monitoring/docker-compose.monitoring.yml`; sao lưu: dịch vụ `backup` trong `docker-compose.yml` ([sổ tay](../ops/SAO-LUU-KHOI-PHUC.md)). <!-- [2027-01-01 02:56 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-540: bỏ tên tệp PITR không tồn tại; chưa có PITR. -->
 
 ## 2. Biến môi trường (`.env.example`, mỗi biến có mặc định an toàn)
 
