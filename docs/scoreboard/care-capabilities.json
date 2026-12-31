@@ -330,7 +330,7 @@
   {"id":"F10-02","axis":"tu-dong-van-hanh","title":"Sao lưu tệp đính kèm cùng mốc","modes":["S0"],"golden":["G19"],"evidence":{"40":[{"file":"apps/api/test/backup-set.test.ts","case":"chụp CSDL SQLite đang mở"}]}},
   {"id":"F10-03","axis":"tu-dong-van-hanh","title":"Kiểm khoá mã hoá còn đúng","modes":["S0"],"golden":["G19"],"evidence":{"40":[{"file":"apps/api/test/backup-set.test.ts","case":"đúng khoá ⇒ null"},{"file":"apps/api/test/backup-set.test.ts","case":"CONNECTOR_ENCRYPTION_KEY đặt tay phải khớp"}]}},
   {"id":"F10-04","axis":"tu-dong-van-hanh","title":"Mã hoá bản sao trước khi rời máy","modes":["S0"]},
-  {"id":"F10-05","axis":"tu-dong-van-hanh","title":"Diễn tập khôi phục và đối soát nghiệp vụ","modes":["S0"],"golden":["G19"]},
+  {"id":"F10-05","axis":"tu-dong-van-hanh","title":"Diễn tập khôi phục và đối soát nghiệp vụ","modes":["S0"],"golden":["G19"],"evidence":{"60":[{"file":"apps/api/test/restore.pg.test.ts","case":"dữ liệu lành ⇒ không FAIL"},{"file":"apps/api/test/restore.pg.test.ts","case":"lệnh đang chờ trong bản sao"}]}},
   {"id":"F10-06","axis":"tu-dong-van-hanh","title":"Dựng lại trên máy mới","modes":["S0"],"golden":["G19"]},
   {"id":"F10-07","axis":"tu-dong-van-hanh","title":"Lưu tệp ở đĩa hoặc bucket S3","modes":["S0"],"evidence":{"40":[{"file":"apps/api/test/storage.test.ts","case":"khoá theo chuẩn; ghi / đọc / head / xoá"}]}},
   {"id":"F10-08","axis":"tu-dong-van-hanh","title":"Tải lên / tải về có kiểm quyền, chống trùng","modes":["S0"],"evidence":{"60":[{"file":"apps/api/test/files.http.test.ts","case":"tải ảnh lên"},{"file":"apps/api/test/files.http.test.ts","case":"tải về trong app"}]}},
