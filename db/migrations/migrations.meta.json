@@ -60,6 +60,12 @@
       "since": "0.2.0",
       "reversible": false,
       "sha256": "d44d5133fd92f632610e4d5c2a2e14dd6032dfe5cd4ef02c5d2892ce538f25fd"
+    },
+    {
+      "file": "0111_rls_theo_loi.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "5698ffb6bfb76d3f6fcfbab900d4d6cc21e41c9388c67c33c947b409792954d6"
     }
   ]
 }
