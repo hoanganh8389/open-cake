@@ -1,6 +1,6 @@
 {
   "schema": "bizcity_task_board@1",
-  "generated": "2026-12-14T16:09:48.855Z",
+  "generated": "2026-12-31T18:34:56.114Z",
   "phases": [
     {
       "name": "PHASE-001-KIEN-TRUC-TRUC-CONTACT-ID",
@@ -1048,6 +1048,1231 @@
           "text": "cake",
           "file": "docs/phases/PHASE-019-TACH-OPEN-CORE/CHECKLIST.md",
           "line": 17
+        }
+      ]
+    },
+    {
+      "name": "PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG",
+      "path": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG",
+      "status": "Chưa làm",
+      "items": [
+        {
+          "id": "S020-301",
+          "group": "Chưa làm",
+          "text": "Mockup HTML năm vùng: 4 tab danh sách, khung chat, thẻ gợi ý lưu, hồ sơ 360, 6 sheet, đơn ở mọi mốc, Cuối ngày, Kết nối Kế toán, 6 trạng thái, điện thoại",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 12
+        },
+        {
+          "id": "S020-302",
+          "group": "Chưa làm",
+          "text": "Quan sát 3–5 người trực chat, đếm lại T1–T20",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 13
+        },
+        {
+          "id": "S020-427",
+          "group": "Chưa làm",
+          "text": "Đổi hội thoại là đổi trạng thái màn; máy chủ từ chối đổi khách của đơn có sẵn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 19
+        },
+        {
+          "id": "S020-005",
+          "group": "Chưa làm",
+          "text": "Ghép theo bằng chứng thật: máy chủ chỉ nhận số, email khi có sự việc identity.conflict của cặp khách (trước S020-006 chưa có sự việc này, nên mọi lần ghép tay là human); người xác nhận lấy từ phiên; giữ proof gốc của danh tính; báo cáo lần ghép cũ đáng ngờ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 20
+        },
+        {
+          "id": "S020-002",
+          "group": "Chưa làm",
+          "text": "Khoá theo doc_key và theo khách",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 21
+        },
+        {
+          "id": "S020-001",
+          "group": "Chưa làm",
+          "text": "recordRefTouch; ngữ pháp nguồn §6.8, hết user:user:; kiểm nguồn được ghi loại nào",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 22
+        },
+        {
+          "id": "S020-205",
+          "group": "Chưa làm",
+          "text": "Cổng từ chối tệp khi chưa gửi được",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 23
+        },
+        {
+          "id": "S020-206",
+          "group": "Chưa làm",
+          "text": "Báo đúng unknown, giữ khoá khi mơ hồ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 24
+        },
+        {
+          "id": "S020-214",
+          "group": "Chưa làm",
+          "text": "Không bỏ tin khi tài khoản chưa đăng ký xong",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 25
+        },
+        {
+          "id": "S020-101",
+          "group": "Chưa làm",
+          "text": "Test chạy dưới vai ứng dụng; bộ dựng RLS đóng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 26
+        },
+        {
+          "id": "S020-102",
+          "group": "Chưa làm",
+          "text": "Gắn đơn vị khi đăng nhập",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 27
+        },
+        {
+          "id": "S020-103",
+          "group": "Chưa làm",
+          "text": "Gắn đơn vị ở cổng máy kết nối, cấp khoá nối, gieo dữ liệu",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 28
+        },
+        {
+          "id": "S020-104",
+          "group": "Chưa làm",
+          "text": "Gỡ hàm RLS khỏi 0101",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 29
+        },
+        {
+          "id": "S020-237",
+          "group": "Chưa làm",
+          "text": "Dùng hàm ký, băm, cách ly, kho bí mật của lõi. Làm trước khi gỡ đường Open POS",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 30
+        },
+        {
+          "id": "S020-401",
+          "group": "Chưa làm",
+          "text": "Chép chi nhánh, đóng yêu cầu dở, màn liệt kê",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 31
+        },
+        {
+          "id": "S020-402",
+          "group": "Chưa làm",
+          "text": "Gỡ mã theo bảng §4.9, không xoá bảng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 32
+        },
+        {
+          "id": "S020-404",
+          "group": "Chưa làm",
+          "text": "Cập nhật tài liệu và trạng thái PHASE-010",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 33
+        },
+        {
+          "id": "S020-105",
+          "group": "Chưa làm",
+          "text": "Lên lõi 0.9.18, khai phạm vi hệ thống",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 39
+        },
+        {
+          "id": "S020-106",
+          "group": "Chưa làm",
+          "text": "Diễn tập nâng cấp và lùi",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 40
+        },
+        {
+          "id": "S020-107",
+          "group": "Chưa làm",
+          "text": "Đăng nhập bằng email và mật khẩu, tạo chủ đầu tiên",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 41
+        },
+        {
+          "id": "S020-110",
+          "group": "Chưa làm",
+          "text": "Đường phát outbox",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 42
+        },
+        {
+          "id": "S020-111",
+          "group": "Chưa làm",
+          "text": "Chuyển bí mật sang kho của lõi",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 43
+        },
+        {
+          "id": "S020-112",
+          "group": "Chưa làm",
+          "text": "Quét sai đơn vị và sai quyền trên mọi action",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 44
+        },
+        {
+          "id": "S020-116",
+          "group": "Chưa làm",
+          "text": "Chốt danh sách action chưa làm",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 45
+        },
+        {
+          "id": "S020-403",
+          "group": "Chưa làm",
+          "text": "Bỏ pos_links, cột gửi, chỉ mục",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 46
+        },
+        {
+          "id": "S020-003",
+          "group": "Chưa làm",
+          "text": "Trigger cho contacts, touch_events, contact_identities; tách không xoá dòng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 47
+        },
+        {
+          "id": "S020-025",
+          "group": "Chưa làm",
+          "text": "Chuỗi ghép nhiều chặng, thứ tự tách, khách của tin nhóm, gợi ý có lý do",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 48
+        },
+        {
+          "id": "S020-429",
+          "group": "Chưa làm",
+          "text": "Đơn, công nợ gồm khách đã ghép",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 49
+        },
+        {
+          "id": "S020-004",
+          "group": "Chưa làm",
+          "text": "normalizeIdentity cho số, email, MST theo dạng của trụ; dùng ở mọi cửa; nhánh tax_code",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 50
+        },
+        {
+          "id": "S020-006",
+          "group": "Chưa làm",
+          "text": "contact_facts, recordFacts, confirmIdentity, hai action; nền cho S020-309, 320, 321, 323 của L3",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 51
+        },
+        {
+          "id": "S020-228",
+          "group": "Chưa làm",
+          "text": "Chống lặp không phụ thuộc đường nối",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 52
+        },
+        {
+          "id": "S020-014",
+          "group": "Chưa làm",
+          "text": "SC-CAKE-9…16, lệnh dựng lại, cách sửa, phiên bản kernel",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 53
+        },
+        {
+          "id": "S020-540",
+          "group": "Chưa làm",
+          "text": "Dịch vụ compose sao lưu CSDL hằng ngày",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 54
+        },
+        {
+          "id": "S020-541",
+          "group": "Chưa làm",
+          "text": "Sao lưu tệp và dấu khoá",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 55
+        },
+        {
+          "id": "S020-542",
+          "group": "Chưa làm",
+          "text": "Móc kiểm nghiệp vụ, diễn tập, sổ tay máy mới",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 56
+        },
+        {
+          "id": "S020-550",
+          "group": "Chưa làm",
+          "text": "Tệp năng lực máy đọc + script tính mức",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 57
+        },
+        {
+          "id": "S020-551",
+          "group": "Chưa làm",
+          "text": "Báo cáo ngày: thay đổi, hồi quy, S0–S2, cổng P0",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 58
+        },
+        {
+          "id": "S020-303",
+          "group": "Chưa làm",
+          "text": "Giữ nháp theo hội thoại; mất mạng; nút Nhắn tin mở đúng hội thoại; hồ sơ và sheet lên URL",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 59
+        },
+        {
+          "id": "S020-201",
+          "group": "Chưa làm",
+          "text": "Hợp đồng kênh 0.3",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 65
+        },
+        {
+          "id": "S020-202",
+          "group": "Chưa làm",
+          "text": "Kernel lưu tệp đính kèm, điền lại tin cũ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 66
+        },
+        {
+          "id": "S020-203",
+          "group": "Chưa làm",
+          "text": "Tải tệp của kênh về kho của Cake",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 67
+        },
+        {
+          "id": "S020-204",
+          "group": "Chưa làm",
+          "text": "Khung chat: xem ảnh, tải tệp, khay đính kèm (phần còn lại của S007-3)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 68
+        },
+        {
+          "id": "S020-207",
+          "group": "Chưa làm",
+          "text": "Cổng gửi ảnh, tệp; dùng threadKind; phát video, thoại vào",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 69
+        },
+        {
+          "id": "S020-208",
+          "group": "Chưa làm",
+          "text": "Cổng phát account.status kèm năng lực",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 70
+        },
+        {
+          "id": "S020-209",
+          "group": "Chưa làm",
+          "text": "Cake áp trạng thái, báo người trực, đăng nhập lại tại chỗ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 71
+        },
+        {
+          "id": "S020-210",
+          "group": "Chưa làm",
+          "text": "Chặn và hiện nút theo năng lực",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 72
+        },
+        {
+          "id": "S020-211",
+          "group": "Chưa làm",
+          "text": "Gửi ngoài giao dịch bằng bộ giao của lõi",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 73
+        },
+        {
+          "id": "S020-213",
+          "group": "Chưa làm",
+          "text": "Cổng trả lời command.status, dọn khoá treo",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 74
+        },
+        {
+          "id": "S020-212",
+          "group": "Chưa làm",
+          "text": "Vòng dọn accepted quá hạn; hỏi trước khi gửi lại tin \"chưa rõ\"",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 75
+        },
+        {
+          "id": "S020-238",
+          "group": "Chưa làm",
+          "text": "Mã kênh bán: đặt theo tài khoản, chụp vào đơn, chọn tay khi không có hội thoại",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 76
+        },
+        {
+          "id": "S020-304",
+          "group": "Chưa làm",
+          "text": "Danh sách: tìm không dấu và theo số, chờ lâu nhất trước, đọc theo người, ghim, nhiều tài khoản, lọc trước khi phân trang (tách 2 PR: truy vấn, rồi màn)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 77
+        },
+        {
+          "id": "S020-309",
+          "group": "Chưa làm",
+          "text": "Nhận dạng và lưu số, địa chỉ, hồ sơ từ tin",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 78
+        },
+        {
+          "id": "S020-311",
+          "group": "Chưa làm",
+          "text": "Ghi chú nội bộ + nhắc tên",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 79
+        },
+        {
+          "id": "S020-318",
+          "group": "Chưa làm",
+          "text": "Mọi màn đọc nhãn từ cake.label; rồi làm NỢ-007-1",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 80
+        },
+        {
+          "id": "S020-410",
+          "group": "Chưa làm",
+          "text": "Hàm thuần nextOrderStatus, allowed[], vectors",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 81
+        },
+        {
+          "id": "S020-411",
+          "group": "Chưa làm",
+          "text": "Bảng, bốn loại chứng từ phản chiếu",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 82
+        },
+        {
+          "id": "S020-412",
+          "group": "Chưa làm",
+          "text": "Dòng hàng đủ khuôn, tách thuế; đề nghị priceLine cho lõi",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 83
+        },
+        {
+          "id": "S020-413",
+          "group": "Chưa làm",
+          "text": "Lưu, chốt, bàn giao, giao, huỷ; mã kênh; dấu chạm; phát sự kiện",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 84
+        },
+        {
+          "id": "S020-414",
+          "group": "Chưa làm",
+          "text": "Phiếu thu, COD, lời khách báo, phí giao",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 85
+        },
+        {
+          "id": "S020-415",
+          "group": "Chưa làm",
+          "text": "Phiếu trả, giao hỏng, hoàn tiền",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 86
+        },
+        {
+          "id": "S020-416",
+          "group": "Chưa làm",
+          "text": "Nháp ở máy chủ, điền sẵn, lập lại từ đơn cũ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 87
+        },
+        {
+          "id": "S020-417",
+          "group": "Chưa làm",
+          "text": "[L4](40-LANE-4-BAN-HANG-CHUNG-TU.md)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 88
+        },
+        {
+          "id": "S020-418",
+          "group": "Chưa làm",
+          "text": "Báo giá thành đơn, liên kết source",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 89
+        },
+        {
+          "id": "S020-419",
+          "group": "Chưa làm",
+          "text": "Đọc vòng đời cho Contact 360",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 90
+        },
+        {
+          "id": "S020-310",
+          "group": "Chưa làm",
+          "text": "Sheet đơn điền sẵn từ hồ sơ, nút chính là Chốt đơn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 91
+        },
+        {
+          "id": "S020-326",
+          "group": "Chưa làm",
+          "text": "Dòng đơn trong chat: giao, thu tiền, trả hàng, huỷ, dấu Kế toán",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 92
+        },
+        {
+          "id": "S020-118",
+          "group": "Chưa làm",
+          "text": "Mở cài đặt và chuông báo của lõi cho các lane",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 93
+        },
+        {
+          "id": "S020-119",
+          "group": "Chưa làm",
+          "text": "Đề nghị lõi máy nộp chứng từ: chữ ký, danh sách tệp tách, bộ ca kiểm",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 99
+        },
+        {
+          "id": "S020-530",
+          "group": "Chưa làm",
+          "text": "Gửi các đề xuất ở §4.10",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 100
+        },
+        {
+          "id": "S020-430",
+          "group": "Chưa làm",
+          "text": "ADR mới, sửa canon",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 101
+        },
+        {
+          "id": "S020-021",
+          "group": "Chưa làm",
+          "text": "ADR và hợp đồng khung khách §6.9; sửa câu \"CRM không gửi đơn bán\" (chung với L4)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 102
+        },
+        {
+          "id": "S020-431",
+          "group": "Chưa làm",
+          "text": "Sửa hợp đồng nguồn bán (kênh, ngày, luật giữ), tài liệu 06, STORE-DAY §7",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 103
+        },
+        {
+          "id": "S020-432",
+          "group": "Chưa làm",
+          "text": "Sửa ORDER-FLOW và schema",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 104
+        },
+        {
+          "id": "S020-433",
+          "group": "Chưa làm",
+          "text": "KT-1, -2, -3, -8: phạm vi theo nguồn, loại, luật giữ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 105
+        },
+        {
+          "id": "S020-022",
+          "group": "Chưa làm",
+          "text": "decidePartner + phát hiện IN-MD-006…009, chung cho tiền kiểm và cửa nạp; chứng từ chỉ điền chỗ trống",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 106
+        },
+        {
+          "id": "S020-434",
+          "group": "Chưa làm",
+          "text": "KT-4, -5: nhiều cổng nguồn, ô trung tính",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 107
+        },
+        {
+          "id": "S020-023",
+          "group": "Chưa làm",
+          "text": "Giữ KH-HOLD, màn chọn khách, nhớ lựa chọn, chặn đóng ngày, báo về nguồn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 108
+        },
+        {
+          "id": "S020-435",
+          "group": "Chưa làm",
+          "text": "KT-6: nhận bảng kê",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 109
+        },
+        {
+          "id": "S020-436",
+          "group": "Chưa làm",
+          "text": "KT-7: BH31 lọc Nguồn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 110
+        },
+        {
+          "id": "S020-120",
+          "group": "Chưa làm",
+          "text": "Gói rời ledger-delivery: hàng đợi, máy trạng thái, gọi API, huỷ, gửi lại",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 116
+        },
+        {
+          "id": "S020-121",
+          "group": "Chưa làm",
+          "text": "Đối soát ngày của nguồn CRM",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 117
+        },
+        {
+          "id": "S020-008",
+          "group": "Chưa làm",
+          "text": "Chuyển contact_links sang entityLinks",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 118
+        },
+        {
+          "id": "S020-009",
+          "group": "Chưa làm",
+          "text": "Handler lookup, resolve, link",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 119
+        },
+        {
+          "id": "S020-011",
+          "group": "Chưa làm",
+          "text": "Hợp đồng đọc 360, view bizcity_read, chuyển hướng khách đã ghép, con trỏ, docRef, che trường",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 120
+        },
+        {
+          "id": "S020-013",
+          "group": "Chưa làm",
+          "text": "Khối công nợ theo khuôn mới, nhiều mã đối tượng (bổ sung S010-3)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 121
+        },
+        {
+          "id": "S020-024",
+          "group": "Chưa làm",
+          "text": "Hai nguồn gửi cùng extra.customer",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 122
+        },
+        {
+          "id": "S020-440",
+          "group": "Chưa làm",
+          "text": "decideLedgerSubmit và vectors",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 123
+        },
+        {
+          "id": "S020-441",
+          "group": "Chưa làm",
+          "text": "Đổi ba loại chứng từ, kiểm trước khi gửi",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 124
+        },
+        {
+          "id": "S020-442",
+          "group": "Chưa làm",
+          "text": "Kết nối theo đơn vị, mốc cắt chuyển, thay khoá môi trường",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 125
+        },
+        {
+          "id": "S020-443",
+          "group": "Chưa làm",
+          "text": "Nối sự kiện đơn vào hàng gửi; sửa, trả, huỷ sau khi nộp",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 126
+        },
+        {
+          "id": "S020-444",
+          "group": "Chưa làm",
+          "text": "Chụp khối khách (mã, basis) vào đơn lúc chốt; hiện trạng thái KH-HOLD",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 127
+        },
+        {
+          "id": "S020-445",
+          "group": "Chưa làm",
+          "text": "Tồn từ đường có thật, trừ phần chưa ghi sổ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 128
+        },
+        {
+          "id": "S020-329",
+          "group": "Chưa làm",
+          "text": "Màn Kết nối Kế toán thay PosLinkSettings.tsx; bỏ chữ \"cửa hàng\" theo nghĩa Open POS ở web, i18n và bản giả lập",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 129
+        },
+        {
+          "id": "S020-328",
+          "group": "Chưa làm",
+          "text": "Khối đơn 360 gộp hai nguồn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 130
+        },
+        {
+          "id": "S020-327",
+          "group": "Chưa làm",
+          "text": "Màn Cuối ngày cho người bán và trưởng ca",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 131
+        },
+        {
+          "id": "S020-515",
+          "group": "Chưa làm",
+          "text": "Doanh số theo ngày, kênh, nhân viên, mặt hàng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 132
+        },
+        {
+          "id": "S020-516",
+          "group": "Chưa làm",
+          "text": "Báo cáo cuối ngày, tiền thu theo kênh × hình thức",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 133
+        },
+        {
+          "id": "S020-517",
+          "group": "Chưa làm",
+          "text": "Khoá bảng kê có phiên bản, gửi Kế toán",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 134
+        },
+        {
+          "id": "S020-518",
+          "group": "Chưa làm",
+          "text": "Màn đối soát CRM ↔ Kế toán, nhắc cuối ngày",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 135
+        },
+        {
+          "id": "S020-012",
+          "group": "Chưa làm",
+          "text": "Khối mua hàng: quyền đọc hẹp ở Kiot, đầu đọc ở Cake",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 136
+        },
+        {
+          "id": "S020-018",
+          "group": "Chưa làm",
+          "text": "ADR \"chủ trục khách khi nối nhiều app\"",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 137
+        },
+        {
+          "id": "S020-446",
+          "group": "Chưa làm",
+          "text": "E2E CRM thật + Kế toán thật, có đóng ngày",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 138
+        },
+        {
+          "id": "S020-447",
+          "group": "Chưa làm",
+          "text": "S2: CRM và Kiot song song",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 139
+        },
+        {
+          "id": "S020-019",
+          "group": "Chưa làm",
+          "text": "Chuỗi vàng SC-SPINE-6 bản mới: khách → mã đối tượng → đơn CRM → chứng từ ở Kế toán → đóng ngày → bút toán → công nợ ở 360; chạy kèm một đơn Kiot của cùng khách",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 140
+        },
+        {
+          "id": "S020-305",
+          "group": "Chưa làm",
+          "text": "PR lõi: createTask, updateTask, closeTask, registerTaskOwner",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 146
+        },
+        {
+          "id": "S020-306",
+          "group": "Chưa làm",
+          "text": "Hợp đồng việc: hàm thuần, 25 ca chuyển, vector; chạy thử gọi handler việc của lõi trong giao dịch Cake",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 147
+        },
+        {
+          "id": "S020-307",
+          "group": "Chưa làm",
+          "text": "Bảng care_tasks, action, sheet hẹn / xong việc, dải việc kế tiếp, tab Đến hạn; ngưng nhân viên thì trả việc (tách PR API và PR màn)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 148
+        },
+        {
+          "id": "S020-308",
+          "group": "Chưa làm",
+          "text": "SLA trả lời, vòng nhắc hạn, chuông báo",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 149
+        },
+        {
+          "id": "S020-312",
+          "group": "Chưa làm",
+          "text": "Nút giao hội thoại; kiểm người nhận còn hoạt động và thấy được kênh",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 150
+        },
+        {
+          "id": "S020-313",
+          "group": "Chưa làm",
+          "text": "[L3](30-LANE-3-CHAM-SOC-KHACH.md)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 151
+        },
+        {
+          "id": "S020-314",
+          "group": "Chưa làm",
+          "text": "Chống trả lời trùng + ai đang soạn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 152
+        },
+        {
+          "id": "S020-315",
+          "group": "Chưa làm",
+          "text": "Tin mẫu /mã có biến",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 153
+        },
+        {
+          "id": "S020-316",
+          "group": "Chưa làm",
+          "text": "Bố cục điện thoại",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 154
+        },
+        {
+          "id": "S020-317",
+          "group": "Chưa làm",
+          "text": "Bảng lệnh + phím nghiệp vụ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 155
+        },
+        {
+          "id": "S020-319",
+          "group": "Chưa làm",
+          "text": "[L3](30-LANE-3-CHAM-SOC-KHACH.md)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 156
+        },
+        {
+          "id": "S020-320",
+          "group": "Chưa làm",
+          "text": "Nhập (chạy thử) và xuất danh bạ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 157
+        },
+        {
+          "id": "S020-321",
+          "group": "Chưa làm",
+          "text": "Giai đoạn và người chăm sóc của khách",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 158
+        },
+        {
+          "id": "S020-322",
+          "group": "Chưa làm",
+          "text": "Gợi ý việc sau mua",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 159
+        },
+        {
+          "id": "S020-323",
+          "group": "Chưa làm",
+          "text": "Đồng thuận nhận tin",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 160
+        },
+        {
+          "id": "S020-325",
+          "group": "Chưa làm",
+          "text": "Đo thao tác + p95",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 161
+        },
+        {
+          "id": "S020-215",
+          "group": "Chưa làm",
+          "text": "Tin ra mở đầu hội thoại về đúng khách",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 162
+        },
+        {
+          "id": "S020-216",
+          "group": "Chưa làm",
+          "text": "Cảm xúc, thu hồi, đã xem từ kênh; kết quả từng lệnh",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 163
+        },
+        {
+          "id": "S020-217",
+          "group": "Chưa làm",
+          "text": "Lưu cảm xúc trên tin, bỏ tin rỗng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 164
+        },
+        {
+          "id": "S020-219",
+          "group": "Chưa làm",
+          "text": "Trả lời trích dẫn; sau đó @nhắc và định dạng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 165
+        },
+        {
+          "id": "S020-221",
+          "group": "Chưa làm",
+          "text": "Hồ sơ kênh, bỏ tên viết cứng, tra tài khoản kèm channel",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 166
+        },
+        {
+          "id": "S020-222",
+          "group": "Chưa làm",
+          "text": "Bộ kiểm chuẩn cổng và hướng dẫn thêm kênh",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 167
+        },
+        {
+          "id": "S020-223",
+          "group": "Chưa làm",
+          "text": "Đánh dấu tin quan trọng lên hồ sơ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 168
+        },
+        {
+          "id": "S020-224",
+          "group": "Chưa làm",
+          "text": "Kho ảnh, tệp theo khách",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 169
+        },
+        {
+          "id": "S020-227",
+          "group": "Chưa làm",
+          "text": "Đối soát số tin theo ngày, danh sách tin không vào được",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 170
+        },
+        {
+          "id": "S020-229",
+          "group": "Chưa làm",
+          "text": "Tạm dừng, gỡ, chặn quét nhầm số, một phiên mỗi số",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 171
+        },
+        {
+          "id": "S020-231",
+          "group": "Chưa làm",
+          "text": "Cảnh báo và ghi nhận đồng ý cho Zalo",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 172
+        },
+        {
+          "id": "S020-232",
+          "group": "Chưa làm",
+          "text": "Đo mã người dùng Zalo giữa hai số; ca G02",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 173
+        },
+        {
+          "id": "S020-236",
+          "group": "Chưa làm",
+          "text": "Nghiệm thu trên tài khoản được uỷ quyền: Zalo, rồi Messenger",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 174
+        },
+        {
+          "id": "S020-015",
+          "group": "Chưa làm",
+          "text": "Tách nội dung khỏi sổ sự việc, che dữ liệu cá nhân, dọn dữ liệu cũ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 175
+        },
+        {
+          "id": "S020-016",
+          "group": "Chưa làm",
+          "text": "Đo và cộng dồn trạng thái; \"chưa trả lời\" theo hội thoại; mốc hiệu năng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 176
+        },
+        {
+          "id": "S020-113",
+          "group": "Chưa làm",
+          "text": "Chứng minh tắt và bật lại một module tuỳ chọn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 177
+        },
+        {
+          "id": "S020-114",
+          "group": "Chưa làm",
+          "text": "Khai đủ manifest; bật OpenAPI",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 178
+        },
+        {
+          "id": "S020-115",
+          "group": "Chưa làm",
+          "text": "Bỏ bản chép: khoá API, bộ sinh mã, đường trả lời khoá cũ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 179
+        },
+        {
+          "id": "S020-502",
+          "group": "Chưa làm",
+          "text": "Danh mục quy trình, tham số có phiên bản, quyền bật",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 185
+        },
+        {
+          "id": "S020-503",
+          "group": "Chưa làm",
+          "text": "Quy trình 1–2: quá hạn trả lời",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 186
+        },
+        {
+          "id": "S020-510",
+          "group": "Chưa làm",
+          "text": "Bảng nháp và handler cake.message.draft + dải nháp",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 187
+        },
+        {
+          "id": "S020-504",
+          "group": "Chưa làm",
+          "text": "Quy trình 3, 4, 6: từ khoá ⇒ nhãn, nháp",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 188
+        },
+        {
+          "id": "S020-509",
+          "group": "Chưa làm",
+          "text": "Mô phỏng, xem lượt chạy, chạy lại",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 189
+        },
+        {
+          "id": "S020-505",
+          "group": "Chưa làm",
+          "text": "Quy trình 5: chia hội thoại",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 190
+        },
+        {
+          "id": "S020-506",
+          "group": "Chưa làm",
+          "text": "Quy trình 7–9 theo bước đơn của CRM",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 191
+        },
+        {
+          "id": "S020-507",
+          "group": "Chưa làm",
+          "text": "Quy trình 10–11 theo lịch ngày",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 192
+        },
+        {
+          "id": "S020-508",
+          "group": "Chưa làm",
+          "text": "Quy trình 12 nhắc nợ, đọc aging-due mỗi sáng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 193
+        },
+        {
+          "id": "S020-512",
+          "group": "Chưa làm",
+          "text": "Danh sách dòng sổ cake.touch.list + chỉ mục theo thời gian",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 194
+        },
+        {
+          "id": "S020-511",
+          "group": "Chưa làm",
+          "text": "Báo cáo tin, khách mới, nhãn, kết quả quy trình (nối S012-1, S012-2)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 195
+        },
+        {
+          "id": "S020-513",
+          "group": "Chưa làm",
+          "text": "Phản hồi đầu, tồn chờ, theo nhân viên",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 196
+        },
+        {
+          "id": "S020-514",
+          "group": "Chưa làm",
+          "text": "Phễu đơn → giao, việc quá hạn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 197
+        },
+        {
+          "id": "S020-543",
+          "group": "Chưa làm",
+          "text": "Bảng hàng chờ + số đo hàng chờ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 198
+        },
+        {
+          "id": "S020-010",
+          "group": "Chưa làm",
+          "text": "Trục contact: feed, digest, nhận thay đổi từ trụ qua sổ nhận",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 204
+        },
+        {
+          "id": "S020-017",
+          "group": "Chưa làm",
+          "text": "Theo đối tượng đã gộp ở Kế toán",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 205
+        },
+        {
+          "id": "S020-020",
+          "group": "Chưa làm",
+          "text": "Kiot phát kiot.customer.changed (chỉ mã băm và phiên bản)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 206
+        },
+        {
+          "id": "S020-233",
+          "group": "Chưa làm",
+          "text": "Page thiếu mốc 24 giờ thì chặn",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 207
+        },
+        {
+          "id": "S020-234",
+          "group": "Chưa làm",
+          "text": "Nguồn quảng cáo, bài viết; ẩn, sửa, xoá bình luận",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 208
+        },
+        {
+          "id": "S020-218",
+          "group": "Chưa làm",
+          "text": "Album và video",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 209
+        },
+        {
+          "id": "S020-220",
+          "group": "Chưa làm",
+          "text": "Sticker, thoại, chuyển tiếp, danh thiếp (mỗi thứ một PR)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 210
+        },
+        {
+          "id": "S020-225",
+          "group": "Chưa làm",
+          "text": "Đo rồi mới làm lấy lịch sử cũ",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 211
+        },
+        {
+          "id": "S020-226",
+          "group": "Chưa làm",
+          "text": "Báo đã xem lên kênh, tắt mặc định",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 212
+        },
+        {
+          "id": "S020-230",
+          "group": "Chưa làm",
+          "text": "Quét QR qua Hub ngay trong Cake",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 213
+        },
+        {
+          "id": "S020-235",
+          "group": "Chưa làm",
+          "text": "[L2](20-LANE-2-KENH.md)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 214
+        },
+        {
+          "id": "S020-324",
+          "group": "Bị chặn",
+          "text": "Nhãn hai chiều",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 215
+        },
+        {
+          "id": "S020-525",
+          "group": "Chưa làm",
+          "text": "Dùng khoá API của lõi, thêm phạm vi hẹp",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 216
+        },
+        {
+          "id": "S020-520",
+          "group": "Chưa làm",
+          "text": "Mở công cụ đọc qua MCP (nối S013-1, S013-2)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 217
+        },
+        {
+          "id": "S020-523",
+          "group": "Chưa làm",
+          "text": "Màn kết nối agent + trạng thái \"chưa nối trợ lý\"",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 218
+        },
+        {
+          "id": "S020-524",
+          "group": "Chưa làm",
+          "text": "OpenAPI dựng từ hợp đồng",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 219
+        },
+        {
+          "id": "S020-526",
+          "group": "Chưa làm",
+          "text": "Bật tra cứu theo mã yêu cầu cho quản trị",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 220
+        },
+        {
+          "id": "S020-521",
+          "group": "Chưa làm",
+          "text": "Nháp và gửi qua MCP có người duyệt; test chèn lệnh (nối S013-6)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 221
+        },
+        {
+          "id": "S020-522",
+          "group": "Chưa làm",
+          "text": "Nháp và gửi qua MCP có người duyệt; test chèn lệnh (nối S013-6)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 222
+        },
+        {
+          "id": "S020-527",
+          "group": "Chưa làm",
+          "text": "Gửi sự kiện ra app đã nối (nối S013-3)",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 223
+        },
+        {
+          "id": "S020-448",
+          "group": "Chưa làm",
+          "text": "Chuyển đơn cho Kiot thực hiện",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 224
+        },
+        {
+          "id": "S020-449",
+          "group": "Chưa làm",
+          "text": "Đường chỉ đọc lịch sử mua cho khoá máy",
+          "file": "docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md",
+          "line": 225
         }
       ]
     }
