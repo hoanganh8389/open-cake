@@ -34,7 +34,7 @@ Với Open Cake, mã nguồn (GPL-2.0-or-later) và dữ liệu khách nằm tr�
 | Cách dùng | Bạn được gì | Hiện trạng | Hướng dẫn |
 |---|---|---|---|
 | **Cake dùng riêng (CRM)** | Hộp thư, danh bạ, Contact 360, danh mục, sổ chạm khách | Giao diện chạy với dữ liệu mẫu; một phần luồng đã nối máy chủ, kênh thật còn cần nghiệm thu | [Bắt đầu](#bắt-đầu-sử-dụng) |
-| **Cake + Zalo** (qua Cell / Hub) | Nhận tin và gửi trả khách | **Một phần**: phía Cake có, chưa chạy thật đầu-cuối | [PHASE-006](docs/phases/PHASE-006-HOP-DONG-INGRESS-CELL-ZALO/README.md) |
+| **Cake + Zalo / Facebook** | Nhận tin và gửi trả khách, nối thẳng từ máy của bạn (không qua dịch vụ trung gian) | **Một phần**: cài xong là quét QR được; tin thật chưa nghiệm thu; mới gửi được chữ | [Kết nối kênh](docs/architecture/25-KET-NOI-KENH.md) |
 | **Cake + Open-Kiot / POS + Open Kế Toán** | Yêu cầu đặt hàng sang bán hàng, kế toán ghi sổ | **Một phần**: chạy với POS / Kế Toán giả | [PHASE-010](docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) |
 
 Không bắt buộc cài cả hệ. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song, có điều kiện cấp phép riêng.

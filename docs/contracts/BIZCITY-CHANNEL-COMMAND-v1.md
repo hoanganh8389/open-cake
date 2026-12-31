@@ -6,10 +6,10 @@
 
 ## 1. Đường đi
 
-<!-- [2026-11-26 06:01 PM Johnny Chu - Chu Hoàng Anh] KN-4 D-KN-6 — chủ 2026-11-26: "cake-connector lean để kết nối và đảm bảo danh bạ, nhóm, tên, ảnh, các năng lực tại Zalo, FB full là ok. Còn lại đồng ý." -->
-**Tự cài** (không qua Hub): Cake `POST {máy kết nối}/channel/v1/commands` trực tiếp, ký bằng khoá nối nội bộ, cùng `Idempotency-Key`. Lệnh mới dự kiến 0.2: `directory.sync`, `contact.find`, `message.revoke`, `reaction.add` (§3b của [25-KET-NOI-KENH](../architecture/25-KET-NOI-KENH.md)).
+<!-- [2027-01-01 02:21 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT -->
+> **Cập nhật 2027-01-01 — [ADR-0005](../adr/ADR-0005-noi-kenh-truc-tiep.md):** lệnh đi thẳng tới máy kết nối của đơn vị.
 
-**Qua Hub:** Subscriber outbox của Cake `channel-command` → `POST {HUB_BASE_URL}/channel/v1/commands` (khoá site `biz-…`, `traceparent`, `Idempotency-Key`) → Hub kiểm gói + quyền site → Cell. Cake **không** gọi Cell trực tiếp.
+Open CRM `POST {máy kết nối}/channel/v1/commands` với `Authorization: Bearer ckn.<đơn vị>.…`, `Idempotency-Key`, `X-Bizcity-Contract: bizcity_channel_command@1`, `X-Bizcity-Signature` (cùng khuôn touch). Trả `202` = đã nhận; kết quả thật về bằng `delivery.updated`.
 
 ## 2. Thân
 
@@ -40,14 +40,14 @@
 
 ## 3. Kết quả
 
-Hub trả `202 {accepted: true}` ngay. Kết quả thật về Cake bằng `bizcity_touch@1` `type: delivery.updated` với `delivery: {status: sent|delivered|read|failed|unknown, externalMessageId?, errorCode?}` và cùng `idempotencyKey` trong `hints.commandKey`.
+Máy kết nối trả `202 {accepted: true}` ngay. Kết quả thật về Cake bằng `bizcity_touch@1` `type: delivery.updated` với `delivery: {status: sent|delivered|read|failed|unknown, externalMessageId?, errorCode?}` và cùng `idempotencyKey` trong `hints.commandKey`.
 
 **Luật:** `accepted ≠ sent ≠ delivered`; hết giờ chờ ⇒ `unknown`; **không tự gửi lại** — nhân viên mở hội thoại kiểm rồi bấm gửi lại (khoá mới `:send:2`).
 
 ## 4. Hiện thực phía Cake
 
 <!-- [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 -->
-`apps/api/src/care/send.ts`. Header gửi Hub: `Authorization: Bearer <CAKE_HUB_SITE_KEY>`, `Idempotency-Key: <idempotencyKey>`, `X-Bizcity-Contract: bizcity_channel_command@1`, `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(CAKE_HUB_SECRET, t + "." + thân)>` (cùng khuôn cổng nhận). `account.test` dùng khoá `cake:0:account_test:<unix>` (không có lượt chạm). Hub cần chống lặp theo Idempotency-Key: Cake gửi lại CÙNG khoá khi không nhận được 202. Nút **Gửi lại** của nhân viên tạo tin + lượt chạm MỚI ⇒ khoá `cake:<touch mới>:send:1` (khác khoá cũ — đúng tinh thần §3 "khoá mới", không dùng `:send:2`).
+`apps/api/src/care/send.ts`. Header gửi đi: xem §1.
 
 ## Changelog
 

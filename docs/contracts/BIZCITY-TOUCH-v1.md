@@ -6,10 +6,10 @@
 
 ## 1. Đường đi
 
-<!-- [2026-11-26 06:01 PM Johnny Chu - Chu Hoàng Anh] KN-4 D-KN-6 — chủ 2026-11-26: "cake-connector lean để kết nối và đảm bảo danh bạ, nhóm, tên, ảnh, các năng lực tại Zalo, FB full là ok. Còn lại đồng ý." -->
-**Tự cài** (không qua Hub): máy kết nối `zalo-hub-connector` của đơn vị `POST https://<site>/ingress/v1/touch` trực tiếp, tự ký `X-Bizcity-Signature` bằng khoá nối nội bộ; thân và luật giống hệt bên dưới ([25-KET-NOI-KENH](../architecture/25-KET-NOI-KENH.md)). Loại mới dự kiến 0.2: `profile.updated`, `thread.updated` (§3b).
+<!-- [2027-01-01 02:21 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT -->
+> **Cập nhật 2027-01-01 — [ADR-0005](../adr/ADR-0005-noi-kenh-truc-tiep.md):** người gửi duy nhất là máy kết nối của đơn vị.
 
-**Qua Hub:** `Cell → Hub (xác thực khoá, tra site, ký) → POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Contract: bizcity_touch@1` · `Idempotency-Key: <doc_key>` · `traceparent` · `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(secret, t + "." + body)>` · `Authorization: Bearer hub_…`.
+Máy kết nối `POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Contract: bizcity_touch@1` · `Idempotency-Key: <docKey>|<version>` · `traceparent` · `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(bí mật, t + "." + thân)>` · `Authorization: Bearer ckn.<đơn vị>.…`. Lệch giờ tối đa 300 giây. Tài khoản kênh chưa được ghi ⇒ 503, người gửi thử lại.
 
 ## 2. Thân
 

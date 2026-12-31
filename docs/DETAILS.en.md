@@ -185,7 +185,7 @@ Screens: `#/inbox` · `#/contacts` · `#/contacts/01JDAC00000000000000000001` (C
 **With Docker** (web + api + Postgres):
 
 ```bash
-cp .env.example .env            # set JWT_SECRET (required: the core refuses the default key)
+cp .env.example .env            # set JWT_SECRET and CAKE_SECRET_KEY (both required: openssl rand -hex 32). The Zalo / Facebook connector starts with the stack
 docker compose up -d --build    # db · db-migrate (core @bizcity/platform + open-cake, seeds MOCK data) · api · web
 # http://127.0.0.1:8110/?api=mix#/catalog   catalog on the real server, other screens mock
 # http://127.0.0.1:8110/#/inbox             all mock

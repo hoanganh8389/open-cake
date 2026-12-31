@@ -34,7 +34,7 @@ With Open Cake, the source code (GPL-2.0-or-later) and customer data live on you
 | Way | What you get | Status | Guide (Vietnamese) |
 |---|---|---|---|
 | **Cake on its own (CRM)** | Inbox, contacts, Contact 360, catalog, customer-touch log | UI runs on sample data; some flows are wired to the server, real channels still need acceptance | [Get started](#get-started) |
-| **Cake + Zalo** (through Cell / Hub) | Receive and answer customers | **Partial**: Cake side exists, not yet run end to end for real | [PHASE-006](docs/phases/PHASE-006-HOP-DONG-INGRESS-CELL-ZALO/README.md) |
+| **Cake + Zalo / Facebook** | Receive and answer customers, connected directly from your own server (no relay service) | **Partial**: QR login works after install; real messages not yet accepted; text only for now | [Channel setup](docs/architecture/25-KET-NOI-KENH.md) |
 | **Cake + Open-Kiot / POS + Open Kế Toán** | Order requests go to sales, accounting posts them | **Partial**: runs against mock POS / accounting | [PHASE-010](docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/README.md) |
 
 You do not have to install the whole system. The WordPress plugin [Open CRM](https://github.com/hoanganh8389/open-crm) is a parallel product with its own licence terms.

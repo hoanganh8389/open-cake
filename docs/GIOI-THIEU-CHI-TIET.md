@@ -192,7 +192,7 @@ Màn: `#/inbox` · `#/contacts` · `#/contacts/01JDAC00000000000000000001` (Cont
 **Bằng Docker** — web + api + Postgres (cạnh ketoan / okt-* trên cùng máy):
 
 ```bash
-cp .env.example .env            # đặt JWT_SECRET (bắt buộc — nền chặn khoá mặc định)
+cp .env.example .env            # đặt JWT_SECRET và CAKE_SECRET_KEY (bắt buộc; mỗi khoá: openssl rand -hex 32). Máy kết nối Zalo / Facebook tự chạy cùng
 docker compose up -d --build    # db · db-migrate (lõi open-core @bizcity/platform + open-cake, gieo dữ liệu GIẢ LẬP) · api · web
 # http://127.0.0.1:8110/?api=mix#/catalog   Hàng hoá chạy máy chủ thật, màn khác còn giả lập
 # http://127.0.0.1:8110/#/inbox             toàn bộ giả lập (như trước)

@@ -8,8 +8,8 @@
 
 | Tên dây | File | Phiên bản | Ai dùng |
 |---|---|---|---|
-| `bizcity_touch@1` | [BIZCITY-TOUCH-v1.md](BIZCITY-TOUCH-v1.md) | 0.1.0-draft | Cell → Hub → Cake |
-| `bizcity_channel_command@1` | [BIZCITY-CHANNEL-COMMAND-v1.md](BIZCITY-CHANNEL-COMMAND-v1.md) | 0.1.0-draft | Cake → Hub → Cell |
+| `bizcity_touch@1` | [BIZCITY-TOUCH-v1.md](BIZCITY-TOUCH-v1.md) | 0.1.0-draft | máy kết nối → Cake |
+| `bizcity_channel_command@1` | [BIZCITY-CHANNEL-COMMAND-v1.md](BIZCITY-CHANNEL-COMMAND-v1.md) | 0.1.0-draft | Cake → máy kết nối |
 | `bizcity_contact@1` | [BIZCITY-CONTACT-v1.md](BIZCITY-CONTACT-v1.md) | 0.1.0-draft | POS, Kế Toán, Twin Brain tra / liên kết người |
 
 ## Dùng lại (chủ: open-ketoan)
