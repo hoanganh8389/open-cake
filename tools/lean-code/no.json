@@ -104,13 +104,6 @@
       "measure": 15
     },
     {
-      "fp": "e1174900c7e06ee4",
-      "rule": "eslint:max-params",
-      "path": "apps/api/src/orders/clients.ts",
-      "anchor": "export async function posCall(t: PosTarget, method: 'GET' | 'POST', path: string, body?: unknown, idempotencyKey?: string): Promise<PosReply> {",
-      "measure": 5
-    },
-    {
       "fp": "e0135db4be2647ff",
       "rule": "eslint:max-params",
       "path": "apps/api/src/orders/document.ts",
@@ -123,13 +116,6 @@
       "path": "apps/api/src/orders/link.ts",
       "anchor": "'cake.stock.read': async ({ tx, tenantId }, i) => {",
       "measure": 18
-    },
-    {
-      "fp": "4c040df29ce9bd57",
-      "rule": "eslint:complexity",
-      "path": "apps/api/src/orders/link.ts",
-      "anchor": "async function linkOf(tx: Db, tenantId: string): Promise<PosLink> {",
-      "measure": 13
     },
     {
       "fp": "6c17d43deee3a619",
@@ -146,46 +132,11 @@
       "measure": 12
     },
     {
-      "fp": "9b9a17759c24e6da",
-      "rule": "eslint:complexity",
-      "path": "apps/api/src/orders/pos-events.ts",
-      "anchor": "r.post(EVENTS_PATH, { config: { public: true } }, async (req) => {",
-      "measure": 14
-    },
-    {
-      "fp": "f54b37e0f697b2e0",
-      "rule": "eslint:complexity",
-      "path": "apps/api/src/orders/pos-events.ts",
-      "anchor": "return withRequestContext({ requestId: String(req.id), correlationId: ev.id, tenantId }, () => db.transaction().execute(async (tx) => {",
-      "measure": 17
-    },
-    {
-      "fp": "6cfbc0ac575162ae",
-      "rule": "eslint:sonarjs/cognitive-complexity",
-      "path": "apps/api/src/orders/pos-events.ts",
-      "anchor": "return withRequestContext({ requestId: String(req.id), correlationId: ev.id, tenantId }, () => db.transaction().execute(async (tx) => {",
-      "measure": 19
-    },
-    {
-      "fp": "0f426581376a7306",
-      "rule": "eslint:complexity",
-      "path": "apps/api/src/orders/service.ts",
-      "anchor": "export async function deliver(tx: Db, tenantId: string, r: NonNullable<Row>, actor: string) {",
-      "measure": 22
-    },
-    {
       "fp": "7d9248c574c6435b",
       "rule": "eslint:complexity",
       "path": "apps/api/src/orders/service.ts",
       "anchor": "'cake.order-request.save': async ({ tx, tenantId, actor }, i) => {",
       "measure": 15
-    },
-    {
-      "fp": "9314fde9f2ed1cb9",
-      "rule": "eslint:complexity",
-      "path": "apps/api/src/orders/service.ts",
-      "anchor": "await withRequestContext({ requestId: `reconcile-${tenantId}`, correlationId: `reconcile-${tenantId}`, tenantId }, () => db.transaction().execute(async (tx) => {",
-      "measure": 12
     },
     {
       "fp": "f03c3d687eabf132",
@@ -501,13 +452,6 @@
       "path": "apps/web/src/screens/orders/OrderSheet.tsx",
       "anchor": "export function OrderSheet({ open, onClose, contactId, conversationId, name, cart, setCart }: {",
       "measure": 65
-    },
-    {
-      "fp": "e78ec5cdefed9ab7",
-      "rule": "eslint:complexity",
-      "path": "apps/web/src/screens/orders/PosLinkSettings.tsx",
-      "anchor": "export function PosLinkSettings() {",
-      "measure": 21
     },
     {
       "fp": "b4bd991ba07492f7",

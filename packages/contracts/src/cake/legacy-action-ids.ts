@@ -30,10 +30,6 @@ export const LEGACY_ACTION_IDS: Readonly<Record<string, string>> = Object.freeze
   'cake.order_request.cancel': 'cake.order-request.cancel',
   'cake.order_request.list': 'cake.order-request.list',
   'cake.order_request.save': 'cake.order-request.save',
-  'cake.order_request.send': 'cake.order-request.send',
-  'cake.pos_link.get': 'cake.pos-link.get',
-  'cake.pos_link.set': 'cake.pos-link.set',
-  'cake.pos_link.test': 'cake.pos-link.test',
   'cake.role.rule_set': 'cake.role.rule-set',
   'cake.staff.set_active': 'cake.staff.set-active',
 });

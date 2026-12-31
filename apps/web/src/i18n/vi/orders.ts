@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — chữ của luồng đơn (mockup-gui-gia-ton, mockup-tao-don, mockup-don-trong-chat, mockup-don-360, mockup-ket-noi đã duyệt).
+// [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — chữ của luồng đơn (mockup-gui-gia-ton, mockup-tao-don, mockup-don-trong-chat, mockup-don-360 đã duyệt). Các dòng pos.order.* chỉ còn để đọc lịch sử.
 export const orders = {
   stock: {
     left: (n: number) => `Còn ${n}`,
@@ -18,18 +18,18 @@ export const orders = {
     shipName: 'Người nhận',
     shipPhone: 'Số điện thoại',
     shipAddress: 'Địa chỉ',
-    store: 'Cửa hàng xuất',
-    storeNone: 'chưa chọn — cài ở Kết nối cửa hàng',
+    store: 'Chi nhánh xuất',
+    storeNone: 'chưa có — đặt khi nối Kế Toán',
     item: 'Hàng', uom: 'ĐVT', qty: 'Số lượng', price: 'Giá đề nghị', stockAt: (b: string) => `Còn ở ${b}`,
-    over: (n: number) => `vượt ${n} — cửa hàng kiểm lại khi xác nhận`,
+    over: (n: number) => `vượt ${n} so với tồn`,
     empty: 'Chưa có hàng: mở Gửi giá trong ô soạn và bấm + để thêm.',
     remove: 'Bỏ dòng',
     subtotal: 'Tạm tính',
     payment: 'Thanh toán', cod: 'Thu hộ (COD)', bank: 'Đã chuyển khoản',
     shipping: 'Giao hàng', carrier: 'Gửi hãng vận chuyển', carrierPref: (c: string) => `ưu tiên: ${c}`, pickup: 'Khách lấy tại shop',
-    note: 'Ghi chú cho cửa hàng',
-    explain: 'Gửi đi, đơn vào hàng đơn chờ của cửa hàng. Cửa hàng xác nhận lại tồn và giá; chỉ khi bàn giao vận chuyển mới thành đơn bán và ghi sổ Kế Toán.',
-    saveDraft: 'Lưu nháp', send: 'Gửi sang cửa hàng', close: 'Đóng',
+    note: 'Ghi chú',
+    explain: 'Lưu nháp giữ yêu cầu ở Open CRM; yêu cầu chưa được gửi đi đâu và chưa phải đơn bán.',
+    saveDraft: 'Lưu nháp', close: 'Đóng',
     status: { draft: 'Nháp' },
   },
   status: {
@@ -63,10 +63,8 @@ export const orders = {
     tabTimeline: 'Dòng thời gian', tabOrders: (n: number) => `Đơn (${n})`,
     none: 'Khách chưa có yêu cầu đặt hàng',
     summary: (n: number, total: string, cod: boolean) => `${n} món · ${total}${cod ? ' · thu hộ' : ''}`,
-    expires: (at: string) => `hết hạn ${at}`,
     cancel: 'Huỷ yêu cầu',
-    step: { sent: 'Đã gửi cửa hàng', confirmed: 'Cửa hàng đã xác nhận', shipped: 'Bàn giao vận chuyển — đã ghi nhận bán', delivered: 'Giao xong' },
-    footnote: 'Trạng thái do cửa hàng gửi về; Open CRM không lưu đơn bán, chỉ giữ yêu cầu và tham chiếu.',
+    footnote: 'Open CRM không lưu đơn bán, chỉ giữ yêu cầu và tham chiếu.',
   },
   // [2026-11-26 12:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-2/3 — Contact 360 › Công nợ + Tạo khách công nợ (mockup ⑥ ⑦ đã duyệt)
   debt: {
@@ -80,14 +78,5 @@ export const orders = {
     codeNote: 'Không có SĐT đã xác minh ⇒ dùng CAKE-<mã khách>. Khách vãng lai ⇒ KHACH-LE.',
     explain: 'Kế Toán tạo hoặc cập nhật đối tượng theo mã trên (gửi lại không tạo trùng). Open CRM chỉ lưu liên kết mã ↔ khách; không gửi mã khách nội bộ ra ngoài. Tên, mã số thuế sửa tiếp ở Kế Toán.',
     cancel: 'Huỷ', submit: 'Tạo ở Kế Toán',
-  },
-  link: {
-    title: 'Kết nối cửa hàng (Open POS)',
-    needKetoan: 'Khi Nguồn danh mục còn là "Shop tự quản", ô này khoá: gửi đơn cần nối Kế Toán trước để mã hàng hai bên trùng nhau. Open CRM vẫn tạo và lưu yêu cầu đặt hàng như thường.',
-    status: 'Trạng thái', ok: 'Đã nối', notYet: 'Chưa nối', err: (e: string) => `Lỗi: ${e}`,
-    testedAt: (at: string) => `thử lúc ${at}`,
-    baseUrl: 'Địa chỉ cửa hàng', key: 'Khoá cửa hàng', keyHint: 'do Open POS cấp; dán vào, chỉ lưu dạng mã hoá', keyKeep: 'để trống = giữ khoá cũ',
-    secret: 'Bí mật ký sự kiện', branch: 'Cửa hàng xuất mặc định', eventsAt: 'Nhận trạng thái đơn tại', eventsHint: 'dán vào Open POS',
-    test: 'Thử kết nối', save: 'Lưu',
   },
 } as const;

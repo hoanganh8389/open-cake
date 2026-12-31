@@ -46,6 +46,14 @@ describe.skipIf(!url)('S020-401 đóng yêu cầu của đường Open POS', () 
   }, 120_000);
   afterAll(async () => { await app?.close(); delete process.env.CAKE_DEV_AUTH; });
 
+  // [2027-01-01 02:43 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-402: cổng và lệnh của đường cũ không còn.
+  it('S020-402 nhận sự kiện cửa hàng, kết nối cửa hàng và gửi đơn đều trả 404', async () => {
+    const post = (u: string) => app.inject({ method: 'POST', url: u, payload: {}, headers: { authorization: `Bearer ${token}`, 'idempotency-key': 'gone-0001abcd' } });
+    expect((await post('/ingress/v1/pos-events')).statusCode).toBe(404);
+    expect((await post('/api/v1/pos-link')).statusCode).toBe(404);
+    expect((await post(`/api/v1/order-requests/${ID(1)}/send`)).statusCode).toBe(404);
+  });
+
   it('chi nhánh đang hiệu lực (của kết nối cửa hàng) được chép sang tenant_links, giá trị cũ còn tra được', async () => {
     expect((await sql(`SELECT branch_code, branch_code_before_pos_removal FROM tenant_links`)).rows).toEqual([{ branch_code: 'CN01', branch_code_before_pos_removal: 'CN02' }]);
   });

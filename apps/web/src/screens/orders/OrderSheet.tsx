@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/8 — sheet "Yêu cầu đặt hàng" (mockup-tao-don đã duyệt): dòng hàng + tồn Kế Toán, vượt tồn chỉ CẢNH BÁO
-//   (cửa hàng kiểm lại khi xác nhận), giá công ty KHÔNG sửa ở CRM, COD / chuyển khoản, hãng / lấy tại shop; Lưu nháp (cake.order-request.save) · Gửi (save rồi send).
-import { orderRequestSave, orderRequestSend, type OrderRequest } from '@open-cake/contracts';
+// [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1 — sheet "Yêu cầu đặt hàng": dòng hàng + tồn Kế Toán, vượt tồn chỉ CẢNH BÁO, giá công ty KHÔNG sửa ở CRM,
+//   COD / chuyển khoản, hãng / lấy tại shop; Lưu nháp (cake.order-request.save).
+// [2027-01-01 02:39 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-402: nút gửi sang cửa hàng đã gỡ.
+import { orderRequestSave, type OrderRequest } from '@open-cake/contracts';
 import { useAction } from '@open-cake/action-client';
 import { Badge, Btn, Ic, Sheet, cx } from '@open-cake/ui-kit';
 import { ActionErrorNote } from '../../app/QueryView.js';
@@ -18,7 +19,6 @@ export function OrderSheet({ open, onClose, contactId, conversationId, name, car
   open: boolean; onClose: () => void; contactId: string; conversationId: string; name: string; cart: CartLine[]; setCart: (c: CartLine[]) => void; kept: Kept; keep: Keep;
 }) {
   const save = useAction(orderRequestSave);
-  const send = useAction(orderRequestSend);
   // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: nháp đơn thuộc ngăn của khách đang mở.
   const [draft, setDraft] = field<OrderRequest | null>(kept, keep, 'draft', null);
   const [ship, setShip] = field(kept, keep, 'ship', { name, phone: '', address: '' });
@@ -32,14 +32,12 @@ export function OrderSheet({ open, onClose, contactId, conversationId, name, car
     ...(draft ? { orderRequestId: draft.orderRequestId } : {}), contactId, conversationId, lines: cart.map((c) => ({ itemId: c.itemId, qty: c.qty })),
     ...(shipping === 'carrier' ? { shipTo: ship } : {}), payment, shipping, note,
   });
-  const done = () => { setCart([]); setDraft(null); onClose(); };
   const doSave = () => save.mutate(input(), { onSuccess: (o) => setDraft(o) });
-  const doSend = () => save.mutate(input(), { onSuccess: (o) => { setDraft(o); send.mutate({ orderRequestId: o.orderRequestId }, { onSuccess: done }); } });
-  const busy = save.isPending || send.isPending;
+  const busy = save.isPending;
   const cust = draft?.customer;
   return (
-    <Sheet open={open} onClose={onClose} wide icon={Ic.store} title={L.title} sub={<>{name} · <Badge>{L.status.draft}</Badge></>}
-      footer={<><Btn onClick={onClose}>{L.close}</Btn><Btn out disabled={busy || !cart.length} onClick={doSave}>{L.saveDraft}</Btn><Btn pri disabled={busy || !cart.length} onClick={doSend}><Ic.send />{L.send}</Btn></>}>
+    <Sheet open={open} onClose={onClose} wide icon={Ic.store} title={L.title} sub={<>{name} · <Badge>{L.status.draft}</Badge>{draft && <> {draft.code}</>}</>}
+      footer={<><Btn onClick={onClose}>{L.close}</Btn><Btn pri disabled={busy || !cart.length} onClick={doSave}>{L.saveDraft}</Btn></>}>
       <dl className="kv">
         <dt>{L.customer}</dt><dd>{cust ? <>{cust.name}{cust.phone && <> · <b>{cust.phone}</b></>} {cust.verified && <Badge tone="ok">{L.verified}</Badge>} <span className="xs subtle">{L.partner(cust.partnerCode)}</span></> : name}</dd>
         <dt>{L.store}</dt><dd>{draft?.branchCode ?? stock.data?.branchCode ?? <span className="subtle">{L.storeNone}</span>}</dd>
@@ -76,7 +74,7 @@ export function OrderSheet({ open, onClose, contactId, conversationId, name, car
       )}
       <input className="input sm mt16" style={{ width: '100%' }} aria-label={L.note} placeholder={L.note} value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="note mt16">{L.explain}</div>
-      <ActionErrorNote error={save.error ?? send.error} />
+      <ActionErrorNote error={save.error} />
     </Sheet>
   );
 }

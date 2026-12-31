@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer contracts
-// [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/5/7/8 — luồng đơn xuyên app (bizcity_order_flow@1, bizcity-platform PHASE-001; mockup đã duyệt 2026-11-25):
-//   đọc tồn Kế Toán (cake.stock.read), yêu cầu đặt hàng cake.order_request (nháp → gửi cửa hàng → trạng thái theo POS; KHÔNG phải chứng từ kế toán),
-//   kết nối cửa hàng (cake.pos_link.*). Giá trên yêu cầu lấy từ bảng giá công ty, nhân viên CRM không sửa (giá cuối do cửa hàng chốt).
+// [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/5/7 — đọc tồn Kế Toán (cake.stock.read), yêu cầu đặt hàng cake.order_request (nháp / huỷ; KHÔNG phải chứng từ kế toán).
+//   Giá trên yêu cầu lấy từ bảng giá công ty, nhân viên CRM không sửa.
+// [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-402: gửi sang Open POS và kết nối cửa hàng đã gỡ. Các trường sendState / posRef / orderRef / rejectReason / expiresAt chỉ còn để đọc lịch sử.
 import { z } from 'zod';
 import { defineActionSpec } from '../base/action.js';
 
@@ -34,7 +34,7 @@ export const OrderRequestSchema = z.object({
   code: z.string(),
   contactId: Ulid, conversationId: Ulid.nullable(),
   status: OrderStatusSchema,
-  /** gửi sang cửa hàng: `queued` = chưa tới được, tự gửi lại (RC-ORDER-1). */
+  /** lịch sử của đường cửa hàng đã gỡ: `queued` = chưa tới được, `sent` = cửa hàng đã nhận. */
   sendState: z.enum(['none', 'queued', 'sent']), lastError: z.string().nullable(),
   version: z.number().int().min(1), branchCode: BranchCode.nullable(),
   customer: z.object({ name: z.string(), phone: z.string().nullable(), partnerCode: z.string(), verified: z.boolean() }),
@@ -49,16 +49,6 @@ export const OrderRequestSchema = z.object({
   legacyClosedAt: Iso.nullable(),
 });
 export type OrderRequest = z.infer<typeof OrderRequestSchema>;
-
-export const PosLinkSchema = z.object({
-  baseUrl: z.string().nullable(), keyPrefix: z.string().nullable(), hasSecret: z.boolean(), branchCode: BranchCode.nullable(),
-  /** điều kiện Q-ORD-6: đơn vị đã nối Kế Toán (`catalog_source = ketoan`). */
-  ketoanLinked: z.boolean(),
-  lastOkAt: Iso.nullable(), lastSentAt: Iso.nullable(), lastError: z.string().nullable(),
-  /** địa chỉ để dán sang Open POS (nhận sự kiện trạng thái đơn). */
-  eventsPath: z.string(),
-});
-export type PosLink = z.infer<typeof PosLinkSchema>;
 
 export const stockRead = defineActionSpec({
   id: 'cake.stock.read', capability: 'cake.order.manage', title: 'Tồn kho theo Kế Toán', kind: 'query',
@@ -82,38 +72,12 @@ export const orderRequestSave = defineActionSpec({
   output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true, reasons: ['CAKE_ORDER_LOCKED', 'CAKE_ORDER_CONTACT_FIXED', 'CAKE_ITEM_NO_PRICE'],
   emits: ['bizcity.cake.order_request.saved'], expose: { rest: 'POST /api/v1/order-requests', mcp: 'propose', ui: true },
 });
-export const orderRequestSend = defineActionSpec({
-  id: 'cake.order-request.send', capability: 'cake.order.manage', title: 'Gửi yêu cầu đặt hàng sang cửa hàng', kind: 'command',
-  input: z.object({ orderRequestId: Ulid }), output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true,
-  reasons: ['CAKE_ORDER_LOCKED', 'CAKE_POS_NOT_LINKED', 'CAKE_KETOAN_REQUIRED'], emits: ['bizcity.cake.order_request.sent'],
-  expose: { rest: 'POST /api/v1/order-requests/:orderRequestId/send', ui: true },
-});
 export const orderRequestCancel = defineActionSpec({
   id: 'cake.order-request.cancel', capability: 'cake.order.manage', title: 'Huỷ yêu cầu đặt hàng', kind: 'command',
   input: z.object({ orderRequestId: Ulid, reason: z.string().max(300).default('') }), output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true,
   reasons: ['CAKE_ORDER_LOCKED'], emits: ['bizcity.cake.order_request.cancelled'], expose: { rest: 'POST /api/v1/order-requests/:orderRequestId/cancel', ui: true },
 });
-export const posLinkGet = defineActionSpec({
-  id: 'cake.pos-link.get', capability: 'cake.order.manage', title: 'Kết nối cửa hàng', kind: 'query',
-  input: z.object({}), output: PosLinkSchema, permission: 'settings:write', risk: 'read', expose: { rest: 'GET /api/v1/pos-link', ui: true },
-});
-export const posLinkSet = defineActionSpec({
-  id: 'cake.pos-link.set', capability: 'cake.order.manage', title: 'Lưu kết nối cửa hàng', kind: 'command',
-  input: z.object({
-    baseUrl: z.string().url().regex(/^https?:\/\//).max(200), branchCode: BranchCode,
-    /** bỏ trống = giữ khoá / bí mật cũ. */
-    key: z.string().regex(/^opb_[A-Za-z0-9_-]{16,128}$/).optional(), secret: z.string().min(32).max(200).optional(),
-  }),
-  output: PosLinkSchema, permission: 'settings:write', risk: 'high', idempotent: true, reasons: ['CAKE_KETOAN_REQUIRED'],
-  emits: ['bizcity.cake.pos_link.saved'], expose: { rest: 'POST /api/v1/pos-link', ui: true },
-});
-export const posLinkTest = defineActionSpec({
-  id: 'cake.pos-link.test', capability: 'cake.order.manage', title: 'Thử kết nối cửa hàng', kind: 'command',
-  input: z.object({}), output: PosLinkSchema, permission: 'settings:write', risk: 'low', reasons: ['CAKE_POS_NOT_LINKED'],
-  expose: { rest: 'POST /api/v1/pos-link/test', ui: true },
-});
-
-export const ORDER_ACTIONS = [stockRead, orderRequestList, orderRequestSave, orderRequestSend, orderRequestCancel, posLinkGet, posLinkSet, posLinkTest] as const;
+export const ORDER_ACTIONS = [stockRead, orderRequestList, orderRequestSave, orderRequestCancel] as const;
 
 /** Mã ngắn hiển thị (mockup đã duyệt): `YC-` + 6 ký tự cuối. */
 export const orderCode = (orderRequestId: string) => `YC-${orderRequestId.slice(-6)}`;

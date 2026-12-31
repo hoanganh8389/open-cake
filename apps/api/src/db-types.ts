@@ -59,11 +59,6 @@ export interface OrderRequestsTable {
   legacy_closed_at: TsNull; // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401 (0117)
 }
 export interface OrderRequestEventsTable { tenant_id: string; event_id: string; order_request_id: string; type: string; data: J; at: Ts }
-export interface PosLinksTable {
-  tenant_id: string; base_url: string; key_sealed: string; key_prefix: string; secret_sealed: string; branch_code: string;
-  last_ok_at: TsNull; last_sent_at: TsNull; last_error: string | null; updated_by: string; updated_at: Ts;
-}
-
 // [2026-11-26 12:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-2 — khớp 0102 contact_links (khách ↔ đối tượng công nợ ở Kế Toán)
 export interface ContactLinksTable {
   tenant_id: string; contact_id: string; app: 'ketoan' | 'pos' | 'kiot'; kind: 'partner'; ref_code: string; ref_id: string | null;
@@ -86,7 +81,6 @@ declare module '@bizcity/platform/db/types' {
   interface AppDatabase {
     order_requests: OrderRequestsTable;
     order_request_events: OrderRequestEventsTable;
-    pos_links: PosLinksTable;
     contact_links: ContactLinksTable;
     channel_links: ChannelLinksTable;
     files: FilesTable;

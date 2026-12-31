@@ -13,7 +13,6 @@ import { registerAuthRoutes } from './auth/routes.js';
 import { cakeActions } from './handlers.js';
 import { registerActions } from './action-routes.js';
 import { failure } from './runtime.js';
-import { registerPosEvents } from './orders/pos-events.js';
 import { registerFileRoutes } from './storage/routes.js'; // [2026-11-27 11:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-018 S018-4
 import { registerDiagnostics } from './care/diagnose.js'; // [2026-11-26 02:10 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 S005-7
 import { coreRoutes } from './core-reads.js';
@@ -45,7 +44,6 @@ export function mountCakeRoutes(app: FastifyInstance, opts: CakeAppOptions = {})
   app.get('/api/v1/system/core-routes', { config: { public: true } }, async () => ({ ok: true, data: coreRoutes() }));
   registerIngress(app, opts.ingress);
   registerClientErrors(app);
-  registerPosEvents(app);
   registerDiagnostics(app);
   registerStream(app, opts.stream);
 }
