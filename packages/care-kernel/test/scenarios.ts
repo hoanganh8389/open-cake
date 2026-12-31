@@ -217,6 +217,55 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
     });
   });
 
+  // [2027-01-01 02:44 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: ghép theo bằng chứng thật, không theo lời khai.
+  describe(`${label} · ghép theo bằng chứng thật (S020-005)`, () => {
+    const two = async () => ({ a: (await submit(comment())).contactId!, b: (await submit(pageMsg())).contactId! });
+    const snapshot = async (ids: string[]) => ({ events: await probe.events(), ledger: (await probe.ledger()).length,
+      contacts: await Promise.all(ids.map((id) => deps.repo.getContact(id))), identities: await Promise.all(ids.map((id) => deps.repo.identitiesOf(id, true))) });
+    const conflict = async (contactIds: string[], kind: string, source = 'system:identity') => {
+      const eventId = deps.newId('event');
+      await deps.repo.insertEvent({ eventId, source, docKey: `conflict|${eventId}`, version: 1, type: 'identity.conflict', payload: { contactIds, kind }, receivedAt: deps.now(), actor: source });
+      return eventId;
+    };
+    const unverified = expect.objectContaining({ reason: 'CAKE_MERGE_PROOF_UNVERIFIED' });
+
+    it('khai số điện thoại / email / MST mà không có sự việc trùng ⇒ CAKE_MERGE_PROOF_UNVERIFIED, không đổi gì', async () => {
+      const { a, b } = await two();
+      const before = await snapshot([a, b]);
+      for (const kind of ['phone', 'email', 'tax_code', 'fb_private_reply', 'channel'] as const) {
+        await expect(mergeContacts(deps, { from: b, into: a, proof: { kind }, actor: 'user:7' }), kind).rejects.toEqual(unverified);
+      }
+      await expect(mergeContacts(deps, { from: b, into: a, proof: { kind: 'phone', eventId: '01JDBE99999999999999999999' }, actor: 'user:7' })).rejects.toEqual(unverified);
+      expect(await snapshot([a, b])).toEqual(before);
+    });
+    it('sự việc trùng phải đúng CẶP khách và đúng loại', async () => {
+      const { a, b } = await two();
+      const wrongPair = await conflict([a, '01JDBC99999999999999999999'], 'phone');
+      const wrongKind = await conflict([a, b], 'email');
+      const forged = await conflict([a, b], 'phone', 'user:7');
+      for (const eventId of [wrongPair, wrongKind, forged]) await expect(mergeContacts(deps, { from: b, into: a, proof: { kind: 'phone', eventId }, actor: 'user:7' })).rejects.toEqual(unverified);
+      const eventId = await conflict([a, b], 'phone'); // thứ tự trong cặp không quan trọng
+      await mergeContacts(deps, { from: b, into: a, proof: { kind: 'phone', eventId }, actor: 'user:7' });
+      expect((await probe.ledger()).find((r) => r.kind === 'merge')?.dims).toMatchObject({ proof: 'phone', proofEvent: eventId });
+    });
+    it('người xác nhận lấy từ phiên, userId trong yêu cầu bị bỏ qua', async () => {
+      const { a, b } = await two();
+      await mergeContacts(deps, { from: b, into: a, proof: { kind: 'human', userId: '999' }, actor: 'user:7' });
+      const row = (await probe.ledger()).find((r) => r.kind === 'merge')!;
+      expect(row.dims.by).toBe('user:7');
+      expect((await deps.repo.getEvent(row.eventId))?.payload).toMatchObject({ proof: { kind: 'human', userId: '7' } });
+    });
+    it('danh tính chuyển sang khách mới giữ nguyên bằng chứng gốc', async () => {
+      await submit(comment()); await submit(privateReply());
+      const a = (await submit(pageMsg())).contactId!; // PSID ghép bằng fb_private_reply
+      const b = (await submit({ ...comment(), eventId: '01JDAB0000000000000000T050', docKey: 'facebook_comment|1234567890|p_1:c_2|c_2', thread: { externalThreadId: 'p_1:c_2', kind: 'comment_thread', anchor: { postId: 'p_1', commentId: 'c_2' } }, sender: { ...comment().sender, externalId: '4242' } })).contactId!;
+      const proofs = async (id: string) => (await deps.repo.identitiesOf(id)).map((i) => [i.channel, i.externalId, i.confidence, i.proof?.kind ?? null]).sort();
+      const before = [...(await proofs(a)), ...(await proofs(b))].sort();
+      await mergeContacts(deps, { from: a, into: b, proof: { kind: 'human' }, actor: 'user:7' });
+      expect(await proofs(b)).toEqual(before);
+    });
+  });
+
   // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — gửi tin: một lượt chạm lúc bấm gửi; báo giao / tin Cell báo lại không đếm lần hai, không kéo lùi.
   describe(`${label} · gửi tin ra kênh và báo giao`, () => {
     const dlv = () => fx('touch.zalo-delivery.json');

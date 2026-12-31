@@ -27,6 +27,13 @@ export async function diagnoseCare(tenantId: string): Promise<{ ok: boolean; che
     const dupIdentity = await rows(sql<{ ref: string }>`SELECT channel || '|' || scope || '|' || count(*) AS ref FROM contact_identities WHERE tenant_id = ${tenantId} AND valid_to IS NULL GROUP BY channel, scope, external_id HAVING count(*) > 1`);
     // SC-CAKE-4: không MERGE nào bằng chứng là tên (R-CAKE-ID-2)
     const nameMerge = await rows(sql<{ ref: string }>`SELECT touch_id::text AS ref FROM touch_ledger WHERE tenant_id = ${tenantId} AND kind = 'merge' AND dims->>'proof' = 'name'`);
+    // [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: SC-CAKE-16: lần ghép còn hiệu lực khai số / email / MST phải kèm sự việc identity.conflict của đúng cặp khách (lần ghép cũ tin lời khai).
+    const unproven = await rows(sql<{ ref: string }>`SELECT l.touch_id::text AS ref FROM touch_ledger l
+      WHERE l.tenant_id = ${tenantId} AND l.kind = 'merge' AND NOT l.is_reversal AND l.dims->>'proof' IN ('phone', 'email', 'tax_code')
+        AND NOT EXISTS (SELECT 1 FROM touch_ledger r WHERE r.reverses_id = l.touch_id)
+        AND NOT EXISTS (SELECT 1 FROM touch_events e WHERE e.tenant_id = l.tenant_id AND e.event_id = l.dims->>'proofEvent' AND e.type = 'identity.conflict'
+          AND e.payload->'contactIds' ? l.contact_id AND e.payload->'contactIds' ? (l.dims->>'from'))
+      ORDER BY l.touch_id`);
     // SC-CAKE-5: contact_state = dựng lại từ sổ
     const repo = new PgCareRepo(tenantId, tx);
     const contacts = (await sql<{ contact_id: string }>`SELECT contact_id FROM contact_state WHERE tenant_id = ${tenantId} ORDER BY contact_id LIMIT ${STATE_LIMIT + 1}`.execute(tx)).rows.map((r) => r.contact_id);
@@ -39,6 +46,7 @@ export async function diagnoseCare(tenantId: string): Promise<{ ok: boolean; che
       mk('SC-CAKE-3', 'không hai danh tính hiệu lực cùng (kênh, phạm vi, mã ngoài)', dupIdentity),
       mk('SC-CAKE-4', 'không MERGE nào có bằng chứng là tên', nameMerge),
       mk('SC-CAKE-5', 'contact_state khớp dựng lại từ sổ (bỏ rev)', drift, contacts.length > STATE_LIMIT ? `chỉ kiểm ${STATE_LIMIT} khách đầu` : undefined),
+      mk('SC-CAKE-16', 'lần ghép khai số / email / MST có sự việc trùng danh tính đi kèm', unproven, unproven.length ? 'người xem lại từng lần ghép; không tự tách' : undefined),
     ];
     // [2026-11-27 11:05 AM Johnny Chu - Chu Hoàng Anh] PHASE-018 S018-2 — nơi lưu tệp: đặt s3 mà đang lưu đĩa (thiếu / sai cấu hình) thì báo ở đây, như CONFIG_MISSING của bizcity-r2.php
     const st = await storageStatus();

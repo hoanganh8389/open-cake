@@ -8,7 +8,7 @@ export { resolveIdentity, type ResolveInput, type ResolveResult } from './identi
 export { submitTouchIn, type SubmitResult } from './submit-touch.js';
 export { assignConversation, tagContact } from './commands.js';
 export { requestSend, deliveryAdvances, type SendResult } from './send.js'; // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3
-export { mergeContacts, unmergeContact, UNMERGE_WINDOW_DAYS } from './merge.js';
+export { mergeContacts, unmergeContact, IDENTITY_CONFLICT, UNMERGE_WINDOW_DAYS } from './merge.js';
 // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: dòng tham chiếu + ngữ pháp nguồn.
 export { recordRefTouch, type RefTouchInput, type RefTouchResult } from './ref-touch.js';
 export { assertSource, type Write } from './source.js';

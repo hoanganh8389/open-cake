@@ -4,7 +4,7 @@
 //   REST, MCP, React; giao diện PHASE-003 gọi đúng các id này qua ActionClient, backend 007 hiện thực đúng các id này.
 import { z } from 'zod';
 import { createActionCatalog, defineActionSpec } from '../base/action.js';
-import { ChannelAccountIdSchema, ContactIdSchema, ConversationIdSchema, IdentityKeySchema, ProofSchema, AccountChannelSchema } from './channel.js';
+import { ChannelAccountIdSchema, ContactIdSchema, ConversationIdSchema, IdentityKeySchema, MergeProofSchema, AccountChannelSchema } from './channel.js';
 import {
   ChannelAccountSchema, ContactSchema, ContactStateSchema, ConversationSchema, IdentitySchema, MessageSchema, TimelineItemSchema, AttachmentSchema,
 } from './entities.js';
@@ -133,11 +133,12 @@ export const contactSuggestions = defineActionSpec({
 });
 export const contactMerge = defineActionSpec({
   id: 'cake.contact.merge', capability: 'cake.contact.merge', title: 'Ghép hai khách', kind: 'command',
-  input: z.object({ contactId: ContactIdSchema, intoContactId: ContactIdSchema, proof: ProofSchema })
+  // [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: máy chủ kiểm bằng chứng; thân không quyết định ai xác nhận.
+  input: z.object({ contactId: ContactIdSchema, intoContactId: ContactIdSchema, proof: MergeProofSchema })
     .refine((v) => v.contactId !== v.intoContactId, { message: 'CAKE_MERGE_SELF', path: ['intoContactId'] }),
   output: z.object({ intoContactId: ContactIdSchema, unmergeUntil: z.string() }),
   permission: 'cake:contacts-gop', risk: 'high', idempotent: true, emits: ['bizcity.cake.contact.merged'],
-  reasons: ['CAKE_MERGE_NO_PROOF', 'CAKE_MERGE_SELF'], expose: { rest: 'POST /api/v1/contacts/:contactId/merge', ui: true },
+  reasons: ['CAKE_MERGE_NO_PROOF', 'CAKE_MERGE_PROOF_UNVERIFIED', 'CAKE_MERGE_SELF'], expose: { rest: 'POST /api/v1/contacts/:contactId/merge', ui: true },
 });
 export const contactUnmerge = defineActionSpec({
   id: 'cake.contact.unmerge', capability: 'cake.contact.merge', title: 'Tách khách đã ghép', kind: 'command',
