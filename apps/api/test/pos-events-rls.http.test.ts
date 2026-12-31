@@ -8,18 +8,13 @@
 import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
-import { freshDb } from './fresh-db.js';
+// [2027-01-01 02:32 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-101: thân hàm RLS đóng dời vào fresh-db.ts (giữ được khi tệp này bị xoá cùng đường Open POS).
+import { FAIL_CLOSED, freshDb } from './fresh-db.js';
 
 const url = process.env.TEST_DATABASE_URL;
 const SECRET = 'bi-mat-ky-cua-hang-rls-0123456789abcdef';
 const KEY = 'opb_khoaCuaHangRls0123456789';
 const sign = (body: string, secret = SECRET, t = Math.floor(Date.now() / 1000)) => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`;
-/** Thân hàm của lõi ≥ 0.9.18 (open-backend packages/platform/db/migrations/0039_platform_dong_khi_thieu_don_vi.sql). */
-const FAIL_CLOSED = `CREATE OR REPLACE FUNCTION public.bizcity_tenant_visible(row_tenant bigint) RETURNS boolean LANGUAGE sql STABLE PARALLEL SAFE AS $function$
-  SELECT COALESCE(current_setting('bizcity.tenant_scope', true) = 'all', false)
-      OR row_tenant IS NULL
-      OR COALESCE(NULLIF(current_setting('bizcity.tenant_id', true), '')::bigint = row_tenant, false)
-$function$`;
 
 describe.skipIf(!url)('cổng sự kiện cửa hàng dưới RLS đóng khi thiếu đơn vị', () => {
   let app: FastifyInstance;

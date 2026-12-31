@@ -15,6 +15,7 @@ import { hashPassword } from '@bizcity/platform/core/security/password';
 import { signSession } from '@bizcity/platform/core/security/tokens';
 import { db } from '@bizcity/platform/db/client';
 import { failure } from '../runtime.js';
+import { withTenant } from '../with-tenant.js';
 
 type Ticket = { email: string; name?: string; login?: string; perms?: string[]; tenant?: string; aud?: string; iat: number; exp: number };
 const b64 = (s: string) => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
@@ -40,7 +41,12 @@ const fails = new Map<string, number[]>();
 const WINDOW = 15 * 60_000, MAX = 30;
 const recent = (k: string, now: number) => (fails.get(k) ?? []).filter((t) => now - t < WINDOW);
 
-async function issue(tenant: { id: string; code: string }, email: string, fullName: string, roleIfNew: string, perms?: string[]) {
+// [2027-01-01 02:36 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-102: đăng nhập là cổng công khai (ngữ cảnh chưa có đơn vị) ⇒ gắn đơn vị của vé TRƯỚC khi đọc / tạo / cập nhật users (RLS đóng).
+function issue(tenant: { id: string; code: string }, email: string, fullName: string, roleIfNew: string, perms?: string[]) {
+  return withTenant(tenant.id, () => issueInTenant(tenant, email, fullName, roleIfNew, perms));
+}
+
+async function issueInTenant(tenant: { id: string; code: string }, email: string, fullName: string, roleIfNew: string, perms?: string[]) {
   let user = await db.selectFrom('users').select(['id', 'full_name', 'role', 'is_active', 'session_version']).where('tenant_id', '=', tenant.id).where('email', '=', email).executeTakeFirst();
   if (!user) {
     user = await db.insertInto('users').values({ tenant_id: tenant.id, email, full_name: fullName, role: roleIfNew, password_hash: await hashPassword(randomBytes(24).toString('base64url')), is_active: true } as never)
