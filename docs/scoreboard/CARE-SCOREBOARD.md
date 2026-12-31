@@ -11,39 +11,26 @@
 | Kênh | 56 | 5 | 0 | 0.0 |
 | Chat và chăm sóc | 70 | 5 | 0 | 0.0 |
 | Bán hàng | 43 | 3 | 0 | 0.0 |
-| Tự động hoá và vận hành | 84 | 9 | 0 | 0.0 |
-| **Tất cả** | 318 | 26 | 0 | 0.0 |
+| Tự động hoá và vận hành | 84 | 9 | 9 | 5.2 |
+| **Tất cả** | 318 | 26 | 9 | 1.4 |
 
 ## Dòng có khai ca test
 
 | Mã | Chức năng | Chế độ | Mức |
 |---|---|---|---|
-| F10-01 | Sao lưu CSDL hằng ngày, giữ 14 bản | S0 | 0 (UNKNOWN phần trên) |
-| F10-02 | Sao lưu tệp đính kèm cùng mốc | S0 | 0 (UNKNOWN phần trên) |
-| F10-03 | Kiểm khoá mã hoá còn đúng | S0 | 0 (UNKNOWN phần trên) |
-| F10-07 | Lưu tệp ở đĩa hoặc bucket S3 | S0 | 0 (UNKNOWN phần trên) |
-| F10-08 | Tải lên / tải về có kiểm quyền, chống trùng | S0 | 0 (UNKNOWN phần trên) |
-| F10-11 | Lệnh kênh hỏng thì tự thử lại, quá hạn thì báo "chưa rõ đã gửi" | S0 | 0 (UNKNOWN phần trên) |
-| F10-14 | Chẩn đoán dữ liệu thật | S0 | 0 (UNKNOWN phần trên) |
-| F10-15 | Số đo cho Prometheus | S0 | 0 (UNKNOWN phần trên) |
-| F10-18 | Bảng điểm hằng ngày từ bằng chứng | S0 | 0 (UNKNOWN phần trên) |
+| F10-01 | Sao lưu CSDL hằng ngày, giữ 14 bản | S0 | 40 |
+| F10-02 | Sao lưu tệp đính kèm cùng mốc | S0 | 40 |
+| F10-03 | Kiểm khoá mã hoá còn đúng | S0 | 40 |
+| F10-07 | Lưu tệp ở đĩa hoặc bucket S3 | S0 | 40 |
+| F10-08 | Tải lên / tải về có kiểm quyền, chống trùng | S0 | 60 |
+| F10-11 | Lệnh kênh hỏng thì tự thử lại, quá hạn thì báo "chưa rõ đã gửi" | S0 | 60 |
+| F10-14 | Chẩn đoán dữ liệu thật | S0 | 60 |
+| F10-15 | Số đo cho Prometheus | S0 | 60 |
+| F10-18 | Bảng điểm hằng ngày từ bằng chứng | S0 | 40 |
 
 ## UNKNOWN (ca đã khai nhưng không tính được)
 
-- F10-01: mức 40 — chưa chạy: apps/api/test/backup-set.test.ts › giữ N bộ đầy đủ mới nhất
-- F10-01: mức 40 — chưa chạy: apps/api/test/backup-set.test.ts › chưa có bộ đầy đủ nào
-- F10-02: mức 40 — chưa chạy: apps/api/test/backup-set.test.ts › chụp CSDL SQLite đang mở
-- F10-03: mức 40 — chưa chạy: apps/api/test/backup-set.test.ts › đúng khoá ⇒ null
-- F10-03: mức 40 — chưa chạy: apps/api/test/backup-set.test.ts › CONNECTOR_ENCRYPTION_KEY đặt tay phải khớp
-- F10-07: mức 40 — chưa chạy: apps/api/test/storage.test.ts › khoá theo chuẩn; ghi / đọc / head / xoá
-- F10-08: mức 60 — chưa chạy: apps/api/test/files.http.test.ts › tải ảnh lên
-- F10-08: mức 60 — chưa chạy: apps/api/test/files.http.test.ts › tải về trong app
-- F10-11: mức 60 — chưa chạy: apps/api/test/send.http.test.ts › máy kết nối sập
-- F10-11: mức 60 — chưa chạy: apps/api/test/send.http.test.ts › máy kết nối từ chối
-- F10-14: mức 60 — chưa chạy: apps/api/test/diagnose.http.test.ts › dữ liệu do kernel ghi
-- F10-14: mức 60 — chưa chạy: apps/api/test/diagnose.http.test.ts › làm hỏng ngoài kernel
-- F10-15: mức 60 — chưa chạy: apps/api/test/observability.http.test.ts › /metrics: số đo nền
-- F10-18: mức 40 — chưa chạy: tools/care-scoreboard.test.mjs › bảng vừa sinh
+Không có.
 
 ## Hoãn
 
@@ -76,4 +63,4 @@
 
 ## Lượt chạy làm bằng chứng
 
-Chưa có.
+- test · commit 2fd0230 · 2026-12-31

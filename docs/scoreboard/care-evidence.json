@@ -1,0 +1,98 @@
+{
+ "schema": "cake_care_evidence@1",
+ "files": {
+  "apps/api/test/backup-set.test.ts": {
+   "sha256": "ebc60291ad514b5eb263d0fd68e57778e570574ee2e40e63b23e00123c769f60",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "dọn bộ sao lưu > giữ N bộ đầy đủ mới nhất; bộ dở dang cũ bị dọn, bộ dở dang mới hơn thì để; tệp lạ không bị đụng": "pass",
+    "dọn bộ sao lưu > chưa có bộ đầy đủ nào ⇒ không xoá gì; keep sai ⇒ từ chối": "pass",
+    "dấu khoá > đúng khoá ⇒ null; sai khoá ⇒ nói rõ, không lộ khoá; dấu không chứa khoá": "pass",
+    "dấu khoá > CONNECTOR_ENCRYPTION_KEY đặt tay phải khớp": "pass",
+    "phiên máy kết nối và tệp đính kèm > chụp CSDL SQLite đang mở (WAL) thành bản đọc được; bỏ nhật ký; sửa một byte ⇒ kiểm đỏ": "pass",
+    "phiên máy kết nối và tệp đính kèm > không có volume ⇒ null; khoá tệp thoát thư mục ⇒ từ chối": "pass"
+   }
+  },
+  "apps/api/test/diagnose.http.test.ts": {
+   "sha256": "e147004958341addc239a3b6c7eba9b2ccf116d49f3aa69e3c60972d96475a6b",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "chẩn đoán dữ liệu thật SC-CAKE-2..5 > dữ liệu do kernel ghi ⇒ cả bốn phép kiểm ĐẠT; cần quyền reports:read": "pass",
+    "chẩn đoán dữ liệu thật SC-CAKE-2..5 > làm hỏng ngoài kernel ⇒ đúng phép kiểm báo (state lệch · MERGE bằng tên · đảo chéo khách)": "pass"
+   }
+  },
+  "apps/api/test/files.http.test.ts": {
+   "sha256": "6bbc9886ea0b47e9067ee0b3cd446ec693cea205249e29b8ee40a7768d6a22a3",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "đường tệp: tải lên / tải về / đường dẫn ký > tải ảnh lên ⇒ FileView, ghi bằng chứng (băm gọn); cùng nội dung ⇒ deduped; cùng khoá + tệp khác ⇒ IDEMPOTENCY_CONFLICT": "pass",
+    "đường tệp: tải lên / tải về / đường dẫn ký > tệp chạy được ⇒ 400 FILE_TYPE_NOT_ALLOWED; ảnh 12 MB ⇒ FILE_TOO_LARGE (vượt trần 1 MB mặc định của máy chủ vẫn đọc được); thân > 26 MB ⇒ 413": "pass",
+    "đường tệp: tải lên / tải về / đường dẫn ký > tải về trong app: cần đăng nhập; trả đúng nội dung, nosniff, inline cho ảnh": "pass",
+    "đường tệp: tải lên / tải về / đường dẫn ký > đường dẫn ký cho Cell: CAKE_PUBLIC_URL + /files/v1/<vé>, tải không cần đăng nhập; sửa vé / hết hạn ⇒ 403": "pass"
+   }
+  },
+  "apps/api/test/observability.http.test.ts": {
+   "sha256": "c3e59253460265ad4e1705f5b00eb757b68866cf519f71c488895d5d90d4d759",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "quan sát: traceparent, X-Request-Id, /metrics > nhận traceparent ⇒ tiếp trace đó: lỗi mang traceId, span action cùng trace; X-Request-Id của bên gọi được trả lại": "pass",
+    "quan sát: traceparent, X-Request-Id, /metrics > /metrics: số đo nền + bizcity_cake_*, không nhãn đơn vị / người; METRICS_TOKEN đặt thì cần Bearer": "pass"
+   }
+  },
+  "apps/api/test/send.http.test.ts": {
+   "sha256": "5aa9797e4a954d8deb92b8b541a83069f5f04fe9ee920091b54e4a218027dc4b",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > gửi ⇒ máy kết nối nhận lệnh đúng khuôn (ký, khoá nối, Idempotency-Key = khoá lệnh); delivery.updated ⇒ \"đã gửi\" + mã thật, không thêm dòng sổ": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > máy kết nối sập ⇒ queued; gửi lại CÙNG khoá khi nó sống lại ⇒ accepted": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > máy kết nối từ chối ⇒ tin \"lỗi\"; quá 10 phút không tới máy kết nối ⇒ \"chưa rõ đã gửi\", không gửi khoá mới": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > chưa có máy kết nối ⇒ NOT_READY, không ghi tin; tài khoản mất kết nối ⇒ CAKE_CHANNEL_NOT_CONNECTED": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > gửi thử kết nối ⇒ lệnh account.test tới máy kết nối, ghi tested_at; không nhận ⇒ báo lỗi": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > hai chiều CHỈ khi đủ bằng chứng: chỉ có chiều vào ⇒ false; tin chủ gõ trên điện thoại (không qua lệnh Cake) không tính": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > lệnh 0.2: thu hồi tin của shop (một khoá, không gửi trùng; touch revoked ⇒ tin đã thu hồi), thả cảm xúc, đồng bộ danh bạ, tìm theo SĐT; chặn thu hồi tin khách / tin chưa có mã kênh": "pass",
+    "tin ra kênh qua máy kết nối (open-cake ⇄ máy kết nối giả) > gửi tin có ảnh: máy kết nối nhận đường dẫn ký; hàng chờ giữ file:<id>; tệp lạ / ref ngoài / kênh không gửi tệp ⇒ từ chối, không ghi tin": "pass"
+   }
+  },
+  "apps/api/test/storage.test.ts": {
+   "sha256": "2c928ace49d44fdd6251bb93aa1cb2b8a8e932100d9ab881169cf158edb659f9",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "bộ lưu 'local' > khoá theo chuẩn; ghi / đọc / head / xoá": "pass",
+    "bộ lưu 'local' > hai site cùng tenant_id = 1, cùng tệp ⇒ hai khoá khác tiền tố, đọc riêng được (SC-STOR-2)": "pass",
+    "bộ lưu 'local' > chép tiền tố site chia lượt: dừng giữa chừng rồi tiếp ⇒ đủ tệp, không trùng (SC-STOR-5); dọn tiền tố": "pass",
+    "bộ lưu 'local' > đường dẫn ký: đúng ⇒ tải được; sửa / hết hạn ⇒ từ chối (SC-STOR-3)": "pass",
+    "bộ lưu 'local' > chặn khoá thoát thư mục / sai khuôn": "pass",
+    "không có S3 ⇒ vẫn lưu trên đĩa (như WP media) > mặc định (không đặt gì) ⇒ bộ đĩa chạy được, có lý do khi lệch cấu hình": "pass",
+    "không có S3 ⇒ vẫn lưu trên đĩa (như WP media) > đặt s3 nhưng thiếu biến ⇒ bộ đĩa chạy được, có lý do khi lệch cấu hình": "pass",
+    "không có S3 ⇒ vẫn lưu trên đĩa (như WP media) > tên bộ sai ⇒ bộ đĩa chạy được, có lý do khi lệch cấu hình": "pass",
+    "không có S3 ⇒ vẫn lưu trên đĩa (như WP media) > đủ cấu hình s3 ⇒ dùng s3 (không gọi mạng lúc dựng)": "pass",
+    "không có S3 ⇒ vẫn lưu trên đĩa (như WP media) > index.ts không import tĩnh bộ s3 / AWS SDK (bản chỉ dùng đĩa không nạp SDK)": "pass"
+   }
+  },
+  "tools/care-scoreboard.test.mjs": {
+   "sha256": "367a71460fb427e4267f728f1d8f59cf123250b08ab8448e7900d1384b310969",
+   "kind": "test",
+   "commit": "2fd0230",
+   "recordedAt": "2026-12-31",
+   "cases": {
+    "mức tính từ bằng chứng > đạt tới mức cao nhất mà mọi ca dưới nó đều đạt; ca hỏng ở dưới chặn mức trên": "pass",
+    "mức tính từ bằng chứng > chưa chạy, không thấy ca, tệp test đã đổi ⇒ 0 và nêu lý do; test thường không lên 80": "pass",
+    "mức tính từ bằng chứng > đọc JUnit: đạt / hỏng / bỏ qua, tên có ký tự mã hoá; sổ chỉ giữ tệp được trích": "pass",
+    "mức tính từ bằng chứng > tệp nguồn có trường điểm hoặc trích tệp không tồn tại ⇒ lỗi": "pass",
+    "--check > bảng vừa sinh ⇒ đạt; sửa điểm bằng tay ⇒ đỏ; lượt mới hỏng ca đã ghi đạt ⇒ đỏ": "pass"
+   }
+  }
+ }
+}
