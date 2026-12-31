@@ -14,9 +14,10 @@ describe.skipIf(!url)('cấp khoá máy kết nối lúc cài (K6)', () => {
   let dir = '', file = '';
   let prov: typeof import('../src/connector-link.js').provisionConnectorLink;
   const o = () => ({ slug: 'hoa-mai', url: 'http://cake-connector:3901/', file });
+  let dbUrl = '';
   beforeAll(async () => {
     process.env.CAKE_SECRET_KEY = 'khoa-ma-hoa-thu-0123456789abcdef0123';
-    await freshDb(url!, 'cap_khoa_ket_noi');
+    dbUrl = await freshDb(url!, 'cap_khoa_ket_noi');
     await (await import('../src/seed-dev.js')).seedDev('hoa-mai');
     prov = (await import('../src/connector-link.js')).provisionConnectorLink;
     dir = mkdtempSync(join(tmpdir(), 'cake-link-')); file = join(dir, 'sub', 'connector.env');
@@ -47,14 +48,18 @@ describe.skipIf(!url)('cấp khoá máy kết nối lúc cài (K6)', () => {
     const { db } = await import('@bizcity/platform/db/client');
     const { sql } = await import('kysely');
     const n = async (t: string) => Number((await sql<{ n: string }>`SELECT count(*) AS n FROM ${sql.table(t)}`.execute(db)).rows[0]!.n);
+    // [2027-01-01 02:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-101: DDL (dựng lại hình cũ + áp 0110) chạy bằng kết nối CHỦ như job migrate; phần còn lại vẫn chạy dưới vai ứng dụng.
+    const pg = (await import('pg')).default;
+    const owner = new pg.Client({ connectionString: dbUrl }); await owner.connect();
     // dựng lại hình trước 0110: CHECK cũ + đơn vị ở mode hub, chưa có khoá
-    await sql`ALTER TABLE channel_links DROP CONSTRAINT channel_links_mode_check`.execute(db);
-    await sql`ALTER TABLE channel_links ADD CONSTRAINT channel_links_mode_check CHECK (mode IN ('hub','self'))`.execute(db);
+    await owner.query('ALTER TABLE channel_links DROP CONSTRAINT channel_links_mode_check');
+    await owner.query("ALTER TABLE channel_links ADD CONSTRAINT channel_links_mode_check CHECK (mode IN ('hub','self'))");
     await sql`UPDATE channel_links SET mode = 'hub', connector_url = NULL, key_sealed = NULL, secret_sealed = NULL`.execute(db);
     await sql`UPDATE channel_accounts SET status = 'connected'`.execute(db);
     const before = [await n('contacts'), await n('conversations'), await n('messages'), await n('channel_accounts')];
     expect(before[3]).toBeGreaterThan(0);
-    await sql.raw(readFileSync(new URL('../../../db/migrations/0110_direct_channels.sql', import.meta.url), 'utf8')).execute(db);
+    await owner.query(readFileSync(new URL('../../../db/migrations/0110_direct_channels.sql', import.meta.url), 'utf8'));
+    await owner.end();
     expect([await n('contacts'), await n('conversations'), await n('messages'), await n('channel_accounts')]).toEqual(before);
     expect(await n('channel_links')).toBe(0);
     expect((await sql`SELECT DISTINCT status FROM channel_accounts`.execute(db)).rows).toEqual([{ status: 'disconnected' }]);
