@@ -26,7 +26,8 @@ ARG BIZCITY_GIT_SHA=
 ENV NODE_ENV=production PORT=8120 CAKE_MIGRATIONS_DIR=/app/db/migrations BIZCITY_GIT_SHA=${BIZCITY_GIT_SHA}
 COPY --from=build /out apps/api
 COPY db/migrations db/migrations
-RUN mkdir -p /app/logs /app/data && chown node:node /app/logs /app/data
+# [2027-01-01 02:16 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — /link là ổ khoá nối dùng chung: phải thuộc node, không thì job db-migrate không ghi được (cài mới dừng).
+RUN mkdir -p /app/logs /app/data /link && chown node:node /app/logs /app/data /link
 WORKDIR /app/apps/api
 USER node
 EXPOSE 8120

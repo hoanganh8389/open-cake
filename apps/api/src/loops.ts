@@ -20,7 +20,7 @@ export function cakeLoops(opts: { jobs?: CakeLoopJobs } = {}): AppLoop[] {
   return [
     // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — RC-ORDER-1: mỗi phút gửi lại yêu cầu đặt hàng chưa tới được cửa hàng.
     one('cake.order-retry', 60_000, () => jobs.retryQueuedOrders(), true),
-    // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — mỗi 15 giây gửi lại lệnh ra kênh chưa tới Hub (cùng khoá; quá 10 phút ⇒ "chưa rõ đã gửi").
+    // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — mỗi 15 giây gửi lại lệnh ra kênh chưa tới máy kết nối (cùng khoá; quá 10 phút ⇒ "chưa rõ đã gửi").
     one('cake.channel-command-retry', 15_000, () => jobs.retryChannelCommands(), false),
     // [2026-11-26 11:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-6 — RC-ORDER-1: mỗi 5 phút đối chiếu yêu cầu đã gửi > 15 phút mà cửa hàng chưa có trạng thái.
     one('cake.order-reconcile', 300_000, () => jobs.reconcileSentOrders(), true),

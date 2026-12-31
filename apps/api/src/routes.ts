@@ -24,7 +24,7 @@ export const APP_ID = 'open-cake';
 export interface CakeAppOptions {
   tenant?: string;
   logger?: boolean;
-  hub?: { key: string; secret: string; now?: () => number };
+  ingress?: { now?: () => number };
   stream?: { maxMs?: number; pingMs?: number };
 }
 
@@ -43,7 +43,7 @@ export function mountCakeRoutes(app: FastifyInstance, opts: CakeAppOptions = {})
   });
   app.get('/api/v1/system/actions', { config: { public: true } }, async () => ({ ok: true, data: { implemented: [...cakeActions().keys()].sort(), total: ALL_ACTIONS.length } }));
   app.get('/api/v1/system/core-routes', { config: { public: true } }, async () => ({ ok: true, data: coreRoutes() }));
-  registerIngress(app, opts.hub);
+  registerIngress(app, opts.ingress);
   registerClientErrors(app);
   registerPosEvents(app);
   registerDiagnostics(app);

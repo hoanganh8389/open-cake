@@ -19,6 +19,8 @@ RUN pnpm install --frozen-lockfile
 COPY tsconfig.base.json vitest.config.ts bizcity.authz.json ./
 COPY packages packages
 COPY apps apps
+# [2027-01-01 02:09 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — sửa lỗi có sẵn: test loi-dev đọc tools/ nhưng ảnh chưa chép ⇒ bước kiểm luôn trượt, cài mới dừng giữa chừng.
+COPY tools tools
 # Kiểm trước khi đóng gói: hợp đồng + giả lập phải xanh, kiểu phải sạch.
 RUN pnpm exec vitest run && pnpm run typecheck && pnpm run web:build
 

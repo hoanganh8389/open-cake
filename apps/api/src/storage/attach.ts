@@ -12,17 +12,21 @@ import { fileLink } from './routes.js';
 type Attachment = ChannelCommand['content']['attachments'][number];
 
 const FILE_REF = /^file:([0-9A-HJKMNP-TV-Z]{26})$/;
-/** Kênh gửi được ảnh / tệp qua máy kết nối hoặc Hub. */
+/** Kênh gửi được ảnh / tệp qua máy kết nối. */
 const CAN_ATTACH = new Set(['zalo_personal']);
+// [2027-01-01 02:05 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — máy kết nối hiện CHỈ gửi phần chữ và vẫn báo "sent" ⇒ mặc định chặn, không để nhân viên tưởng ảnh đã tới khách.
+//   Bật CAKE_CONNECTOR_ATTACHMENTS=1 khi bản máy kết nối đang ghim đã gửi được tệp.
+const attachOn = () => process.env.CAKE_CONNECTOR_ATTACHMENTS === '1';
 export const LINK_TTL_SEC = 15 * 60;
 
 export async function resolveOutgoing(tx: Db, tenantId: string, channel: string, atts: Attachment[]): Promise<Attachment[]> {
   if (!atts.length) return [];
   if (!CAN_ATTACH.has(channel)) {
     throw failure('VALIDATION_ERROR', channel === 'facebook_personal'
-      ? 'Facebook cá nhân chỉ gửi chữ — gửi ảnh / tệp cho khách Facebook: dùng Fanpage.'
+      ? 'Facebook cá nhân chỉ gửi chữ — chưa gửi được ảnh / tệp.'
       : 'Kênh này chưa gửi được ảnh / tệp.', { field: 'attachments' });
   }
+  if (!attachOn()) throw failure('VALIDATION_ERROR', 'Máy kết nối chưa gửi được ảnh / tệp qua Zalo — gửi chữ, hoặc gửi ảnh từ điện thoại.', { field: 'attachments' });
   const ids = atts.map((a) => FILE_REF.exec(a.ref)?.[1]);
   if (ids.some((x) => !x)) throw failure('VALIDATION_ERROR', 'Tệp đính kèm phải tải lên trước (cake.file.upload) và gửi dạng file:<mã>.', { field: 'attachments' });
   const rows = await tx.selectFrom('files').select(['file_id', 'kind', 'content_type', 'original_name', 'size_bytes'])

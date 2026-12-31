@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer contracts
-// [2026-11-24 03:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-002 — S002-5: bizcity_touch@1 (docs/contracts/BIZCITY-TOUCH-v1.md 0.1.0-draft) — Cell → Hub → Cake.
+// [2026-11-24 03:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-002 — S002-5: bizcity_touch@1 (docs/contracts/BIZCITY-TOUCH-v1.md 0.1.0-draft) — máy kết nối → Cake.
 //   Thân KHÔNG được có contactId / tenantId / siteId / bí mật (strict ở gốc).
 import { z } from 'zod';
 import { AccountChannelSchema, ChannelSchema, IdentityKeyBaseSchema, IdentityKeySchema } from './channel.js';

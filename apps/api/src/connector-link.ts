@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer api
 // [2026-11-26 10:23 PM Johnny Chu - Chu Hoàng Anh] KN K6 — cấp khoá nối nội bộ lúc cài (25-KET-NOI-KENH §4: Tự cài chạy sẵn, ① ② Đạt sẵn, không phải dán gì).
-//   Job db-migrate chạy tệp này khi CAKE_CONNECTOR_URL có giá trị: đơn vị CHƯA có cách kết nối ⇒ đặt Tự cài trỏ vào máy kết nối trong compose + sinh khoá / bí mật (mã hoá trong
-//   channel_links) và ghi CAKE_CONNECTOR_KEY / CAKE_CONNECTOR_SECRET vào tệp trên volume dùng chung để máy kết nối nạp. Chạy lại an toàn: đơn vị đã chọn Hub ⇒ không đổi; mất volume ⇒ ghi lại
+//   Job db-migrate chạy tệp này khi CAKE_CONNECTOR_URL có giá trị: đơn vị CHƯA có cách kết nối ⇒ trỏ vào máy kết nối trong compose + sinh khoá / bí mật (mã hoá trong
+//   channel_links) và ghi CAKE_CONNECTOR_KEY / CAKE_CONNECTOR_SECRET vào tệp trên volume dùng chung để máy kết nối nạp. Chạy lại an toàn: mất volume ⇒ ghi lại
 //   tệp từ khoá đã lưu (giải mã bằng CAKE_SECRET_KEY). Tệp 0600; không in khoá ra log.
+// [2027-01-01 02:04 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — tệp mang thêm CAKE_CONNECTOR_CREDENTIALS_KEY (khoá mã hoá phiên Zalo / Facebook trên đĩa của máy kết nối), dẫn xuất từ CAKE_SECRET_KEY:
+//   người cài không phải tự sinh khoá thứ hai, mất volume cake-link vẫn ra đúng khoá cũ. CONNECTOR_ENCRYPTION_KEY đặt tay (bản cài cũ) vẫn được ưu tiên ở compose.
+import { hkdfSync } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { sql } from 'kysely';
@@ -12,13 +15,19 @@ import './db-types.js';
 import { issueConnectorKey } from './care/channel-link.js';
 import { open } from './orders/clients.js';
 
-export type LinkResult = 'created' | 'rewritten' | 'skipped-hub';
+export type LinkResult = 'created' | 'rewritten';
+
+/** 64 ký tự hex, ổn định theo CAKE_SECRET_KEY. */
+export function credentialsKey(): string {
+  const k = process.env.CAKE_SECRET_KEY ?? '';
+  if (k.length < 32) throw new Error('CAKE_SECRET_KEY cần ≥ 32 ký tự để cấp khoá cho máy kết nối (xem .env.example).');
+  return Buffer.from(hkdfSync('sha256', k, 'open-cake', 'connector-credentials@1', 32)).toString('hex');
+}
 
 export async function provisionConnectorLink(o: { slug: string; url: string; file: string }): Promise<LinkResult> {
   const { rows: [t] } = await sql<{ id: string }>`SELECT id::text AS id FROM tenants WHERE code = ${o.slug}`.execute(db);
   if (!t) throw new Error(`Không có đơn vị "${o.slug}" — chạy sau migrate / seed.`);
   const cur = await db.selectFrom('channel_links').selectAll().where('tenant_id', '=', t.id).executeTakeFirst();
-  if (cur?.mode === 'hub') return 'skipped-hub';
   let key: string, secret: string, res: LinkResult;
   if (cur?.key_sealed && cur.secret_sealed) { key = open(cur.key_sealed); secret = open(cur.secret_sealed); res = 'rewritten'; }
   else {
@@ -29,7 +38,7 @@ export async function provisionConnectorLink(o: { slug: string; url: string; fil
     else await db.insertInto('channel_links').values({ ...v, tenant_id: t.id } as never).execute();
   }
   mkdirSync(dirname(o.file), { recursive: true });
-  writeFileSync(o.file, `CAKE_CONNECTOR_KEY=${key}\nCAKE_CONNECTOR_SECRET=${secret}\n`, { mode: 0o600 });
+  writeFileSync(o.file, `CAKE_CONNECTOR_KEY=${key}\nCAKE_CONNECTOR_SECRET=${secret}\nCAKE_CONNECTOR_CREDENTIALS_KEY=${credentialsKey()}\n`, { mode: 0o600 });
   return res;
 }
 

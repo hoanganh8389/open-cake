@@ -8,15 +8,16 @@ import { ChannelCommandSchema, type ChannelCommand } from '@open-cake/contracts'
 import { failure, type Ctx, type Handler } from '../runtime.js';
 import { notifyChanged } from '../stream.js';
 import { assertConversationVisible } from './scope.js';
-import { CAPS, accountOf, dispatch, hub } from './send.js';
+import { CAPS, accountOf, dispatch } from './send.js';
+import { channelTarget } from './channel-link.js';
 
 type Acc = Awaited<ReturnType<typeof accountOf>>;
 const unix = () => Math.floor(Date.now() / 1000);
 
-/** Xếp một lệnh vào hàng chờ + gửi ngay. Cùng khoá đã có ⇒ trả trạng thái cũ, không gửi lần hai (Hub / máy kết nối chống trùng theo khoá). */
+/** Xếp một lệnh vào hàng chờ + gửi ngay. Cùng khoá đã có ⇒ trả trạng thái cũ, không gửi lần hai (máy kết nối chống trùng theo khoá). */
 async function queueCommand(ctx: Ctx, acc: Acc, operation: ChannelCommand['operation'], key: string, target: Partial<ChannelCommand['target']>, options: Partial<ChannelCommand['options']>) {
   const { tx, tenantId } = ctx;
-  await hub(tx as Db, tenantId); // chưa có đích lệnh (Hub / máy kết nối) ⇒ NOT_READY ngay
+  await channelTarget(tx as Db, tenantId); // chưa có máy kết nối ⇒ NOT_READY ngay
   const old = await tx.selectFrom('channel_commands').select(['state']).where('tenant_id', '=', tenantId).where('command_key', '=', key).executeTakeFirst();
   if (old) return { commandKey: key, state: old.state as 'accepted' };
   const body = ChannelCommandSchema.parse({

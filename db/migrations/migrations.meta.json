@@ -54,6 +54,12 @@
       "since": "0.1.0",
       "reversible": false,
       "sha256": "0a5a3e08d721863321c2a7cd1926f72d679c6d9b6e10c2327f1f6e21082bf3ec"
+    },
+    {
+      "file": "0110_direct_channels.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "d44d5133fd92f632610e4d5c2a2e14dd6032dfe5cd4ef02c5d2892ce538f25fd"
     }
   ]
 }

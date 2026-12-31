@@ -7,7 +7,7 @@ import { Counter, Gauge } from '@bizcity/platform/core/metrics';
 
 /** Số đo riêng của Cake (SC-OBS-1: số đo dùng ở bảng / cảnh báo phải khai trong mã). Nhãn chỉ là tập nhỏ cố định. */
 export const cakeMetrics = {
-  touches: new Counter('bizcity_cake_touches_total', 'Lần chạm khách Hub gửi vào cổng /ingress/v1/touch theo kết quả (accepted, unchanged, rejected)'),
+  touches: new Counter('bizcity_cake_touches_total', 'Lần chạm khách máy kết nối gửi vào cổng /ingress/v1/touch theo kết quả (accepted, unchanged, rejected)'),
   streamClients: new Gauge('bizcity_cake_stream_clients', 'Số luồng gợi ý realtime (GET /api/v1/stream) đang mở'),
   clientErrors: new Counter('bizcity_cake_client_errors_total', 'Lỗi giao diện web gửi về POST /system/client-errors theo kết quả (logged, limited)'),
 };

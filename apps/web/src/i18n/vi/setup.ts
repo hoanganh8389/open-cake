@@ -1,16 +1,11 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-11-26 10:13 PM Johnny Chu - Chu Hoàng Anh] KN K7 — chữ của Cài đặt › Kết nối kênh và Thiết lập Zalo trong 4 bước (mockup kết nối ①②③④ đã duyệt, 25-KET-NOI-KENH).
-//   Lợi ích BizCity Hub là cặp [chữ đậm, phần còn lại] để màn in <b> mà không ghép chuỗi.
+// [2027-01-01 02:05 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — bỏ chữ của BizCity Hub (ADR-0005).
 export const setup = {
   link: {
     title: 'Kết nối kênh',
-    sub: 'Cách Open CRM nhận và gửi tin Zalo / Facebook. Đổi cách không mất lịch sử khách và hội thoại.',
-    self: 'Tự cài', selfDesc: 'Máy kết nối chạy ngay trên máy chủ của bạn. Phiên đăng nhập Zalo / Facebook nằm trên máy của bạn.',
-    free: 'Miễn phí', inUse: 'Đang dùng',
-    hub: 'BizCity Hub', hubMeta: 'zalo.bizcity.vn · khoá 1API',
-    hubDesc: 'BizCity giữ máy kết nối cho bạn, kèm trợ lý AI trả lời, MCP và quản lý số từ xa.',
-    hubNotReady: 'Máy chủ này chưa nối BizCity Hub (CAKE_HUB_URL, CAKE_HUB_SITE_KEY, CAKE_HUB_SECRET).',
+    sub: 'Open CRM nối thẳng Zalo và Facebook bằng máy kết nối chạy trên máy chủ của bạn. Phiên đăng nhập nằm trên máy của bạn.',
     connector: 'Máy kết nối',
     checkedAt: (at: string) => `kiểm lúc ${at}`,
     notChecked: 'chưa kiểm',
@@ -27,40 +22,20 @@ export const setup = {
     issuedKey: 'CAKE_CONNECTOR_KEY', issuedSecret: 'CAKE_CONNECTOR_SECRET',
     issuedHint: 'Đóng trang là không xem lại được; quên thì bấm Đổi khoá (khoá cũ hết hiệu lực ngay).',
   },
-  offer: {
-    title: 'Dùng BizCity Hub để có thêm trợ lý',
-    later: 'Để sau', go: 'Chuyển sang BizCity Hub',
-    items: [
-      ['Trợ lý AI trả lời khách 24/7', ' theo Agent Guru của bạn — nhân viên vẫn thấy mọi tin trong hộp thư'],
-      ['MCP', ': trợ lý tra đơn, tồn, công nợ và soạn sẵn câu trả lời — nhân viên bấm duyệt mới gửi'],
-      ['Quản lý số từ xa', ': quét lại QR, cảnh báo khi số rớt phiên, xem ở bất cứ đâu'],
-      ['Không phải tự cập nhật', ' khi Zalo / Facebook đổi — BizCity lo'],
-    ] as const,
-    foot: 'Cần khoá 1API (lấy ở trang tài khoản BizCity). Gói và giá xem tại bizcity.vn. Tự cài vẫn đủ mọi tính năng CRM.',
-    doneTitle: 'Muốn có thêm trợ lý trả lời khách?',
-    doneItems: [
-      ['Trợ lý AI trả lời 24/7', ' và soạn nháp đơn / báo giá qua MCP — nhân viên duyệt mới gửi.'],
-      ['Lịch sử và khách giữ nguyên', '; chỉ cần dán khoá 1API rồi quét QR lại.'],
-    ] as const,
-    see: 'Xem BizCity Hub',
-  },
   steps: {
-    title: 'Thiết lập Zalo trong 4 bước', titleFb: 'Thiết lập Facebook trong 4 bước', s3Fb: 'Bước 3 · Đăng nhập nick Facebook',
+    title: 'Kết nối Zalo trong 4 bước', titleFb: 'Kết nối Facebook trong 4 bước', s3Fb: 'Bước 3 · Đăng nhập nick Facebook',
     sub: 'Làm lần lượt từ trên xuống. Mỗi bước tự kiểm tra và báo Đạt hay Chưa đạt ngay.',
     progress: (n: number) => `${n}/4 bước xong`,
     ok: 'Đạt', notYet: 'Chưa đạt', waitPrev: 'Chờ bước trước', picking: 'Đang chọn',
     s1: 'Bước 1 · Kết nối tài khoản',
     s1Self: 'Khoá nối nội bộ đã có sẵn từ lúc cài — không cần dán gì.',
     s1SelfNo: 'Chưa có khoá nối — mở Cài đặt › Kết nối kênh, lưu địa chỉ máy kết nối.',
-    s1Hub: 'Máy chủ đã nối BizCity Hub.',
-    s2: 'Bước 2 · Kết nối máy chủ Zalo',
-    s2Self: (at: string) => `Máy kết nối đang chạy trên máy chủ của bạn (zca-js) · kiểm lúc ${at}.`,
+    s2: 'Bước 2 · Máy kết nối',
+    s2Self: (at: string) => `Máy kết nối đang chạy trên máy chủ của bạn · kiểm lúc ${at}.`,
     s2SelfNo: 'Chưa kiểm được máy kết nối — bấm Kiểm tra.',
-    s2Hub: 'Zalo Hub của BizCity — không cần cài gì thêm.',
-    other: 'Dùng dịch vụ khác…', check: 'Kiểm tra',
+    other: 'Cài đặt máy kết nối', check: 'Kiểm tra',
     s3: 'Bước 3 · Đăng nhập số Zalo',
     s3Desc: 'Đặt tên cho số, rồi quét mã QR bằng ứng dụng Zalo trên điện thoại của số đó.',
-    s3Hub: 'Đơn vị đang dùng BizCity Hub: quét QR ở trang của Hub, số sẽ tự hiện ở đây.',
     // [2026-11-26 10:44 PM Johnny Chu - Chu Hoàng Anh] KN W4b-2 — chọn kênh ở bước ③ + đăng nhập Facebook cá nhân (máy kết nối Tự cài)
     pickChannel: 'Kênh cần kết nối', chZalo: 'Zalo cá nhân', chFb: 'Facebook cá nhân',
     fbDesc: 'Đăng nhập tài khoản Facebook (nên dùng nick phụ). Mật khẩu chỉ đi qua một lần tới máy kết nối của bạn, Open CRM không lưu.',

@@ -5,26 +5,29 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import type { ActionClient } from '@open-cake/action-client';
 import { freshDb } from './fresh-db.js';
+import { linkConnector } from './connector-key.js';
 import { clientFor, devToken } from './http-client.js';
 
 const url = process.env.TEST_DATABASE_URL;
-const HUB = { key: 'hub_kiem_thu_0123456789', secret: 'bi-mat-kiem-thu-0123456789-abcdefghijk' };
+const LINK = { key: '', secret: '' }; // khoá nối + bí mật của máy kết nối, cấp ở beforeAll
 
-describe.skipIf(!url)('cổng nhận Hub + hộp thư / danh bạ trên Postgres', () => {
+describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', () => {
   let app: FastifyInstance;
   let token: string;
   let c: ActionClient;
   let sign: (secret: string, body: string, t?: number) => string;
   const C = () => import('@open-cake/contracts');
   const post = (body: string, headers: Record<string, string>) => app.inject({ method: 'POST', url: '/ingress/v1/touch', payload: body, headers: { 'content-type': 'application/json', ...headers } });
-  const ok = (body: string, t?: number) => ({ authorization: `Bearer ${HUB.key}`, 'x-bizcity-contract': 'bizcity_touch@1', 'x-bizcity-signature': sign(HUB.secret, body, t) });
+  const ok = (body: string, t?: number) => ({ authorization: `Bearer ${LINK.key}`, 'x-bizcity-contract': 'bizcity_touch@1', 'x-bizcity-signature': sign(LINK.secret, body, t) });
 
   beforeAll(async () => {
     process.env.CAKE_DEV_AUTH = '1';
+    process.env.CAKE_SECRET_KEY = 'khoa-ma-hoa-thu-0123456789abcdef0123';
     await freshDb(url!, 'inbox');
     await (await import('../src/seed-dev.js')).seedDev('hoa-mai');
+    Object.assign(LINK, await linkConnector('http://127.0.0.1:9'));
     ({ signTouch: sign } = await import('../src/care/ingress.js'));
-    app = await (await import('../src/server.js')).buildApp({ logger: false, hub: HUB });
+    app = await (await import('../src/server.js')).buildApp({ logger: false });
     token = await devToken(app);
     c = await clientFor(app, token);
   }, 90_000);
@@ -47,6 +50,14 @@ describe.skipIf(!url)('cổng nhận Hub + hộp thư / danh bạ trên Postgres
     expect(bad.statusCode).toBe(401);
     expect(bad.json().error.details.reason).toBe('CAKE_SIGNATURE_INVALID');
     expect((await post(b, { ...ok(b), authorization: 'Bearer sai' })).statusCode).toBe(401);
+    // CAKE-DIRECT — khoá Hub cũ trong môi trường KHÔNG còn mở được cổng; tài khoản lạ ⇒ 503 để máy kết nối giữ tin và gửi lại
+    process.env.CAKE_HUB_KEY = 'hub_kiem_thu_0123456789'; process.env.CAKE_HUB_SECRET = 'bi-mat-kiem-thu-0123456789-abcdefghijk';
+    expect((await post(b, { ...ok(b), authorization: `Bearer ${process.env.CAKE_HUB_KEY}`, 'x-bizcity-signature': sign(process.env.CAKE_HUB_SECRET, b) })).statusCode).toBe(401);
+    delete process.env.CAKE_HUB_KEY; delete process.env.CAKE_HUB_SECRET;
+    const unknown = b.replaceAll('7350219485123001001', '7350219485123009999');
+    const un = await post(unknown, ok(unknown));
+    expect(un.statusCode).toBe(503);
+    expect(un.json().error.details.reason).toBe('CAKE_CHANNEL_NOT_CONNECTED');
     expect((await post(b, ok(b, Math.floor(Date.now() / 1000) - 3600))).json().error.message).toMatch(/lệch giờ/);
     const tampered = b.replace('2 váy', '20 váy'); // thân bị sửa sau khi ký
     expect((await post(tampered, ok(b))).statusCode).toBe(401);

@@ -11,11 +11,6 @@ x-log: &log { driver: json-file, options: { max-size: "10m", max-file: "3" } }
 x-db-env: &dbenv
   DATABASE_URL: postgres://cake:${DB_PASSWORD:-cake-dev}@db:5432/cake
   CAKE_TENANT: ${CAKE_TENANT:-hoa-mai}
-  # [2026-11-24 08:34 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — khoá + bí mật Hub cho POST /ingress/v1/touch; trống ⇒ cổng nhận trả 503 (không mở không xác thực).
-  CAKE_HUB_KEY: ${CAKE_HUB_KEY:-}
-  CAKE_HUB_SECRET: ${CAKE_HUB_SECRET:-}
-  CAKE_HUB_URL: ${CAKE_HUB_URL:-}
-  CAKE_HUB_SITE_KEY: ${CAKE_HUB_SITE_KEY:-}
   JWT_SECRET: ${JWT_SECRET:?Đặt JWT_SECRET trong .env (xem .env.example) — nền chặn khoá mặc định ở bản production}
 
 services:
@@ -31,8 +26,8 @@ services:
     build: { context: ., dockerfile: docker/api.Dockerfile, args: { BIZCITY_GIT_SHA: "${BIZCITY_GIT_SHA:-}" } }
     image: open-cake-api:0.1.0
     # [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — tạo vai ứng dụng cake_app (không siêu người dùng) sau migration.
-    # [2026-11-26 10:23 PM Johnny Chu - Chu Hoàng Anh] KN K6 — CAKE_CONNECTOR_URL có giá trị (bật profile connector) ⇒ sau migrate / seed cấp khoá nối nội bộ (Tự cài) và ghi vào volume cake-link cho máy kết nối.
-    environment: { <<: *dbenv, CAKE_SEED_DEV: "${CAKE_SEED_DEV:-1}", CAKE_APP_ROLE: cake_app, CAKE_SECRET_KEY: "${CAKE_SECRET_KEY:-}", CAKE_CONNECTOR_URL: "${CAKE_CONNECTOR_URL:-}", CAKE_CONNECTOR_LINK_FILE: /link/connector.env }
+    # [2027-01-01 02:09 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — sau migrate / seed luôn cấp khoá nối cho máy kết nối và ghi vào volume cake-link (đặt CAKE_CONNECTOR_URL rỗng = không dùng máy kết nối đi kèm).
+    environment: { <<: *dbenv, CAKE_SEED_DEV: "${CAKE_SEED_DEV:-1}", CAKE_APP_ROLE: cake_app, CAKE_SECRET_KEY: "${CAKE_SECRET_KEY:?Đặt CAKE_SECRET_KEY trong .env (xem .env.example)}", CAKE_CONNECTOR_URL: "${CAKE_CONNECTOR_URL-http://cake-connector:3901}", CAKE_CONNECTOR_LINK_FILE: /link/connector.env }
     volumes: [cake-link:/link]
     command: ["sh", "-c", "node --conditions=cake-dist dist/migrate.js && if [ \"$CAKE_SEED_DEV\" = 1 ]; then node --conditions=cake-dist dist/seed-dev.js; fi && node --conditions=cake-dist dist/connector-link.js"]
     depends_on: { db: { condition: service_healthy } }
@@ -71,20 +66,19 @@ services:
     restart: unless-stopped
     logging: *log
 
-  # [2026-11-26 10:23 PM Johnny Chu - Chu Hoàng Anh] KN K6 — máy kết nối gọn (zalo-hub-connector: chỉ zca + fbchat-v2, KHÔNG trợ lý / agent / MCP — 25-KET-NOI-KENH §3b). Bật: COMPOSE_PROFILES=connector
-  #   và CAKE_CONNECTOR_URL=http://cake-connector:3901 trong .env. Khoá nối nạp từ volume cake-link do db-migrate cấp (không dán tay); phiên Zalo nằm ở volume cake-connector-data (trên máy chủ của bạn).
-  #   Ảnh build từ repo zalo-hub (Dockerfile target connector — W4b): đặt CAKE_CONNECTOR_IMAGE nếu dùng tên khác.
+  # [2027-01-01 02:09 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — máy kết nối: nói THẲNG với Zalo (zca-js) và Facebook (fbchat-v2), không qua BizCity Hub (ADR-0005). Chạy sẵn cùng open-cake; chỉ mở trong mạng compose.
+  #   Lần đầu Docker tự dựng ảnh từ repo công khai zalo-hub (target connector) ghim đúng commit; đổi ghim ⇒ đổi CẢ HAI chỗ dưới. Có ảnh dựng sẵn ⇒ CAKE_CONNECTOR_IMAGE.
+  #   Khoá nối + khoá mã hoá phiên nạp từ volume cake-link do db-migrate cấp (không dán tay); phiên Zalo / Facebook ở volume cake-connector-data trên máy chủ của doanh nghiệp.
   cake-connector:
-    image: ${CAKE_CONNECTOR_IMAGE:-zalo-hub-connector:latest}
-    profiles: [connector]
+    build: { context: "https://github.com/hoanganh8389/zalo-hub.git#01b3b1ddb5240e14c7063d7e3d09ccb39659aea2", target: connector }
+    image: ${CAKE_CONNECTOR_IMAGE:-open-cake-connector:01b3b1d}
     environment:
       CAKE_URL: http://api:8120
       CONNECTOR_PORT: "3901"
       DATA_DIR: /data
-      # [2026-11-26 10:39 PM Johnny Chu - Chu Hoàng Anh] KN W4b-2 — Facebook cá nhân (fbchat-v2) trên máy kết nối: TẮT mặc định (tài khoản phụ, có thể bị Facebook kiểm tra); bật: CONNECTOR_FB_ENABLED=true
-      FB_PERSONAL_ENABLED: "${CONNECTOR_FB_ENABLED:-false}"
-      CREDENTIALS_ENCRYPTION_KEY: "${CONNECTOR_ENCRYPTION_KEY:-}"  # 64 ký tự hex (mã hoá phiên Zalo lưu trên đĩa); trống ⇒ máy kết nối từ chối khởi động
-    entrypoint: ["sh", "-c", ". /link/connector.env && export CAKE_CONNECTOR_KEY CAKE_CONNECTOR_SECRET && exec node dist/src/connector/main.js"]
+      FB_PERSONAL_ENABLED: "${CONNECTOR_FB_ENABLED:-true}"  # false = tắt hẳn Facebook cá nhân
+      CREDENTIALS_ENCRYPTION_KEY: "${CONNECTOR_ENCRYPTION_KEY:-}"  # trống ⇒ dùng khoá dẫn xuất từ CAKE_SECRET_KEY; bản cài cũ đã đặt thì GIỮ NGUYÊN
+    entrypoint: ["sh", "-c", ". /link/connector.env && export CAKE_CONNECTOR_KEY CAKE_CONNECTOR_SECRET && export CREDENTIALS_ENCRYPTION_KEY=$${CREDENTIALS_ENCRYPTION_KEY:-$$CAKE_CONNECTOR_CREDENTIALS_KEY} && exec node dist/src/connector/main.js"]
     volumes: [cake-link:/link:ro, cake-connector-data:/data]
     depends_on: { db-migrate: { condition: service_completed_successfully } }
     restart: unless-stopped

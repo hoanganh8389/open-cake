@@ -49,8 +49,8 @@ function appendOut(s: Store, conversationId: string, text: string, attachments: 
   return m;
 }
 
-type Link = { mode: 'hub' | 'self'; connectorUrl: string | null; keyPrefix: string | null; hasSecret: boolean; hubReady: boolean; lastOkAt: string | null; lastError: string | null; issued: null };
-const link = (s: Store): Link => ((s as Store & { channelLink?: Link }).channelLink ??= { mode: 'self', connectorUrl: 'http://cake-connector:3901', keyPrefix: 'ckn.1.gia-lap…', hasSecret: true, hubReady: false, lastOkAt: null, lastError: null, issued: null });
+type Link = { connectorUrl: string | null; keyPrefix: string | null; hasSecret: boolean; lastOkAt: string | null; lastError: string | null; issued: null };
+const link = (s: Store): Link => ((s as Store & { channelLink?: Link }).channelLink ??= { connectorUrl: 'http://cake-connector:3901', keyPrefix: 'ckn.1.gia-lap…', hasSecret: true, lastOkAt: null, lastError: null, issued: null });
 
 export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = {
   'cake.channel.list': (s) => s.accounts,
@@ -141,8 +141,8 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
   'cake.channel-link.get': (s) => link(s),
   'cake.channel-link.set': (s, i) => {
     const l = link(s);
-    const issue = i.mode === 'self' && (i.rotate || !l.hasSecret);
-    Object.assign(l, { mode: i.mode, connectorUrl: i.mode === 'self' ? i.connectorUrl : l.connectorUrl, ...(issue ? { keyPrefix: 'ckn.1.gia-lap…', hasSecret: true } : {}) });
+    const issue = i.rotate || !l.hasSecret;
+    Object.assign(l, { connectorUrl: i.connectorUrl, ...(issue ? { keyPrefix: 'ckn.1.gia-lap…', hasSecret: true } : {}) });
     return { ...l, issued: issue ? { key: `ckn.1.gia-lap-${++s.seq}-0123456789abcdef`, secret: 'bi-mat-gia-lap-0123456789-0123456789-ab' } : null };
   },
   // [2026-11-27 11:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-018 S018-4 — tải tệp giả lập: cùng giới hạn cỡ như máy chủ (ảnh 10 MB, tệp 25 MB); loại đoán theo đuôi (máy chủ thật đoán theo đầu tệp).

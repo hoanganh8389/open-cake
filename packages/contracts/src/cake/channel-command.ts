@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer contracts
-// [2026-11-24 03:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-002 — S002-5: bizcity_channel_command@1 (docs/contracts/BIZCITY-CHANNEL-COMMAND-v1.md) — Cake → Hub → Cell.
+// [2026-11-24 03:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-002 — S002-5: bizcity_channel_command@1 (docs/contracts/BIZCITY-CHANNEL-COMMAND-v1.md) — Cake → máy kết nối.
 //   Kết quả thật về bằng bizcity_touch@1 delivery.updated; hết giờ chờ = unknown, không tự gửi lại (R-CAKE-SEND-2).
 import { z } from 'zod';
 import { AccountChannelSchema } from './channel.js';
@@ -31,7 +31,7 @@ export const ChannelCommandSchema = z.object({
     reaction: z.string().min(1).max(8).optional(),
     phone: z.string().regex(/^\+?[0-9]{8,15}$/).optional(),
   }).strict(),
-  /** chỉ là siêu dữ liệu bằng chứng — Hub không cấp quyền dựa trên trường này. */
+  /** chỉ là siêu dữ liệu bằng chứng — máy kết nối không cấp quyền dựa trên trường này. */
   requestedBy: z.object({ kind: z.enum(['user', 'ai', 'system']), id: z.string() }).strict(),
 }).strict().superRefine((c, ctx) => {
   const needThread = c.operation === 'message.send' || c.operation === 'thread.mark_read';
