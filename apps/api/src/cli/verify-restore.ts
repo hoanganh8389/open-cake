@@ -46,9 +46,9 @@ async function sealedKeys(c: pg.Client, m: SetManifest): Promise<Verdict[]> {
   const problem = keyProblem(m);
   if (problem) return [v('KEY', false, problem)];
   const { open } = await import('../orders/clients.js');
-  // [2027-01-01 03:07 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-542: bảng nào không còn (vd đường cửa hàng cũ bị gỡ) thì bỏ qua, không làm diễn tập đỏ.
+  // [2027-01-01 03:17 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-542: chỉ kiểm khoá còn được dùng (máy kết nối); khoá của đường đơn đã gỡ không còn ai mở.
   const rows: { s: string }[] = [];
-  for (const table of ['channel_links', 'pos_links']) {
+  for (const table of ['channel_links']) {
     if (!(await c.query<{ t: string | null }>('SELECT to_regclass($1)::text AS t', [table])).rows[0]!.t) continue;
     rows.push(...(await c.query<{ s: string }>(`SELECT unnest(ARRAY[key_sealed, secret_sealed]) AS s FROM ${table}`)).rows.filter((r) => r.s));
   }

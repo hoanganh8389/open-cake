@@ -17,7 +17,8 @@ import { needPermission, useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
 
 const ME = '7'; // người dùng giả lập (PHASE-004 thay bằng phiên thật)
-const PROOF = [['human', t.inbox.c360.proof.human], ['phone', t.inbox.c360.proof.phone], ['email', t.inbox.c360.proof.email]] as const;
+// [2027-01-01 03:14 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 S020-005 — chỉ còn người xác nhận: máy chủ từ chối ghép theo số / email khi chưa có sự việc identity.conflict của cặp khách (S020-006).
+const PROOF = [['human', t.inbox.c360.proof.human]] as const;
 const DIR = t.inbox.c360.dir;
 const KIND = t.inbox.c360.kind;
 
@@ -50,7 +51,7 @@ export function Contact360({ contactId }: { contactId: string }) {
   const [proof, setProof] = useState<(typeof PROOF)[number][0]>('human');
   const [merged, setMerged] = useState<{ id: string; name: string; until: string } | null>(null);
   const doMerge = () => pick && merge.mutate(
-    { contactId: pick.id, intoContactId: contactId, proof: proof === 'human' ? { kind: 'human', userId: ME } : { kind: proof } },
+    { contactId: pick.id, intoContactId: contactId, proof: { kind: proof, userId: ME } },
     { onSuccess: (r) => { setMerged({ ...pick, until: r.unmergeUntil }); setPick(null); } },
   );
   return (
