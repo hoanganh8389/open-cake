@@ -40,6 +40,7 @@ export const orders = {
   line: {
     'cake.sent': (code: string, n: number, total: string) => `Đã gửi cửa hàng ${code} · ${n} món · ${total}`,
     'cake.cancelled': (code: string) => `Đã huỷ yêu cầu ${code}`,
+    'cake.legacy-closed': (code: string) => `Đã đóng yêu cầu ${code} — hỏi cửa hàng xem đã nhận chưa`,
     'pos.order_request.received': (code: string) => `Cửa hàng đã nhận ${code}`,
     'pos.order_request.rejected': (code: string, why: string) => `Cửa hàng từ chối ${code}${why ? ` — ${why}` : ''}`,
     'pos.order_request.expired': (code: string) => `Yêu cầu ${code} hết hạn chờ`,
@@ -48,6 +49,15 @@ export const orders = {
     'pos.order.delivered': (code: string) => `Đã giao xong ${code}`,
     'pos.order.returned': (code: string) => `Hàng hoàn ${code}`,
     'pos.order.cancelled': (code: string) => `Cửa hàng huỷ ${code}`,
+  },
+  // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: yêu cầu của đường cửa hàng đã gỡ.
+  legacy: {
+    closed: 'đã đóng — đường cửa hàng cũ đã gỡ',
+    askStore: (ref: string | null) => `chưa rõ cửa hàng đã nhận hay chưa — hỏi cửa hàng${ref ? ` (mã ${ref})` : ''} trước khi lập đơn mới`,
+    followAtStore: 'theo dõi tiếp ở cửa hàng',
+    title: 'Yêu cầu cũ cần kiểm với cửa hàng',
+    note: 'Các yêu cầu này đang chờ cửa hàng lúc đường cửa hàng bị gỡ. Open CRM không tự tạo lại đơn: hỏi cửa hàng từng yêu cầu.',
+    code: 'Mã', customer: 'Khách', total: 'Tạm tính', posRef: 'Mã ở cửa hàng', sentState: 'Tình trạng gửi', sent: 'cửa hàng đã nhận', queued: 'chưa tới được cửa hàng', open: 'Mở khách',
   },
   c360: {
     tabTimeline: 'Dòng thời gian', tabOrders: (n: number) => `Đơn (${n})`,

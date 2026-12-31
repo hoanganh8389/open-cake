@@ -30,8 +30,11 @@ function OrderCard({ o }: { o: OrderRequest }) {
           {o.status === 'rejected' && o.rejectReason ? o.rejectReason : L.c360.summary(o.lines.length, vnd(o.total), o.payment === 'cod')}
           {o.status === 'pending' && o.expiresAt ? ` · ${L.c360.expires(when(o.expiresAt))}` : ''}
         </span>
-        {canOrder && ['draft', 'pending'].includes(o.status) && <Btn out sm disabled={cancel.isPending} onClick={() => cancel.mutate({ orderRequestId: o.orderRequestId, reason: '' })}>{L.c360.cancel}</Btn>}
+        {canOrder && !o.legacyClosedAt && ['draft', 'pending'].includes(o.status) && <Btn out sm disabled={cancel.isPending} onClick={() => cancel.mutate({ orderRequestId: o.orderRequestId, reason: '' })}>{L.c360.cancel}</Btn>}
       </div>
+      {o.legacyClosedAt && ( // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401
+        <div className="xs subtle mt8">{L.legacy.closed}{o.status === 'pending' ? ` · ${L.legacy.askStore(o.posRef)}` : ['confirmed', 'shipped'].includes(o.status) ? ` · ${L.legacy.followAtStore}` : ''}</div>
+      )}
       {showSteps && (
         <ul className="steps">
           {STEPS.map(([k, label], i) => (

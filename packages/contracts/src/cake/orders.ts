@@ -45,6 +45,8 @@ export const OrderRequestSchema = z.object({
   posRef: z.string().nullable(), orderRef: z.string().nullable(), rejectReason: z.string().nullable(),
   events: z.array(OrderEventSchema),
   createdAt: Iso, updatedAt: Iso, expiresAt: Iso.nullable(),
+  // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: yêu cầu đã rời nháp khi đường cửa hàng bị gỡ — chỉ đọc.
+  legacyClosedAt: Iso.nullable(),
 });
 export type OrderRequest = z.infer<typeof OrderRequestSchema>;
 
@@ -65,7 +67,8 @@ export const stockRead = defineActionSpec({
 });
 export const orderRequestList = defineActionSpec({
   id: 'cake.order-request.list', capability: 'cake.order.manage', title: 'Yêu cầu đặt hàng', kind: 'query',
-  input: z.object({ contactId: Ulid.optional(), conversationId: Ulid.optional() }).refine((v) => !!(v.contactId ?? v.conversationId), { message: 'cần contactId hoặc conversationId' }),
+  // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: legacyPending = mọi yêu cầu bị đóng khi đang chờ cửa hàng (phải hỏi cửa hàng).
+  input: z.object({ contactId: Ulid.optional(), conversationId: Ulid.optional(), legacyPending: z.boolean().optional() }).refine((v) => !!(v.contactId ?? v.conversationId ?? v.legacyPending), { message: 'cần contactId hoặc conversationId' }),
   output: z.array(OrderRequestSchema), permission: 'cake:don-xem', risk: 'read', expose: { rest: 'GET /api/v1/order-requests', mcp: 'read', ui: true },
 });
 export const orderRequestSave = defineActionSpec({

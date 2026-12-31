@@ -25,7 +25,8 @@ type Row = { at: string; m?: Message; o?: OrderRequest; e?: OrderRequest['events
 /** Tin + bước đơn theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
 const interleave = (ms: Message[], os: OrderRequest[]): Row[] => {
   const ms0 = ms[0] ? Date.parse(ms[0].at) : 0; // so THỜI ĐIỂM, không so chuỗi (tin có thể ghi +07:00, sự kiện ghi Z)
-  const ev = os.flatMap((o) => o.events.filter((e) => Date.parse(e.at) >= ms0).map((e) => ({ at: e.at, o, e })));
+  // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: dòng đóng yêu cầu chỉ hiện cho yêu cầu còn phải hỏi cửa hàng.
+  const ev = os.flatMap((o) => o.events.filter((e) => Date.parse(e.at) >= ms0 && (e.type !== 'cake.legacy-closed' || o.status === 'pending')).map((e) => ({ at: e.at, o, e })));
   return [...ms.map((m) => ({ at: m.at, m })), ...ev].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 };
 const Panel = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg>;

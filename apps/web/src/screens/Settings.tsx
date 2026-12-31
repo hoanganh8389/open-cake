@@ -9,6 +9,7 @@ import { go } from '../app/route.js';
 import { CatalogSourceSettings } from './catalog/source-settings.js';
 import { PosLinkSettings } from './orders/PosLinkSettings.js'; // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-8
 import { t } from '../i18n/index.js';
+import { LegacyOrders } from './orders/LegacyOrders.js'; // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401
 import { ChannelLinkSettings } from './channel-setup/LinkSettings.js'; // [2026-11-26 10:13 PM Johnny Chu - Chu Hoàng Anh] KN K7
 
 export function Settings() {
@@ -18,6 +19,7 @@ export function Settings() {
       <ChannelLinkSettings />
       <CatalogSourceSettings />
       <PosLinkSettings />
+      <LegacyOrders />
       <h3 className="h3 mb16">{t.app.settings.recordTypes}</h3>
       <div className="grid g3 mb24">
         {CAKE_RECORD_TYPES.map((r) => (

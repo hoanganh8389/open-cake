@@ -56,6 +56,7 @@ export interface OrderRequestsTable {
   customer: J; ship_to: ColumnType<unknown, string | null, string | null>; lines: J; payment: string; shipping: string; preferred_carrier: string | null; note: ColumnType<string, string | undefined, string>;
   total: Num; pos_ref: string | null; order_ref: string | null; reject_reason: string | null; status_at: TsNull; expires_at: TsNull;
   created_by: string; created_at: Ts; updated_at: Ts;
+  legacy_closed_at: TsNull; // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401 (0117)
 }
 export interface OrderRequestEventsTable { tenant_id: string; event_id: string; order_request_id: string; type: string; data: J; at: Ts }
 export interface PosLinksTable {

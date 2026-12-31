@@ -31,7 +31,7 @@ export async function toOrders(tx: Db, tenantId: string, rows: NonNullable<Row>[
     lines: r.lines as OrderRequest['lines'], payment: r.payment as OrderRequest['payment'], shipping: r.shipping as OrderRequest['shipping'], preferredCarrier: r.preferred_carrier,
     note: r.note, total: Number(r.total), posRef: r.pos_ref, orderRef: r.order_ref, rejectReason: r.reject_reason,
     events: evs.filter((e) => e.order_request_id === r.order_request_id).map((e) => ({ type: e.type, at: iso(e.at)!, data: (e.data ?? {}) as Record<string, unknown> })),
-    createdAt: iso(r.created_at)!, updatedAt: iso(r.updated_at)!, expiresAt: iso(r.expires_at),
+    createdAt: iso(r.created_at)!, updatedAt: iso(r.updated_at)!, expiresAt: iso(r.expires_at), legacyClosedAt: iso(r.legacy_closed_at),
   }));
 }
 const one = async (tx: Db, tenantId: string, id: string) => {
@@ -194,7 +194,8 @@ export const orderHandlers: Record<string,(ctx: Ctx, i: Record<string, any>) => 
     let q = tx.selectFrom('order_requests').selectAll().where('tenant_id', '=', tenantId);
     if (i.contactId) q = q.where('contact_id', '=', i.contactId);
     if (i.conversationId) q = q.where('conversation_id', '=', i.conversationId);
-    return toOrders(tx, tenantId, await q.orderBy('created_at', 'desc').limit(100).execute());
+    if (i.legacyPending) q = q.where('legacy_closed_at', 'is not', null).where('status', '=', 'pending'); // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401
+    return toOrders(tx, tenantId, await q.orderBy('created_at', 'desc').limit(i.legacyPending ? 500 : 100).execute());
   },
   'cake.order-request.save': async ({ tx, tenantId, actor }, i) => {
     const id = i.orderRequestId ?? newUlid();

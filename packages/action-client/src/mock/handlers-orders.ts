@@ -52,7 +52,7 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
       }),
     };
   },
-  'cake.order-request.list': (st, i) => orders(st as S).filter((o) => (i.contactId ? o.contactId === i.contactId : true) && (i.conversationId ? o.conversationId === i.conversationId : true)),
+  'cake.order-request.list': (st, i) => orders(st as S).filter((o) => (i.contactId ? o.contactId === i.contactId : true) && (i.conversationId ? o.conversationId === i.conversationId : true) && (i.legacyPending ? !!o.legacyClosedAt && o.status === 'pending' : true)),
   'cake.order-request.save': (st, i) => {
     const s = st as S;
     const prev = i.orderRequestId ? find(s, i.orderRequestId) : null;
@@ -72,7 +72,7 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
       orderRequestId: prev?.orderRequestId ?? ulid(s), code: '', contactId: i.contactId, conversationId: i.conversationId ?? null, status: 'draft', sendState: 'none', lastError: null, version: 1,
       branchCode: link(s).branchCode, customer: { name: c?.displayName ?? 'Khách', phone: phone?.externalId ?? null, partnerCode: phone?.confidence === 'proven' ? phone.externalId : `CAKE-${i.contactId}`, verified: phone?.confidence === 'proven' },
       shipTo: i.shipTo ?? null, lines, payment: i.payment, shipping: i.shipping, preferredCarrier: i.preferredCarrier ?? null, note: i.note ?? '', total: lines.reduce((a, l) => a + l.amount, 0),
-      posRef: null, orderRef: null, rejectReason: null, events: [], createdAt: prev?.createdAt ?? now, updatedAt: now, expiresAt: null,
+      posRef: null, orderRef: null, rejectReason: null, events: [], createdAt: prev?.createdAt ?? now, updatedAt: now, expiresAt: null, legacyClosedAt: null,
     };
     o.code = orderCode(o.orderRequestId);
     if (prev) Object.assign(prev, o); else orders(s).unshift(o);
