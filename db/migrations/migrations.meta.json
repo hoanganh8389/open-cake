@@ -66,6 +66,12 @@
       "since": "0.2.0",
       "reversible": false,
       "sha256": "5698ffb6bfb76d3f6fcfbab900d4d6cc21e41c9388c67c33c947b409792954d6"
+    },
+    {
+      "file": "0117_close_pos_orders.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "cf3d493615fdc04d13c08d3510273418dced452b9b79e7eb1e08f22b8e324f36"
     }
   ]
 }

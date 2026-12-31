@@ -6,6 +6,9 @@
 > **Trạng thái từng việc:** [CHECKLIST.md](CHECKLIST.md) (nguồn của bảng việc; việc xuyên repo `LD-*` ở [bizcity-platform PHASE-001](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/phases/PHASE-001-LUONG-DON-CRM-POS-KE-TOAN/CHECKLIST.md)).
 > **Mục tiêu:** golden G7–G8: khách chốt trong chat ⇒ nhân viên thấy **tồn thật của Kế Toán** ⇒ `cake.order_request` ⇒ **đơn chờ** ở open-pos-backend ⇒ POS xác nhận, bàn giao vận chuyển (lúc đó mới ghi nhận bán) ⇒ Kế Toán ghi sổ; Contact 360 thấy đơn / giao / công nợ **bằng tham chiếu**. Hợp đồng: [`bizcity_order_flow@1`](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/standard/BIZCITY-ORDER-FLOW-v1.md). Chi tiết trục: [20-DATA-SPINE §5–6](../../architecture/20-DATA-SPINE.md).
 
+<!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 -->
+> **Đổi 2027-01-01 (PHASE-020):** đường gửi đơn sang Open POS đã gỡ hẳn; đơn sau này nộp thẳng Open-Kế toán. Trạng thái: S010-1 đóng phần yêu cầu (báo giá chuyển PHASE-020 S020-417) · S010-2, S010-3 giữ ◐ · S010-4 không còn là phụ thuộc của Cake · S010-5 **thay thế** (CRM tự ghi trạng thái, S020-413) · S010-6 **thay thế** (S020-121, S020-518) · S010-7 giữ ◐ (S020-445) · S010-8 **bỏ** (S020-440…443). Phần dưới, kể cả mục tiêu, mockup, bảng Tiến độ và "Xong khi", là **lịch sử** của thiết kế cũ; test và màn của đường cũ không còn trong mã.
+
 ## Mockup chờ chủ duyệt (trước khi code)
 
 <!-- [2026-11-25 06:28 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — mockup S010-1/5/7/8 trên CSS thật của ui-kit; nguồn mockup/index.html, chụp lại: node docs/phases/PHASE-010-TRUC-CHUNG-TU-MASTER-DATA/mockup/chup.mjs -->
@@ -32,7 +35,7 @@
 | S010-6 RC-ORDER-1 đối chiếu | `reconcileSentOrders` (`orders/service.ts`): đã gửi > 15 phút, chưa có trạng thái ⇒ đọc `GET ?docRefs=` ở cửa hàng; thiếu ⇒ gửi lại CÙNG khoá `docRef@version`; có ⇒ chỉ ghi dấu đã kiểm; không đọc được ⇒ không kết luận. Chạy nền mỗi 5 phút | ca trong [orders.http.test.ts](../../../apps/api/test/orders.http.test.ts) (cửa hàng giả: có / thiếu / chưa đủ 15 phút / cửa hàng sập) | **RC-ORDER-3** ba chiều (cần phiếu bán + thu tiền của Kế Toán, open-ketoan PHASE-042); chưa chạy với cửa hàng thật |
 | S010-5 trạng thái về | cổng `/ingress/v1/pos-events` (ký HMAC, chống lặp, không lùi, dấu chạm kind=document), dòng hệ thống trong chat, Contact 360 › Đơn | test 401 / áp / lặp / đến muộn; ảnh [app-don-trong-chat](evidence/build-shots/app-don-trong-chat.png), [app-don-360](evidence/build-shots/app-don-360.png) | sự kiện thật từ open-pos-backend |
 
-Chạy lại giao diện: `npm run web:build && node tests/ui/luong-don.mjs`.
+Kịch bản giao diện của đường cũ (`tests/ui/luong-don.mjs`) đã gỡ 2027-01-01.
 
 ## Đầu ra
 

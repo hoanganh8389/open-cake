@@ -11,10 +11,10 @@ describe('mã action theo khuôn lõi', () => {
     const sai = ALL_ACTIONS.map((a) => a.id).filter((id) => !CORE_ID_RE.test(id));
     expect(sai).toEqual([]);
   });
-  it('bảng tên cũ: đủ 26 mục, tên cũ có gạch dưới, tên mới = tên cũ đổi _ → - và là action có thật', () => {
+  it('bảng tên cũ: đủ 22 mục, tên cũ có gạch dưới, tên mới = tên cũ đổi _ → - và là action có thật', () => {
     const ids = new Set(ALL_ACTIONS.map((a) => a.id));
     const cap = Object.entries(LEGACY_ACTION_IDS);
-    expect(cap).toHaveLength(26);
+    expect(cap).toHaveLength(22); // [2027-01-01 02:43 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-402: bỏ tên cũ của 4 action đã gỡ
     for (const [cu, moi] of cap) {
       expect(cu).toMatch(/_/);
       expect(moi).toBe(cu.replace(/_/g, '-'));

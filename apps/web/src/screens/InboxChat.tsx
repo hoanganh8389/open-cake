@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { commentReply, conversationTag, messageList, messageSend, orderRequestList, type Conversation, type Message, type OrderRequest } from '@open-cake/contracts';
 import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/action-client';
 import { ChannelAvatar, Btn, ChannelBadge, Ic, Tag, TAG_LOOK, cx } from '@open-cake/ui-kit';
+import { field, type Kept, type Keep } from './kept.js';
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
 import { bytes, hhmm } from '../app/format.js';
@@ -24,7 +25,8 @@ type Row = { at: string; m?: Message; o?: OrderRequest; e?: OrderRequest['events
 /** Tin + bước đơn theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
 const interleave = (ms: Message[], os: OrderRequest[]): Row[] => {
   const ms0 = ms[0] ? Date.parse(ms[0].at) : 0; // so THỜI ĐIỂM, không so chuỗi (tin có thể ghi +07:00, sự kiện ghi Z)
-  const ev = os.flatMap((o) => o.events.filter((e) => Date.parse(e.at) >= ms0).map((e) => ({ at: e.at, o, e })));
+  // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: dòng đóng yêu cầu chỉ hiện cho yêu cầu còn phải hỏi cửa hàng.
+  const ev = os.flatMap((o) => o.events.filter((e) => Date.parse(e.at) >= ms0 && (e.type !== 'cake.legacy-closed' || o.status === 'pending')).map((e) => ({ at: e.at, o, e })));
   return [...ms.map((m) => ({ at: m.at, m })), ...ev].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 };
 const Panel = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg>;
@@ -68,18 +70,20 @@ function Bubble({ m, name, group, onResend }: { m: Message; name: string; group?
   );
 }
 
-export function InboxChat({ conv, via, info, onToggleInfo }: { conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void }) {
+export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void; kept: Kept; keep: Keep }) {
   // [2026-11-25 10:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-10: trang tin MỚI NHẤT trước (50 tin), cuộn lên đầu tải tin cũ hơn; hiển thị cũ → mới.
   const msgs = useInfiniteQueryAction(messageList, { conversationId: conv.conversationId, limit: 50 });
   const shown = msgs.data ? [...msgs.pages].reverse().flat() : undefined;
   const send = useAction(messageSend);
   const reply = useAction(commentReply);
   const tag = useAction(conversationTag);
-  const [text, setText] = useState('');
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427
+  const [text, setText] = field(kept, keep, 'text', '');
+  const [sending, setSending] = field(kept, keep, 'sending', false);
   const [panel, setPanel] = useState<'quick' | 'price' | null>(null);
   const canOrder = useCan('cake:don-lap');
   const orders = useQueryAction(orderRequestList, { conversationId: conv.conversationId });
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const [cart, setCart] = field<CartLine[]>(kept, keep, 'cart', []); // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427
   const [sheet, setSheet] = useState(false);
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
   const insert = (s: string) => { setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${s}` : s)); setPanel(null); };
@@ -100,11 +104,13 @@ export function InboxChat({ conv, via, info, onToggleInfo }: { conv: Conversatio
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
     if (!body) return;
-    const done = { onSuccess: () => setText('') };
-    if (isComment) reply.mutate({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body }, done);
-    else send.mutate({ conversationId: conv.conversationId, text: body, attachments: [] }, done);
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
+    setSending(true);
+    const call = isComment ? reply.mutateAsync({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body })
+      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: [] });
+    call.then(() => setText(''), () => {}).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
   };
-  const busy = send.isPending || reply.isPending;
+  const busy = sending || send.isPending || reply.isPending;
   return (
     <section className="dchat">
       <div className="hd">
@@ -142,7 +148,7 @@ export function InboxChat({ conv, via, info, onToggleInfo }: { conv: Conversatio
         <Btn pri sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>
-      {canOrder && <OrderSheet open={sheet} onClose={() => setSheet(false)} contactId={conv.contactId} conversationId={conv.conversationId} name={conv.title} cart={cart} setCart={setCart} />}
+      {canOrder && <OrderSheet open={sheet} onClose={() => setSheet(false)} contactId={conv.contactId} conversationId={conv.conversationId} name={conv.title} cart={cart} setCart={setCart} kept={kept} keep={keep} />}
     </section>
   );
 }
