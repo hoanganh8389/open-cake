@@ -24,6 +24,8 @@ export type StateRow = { contactId: string; tags: string[]; lastInAt: string | n
 /** Cổng kho. Hàm ghi chỉ THÊM, trừ các chỗ được luật cho phép sửa (đóng identity bằng validTo, cập nhật dẫn xuất, trạng thái giao tin). */
 export interface CareRepo {
   tx<T>(fn: () => Promise<T>): Promise<T>;
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá theo tên tới hết giao dịch đang mở (chỉ gọi trong tx; thứ tự ở locks.ts).
+  lock(key: string, mode?: 'shared' | 'exclusive'): Promise<void>;
   // một cửa
   findEvent(source: string, docKey: string): Promise<EventRow | undefined>;
   insertEvent(e: EventRow): Promise<void>;

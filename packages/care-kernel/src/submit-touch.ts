@@ -6,6 +6,7 @@
 // [2026-11-24 08:20 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — bất đồng bộ theo cổng CareRepo mới; thuật toán giữ nguyên.
 import { TouchSchema, type Touch } from '@open-cake/contracts';
 import { KernelError } from './errors.js';
+import { lockContacts, lockPeople } from './locks.js';
 import { resolveIdentity, type ResolveResult } from './identity.js';
 import { effectiveRows, refreshState } from './state.js';
 import type { ConversationRow, KernelDeps, LedgerRow } from './types.js';
@@ -24,6 +25,12 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
   const t: Touch = TouchSchema.parse(raw); // kiểm khuôn ở cửa (R-OC-EVENT-4) — sai khuôn không lưu gì
   const { repo, now, newId } = deps;
   return repo.tx(async (): Promise<SubmitResult> => {
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá trước khi đọc: cổng people → doc_key → luồng → danh tính người gửi (phát lại song song ⇒ unchanged, không lỗi trùng khoá).
+    await lockPeople(repo);
+    await repo.lock(`doc|${t.docKey}`);
+    await repo.lock(`thread|${t.channelAccount.kind}|${t.channelAccount.externalAccountId}|${t.thread.externalThreadId}`);
+    if (t.sender && t.direction !== 'outbound') await repo.lock(`identity|${t.channel}|${t.sender.scope}|${t.sender.externalId}`);
+
     const prev = await repo.findEvent(t.source, t.docKey);
     if (prev && t.version === prev.version) {
       const row = effectiveRows(await repo.ledgerByEvent(prev.eventId))[0] ?? null;
@@ -69,10 +76,13 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
         account, hints: { phone: t.hints.phone, email: t.hints.email, privateReplyOf: t.hints.privateReplyOf }, eventId: event.eventId,
       });
       contactId = r.contactId; how = r.how;
-      await syncProfile(deps, t, contactId); // tên + ảnh người gửi theo kênh (KN-CAP)
     }
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách ghi sổ (và chủ hội thoại nhóm) rồi đọc lại hội thoại — gửi tin / giao việc có thể vừa đổi nó.
+    await lockContacts(repo, conv0 ? [contactId, conv0.contactId] : [contactId]);
+    if (t.direction !== 'outbound') await syncProfile(deps, t, contactId); // tên + ảnh người gửi theo kênh (KN-CAP)
+    const current = conv0 ? await repo.getConversation(conv0.conversationId) : undefined;
 
-    const conv: ConversationRow = conv0 ?? {
+    const conv: ConversationRow = current ?? {
       conversationId: newId('conversation'), channelAccountId: account.channelAccountId, externalThreadId: t.thread.externalThreadId, contactId,
       kind: t.thread.kind, anchor: t.thread.anchor, lastAt: null, lastDirection: null, windowUntil: null,
     };
@@ -143,6 +153,7 @@ async function applyProfile(deps: KernelDeps, t: Touch, eventId: string): Promis
     });
     contactId = r.contactId;
   }
+  await lockContacts(repo, [contactId!]);
   await syncProfile(deps, t, contactId!);
   return { status: 'accepted', touchId: null, contactId };
 }
@@ -150,7 +161,8 @@ async function applyProfile(deps: KernelDeps, t: Touch, eventId: string): Promis
 /** thread.updated — tên / ảnh / số thành viên nhóm. Hội thoại chưa có (nhóm chưa ai nhắn) ⇒ bỏ qua; tin nhóm sau mang thread.info. */
 async function applyThreadInfo({ repo }: KernelDeps, t: Touch): Promise<SubmitResult> {
   const account = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
-  const conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
+  let conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
+  if (conv) { await lockContacts(repo, [conv.contactId]); conv = await repo.getConversation(conv.conversationId); }
   if (conv && t.thread.info) await repo.upsertConversation({ ...conv, title: t.thread.info.name, avatarRef: t.thread.info.avatarRef, memberCount: t.thread.info.memberCount });
   return { status: 'accepted', touchId: null, contactId: conv?.contactId ?? null };
 }

@@ -4,7 +4,7 @@
 //   một sự việc nguồn user:<actor> + MỘT dòng sổ kind=message direction=out (lượt chạm tính lúc nhân viên bấm gửi, không đợi kênh) + tin với
 //   external_message_id = khoá lệnh `cake:<touch_id>:send:1` và delivery = accepted ("đang gửi"). Khi Cell báo delivery.updated (hints.commandKey)
 //   submitTouchIn tìm lại đúng tin này, đổi trạng thái + gắn mã tin thật — KHÔNG thêm dòng sổ.
-import { KernelError } from './errors.js';
+import { lockConversation } from './locks.js';
 import { refreshState } from './state.js';
 import type { ConversationRow, KernelDeps } from './types.js';
 
@@ -13,8 +13,8 @@ export type SendResult = { messageId: string; touchId: number; commandKey: strin
 export async function requestSend(deps: KernelDeps, input: { conversationId: string; text: string; operation?: 'send' | 'reply' | 'private_reply'; actor: string; userId: string | null }): Promise<SendResult> {
   const { repo, now, newId } = deps;
   return repo.tx(async () => {
-    const conv = await repo.getConversation(input.conversationId);
-    if (!conv) throw new KernelError('NOT_FOUND', 'Không tìm thấy hội thoại.');
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách của hội thoại trước khi ghi sổ và dựng lại trạng thái.
+    const conv = await lockConversation(repo, input.conversationId);
     const at = now();
     const messageId = newId('message');
     const op = input.operation ?? 'send';

@@ -7,6 +7,7 @@
 import { ProofSchema, type Proof } from '@open-cake/contracts';
 import { KernelError } from './errors.js';
 import { effectiveRows, refreshState } from './state.js';
+import { lockPeople } from './locks.js';
 import type { KernelDeps } from './types.js';
 
 export const UNMERGE_WINDOW_DAYS = 30;
@@ -16,6 +17,8 @@ export async function mergeContacts(deps: KernelDeps, input: { from: string; int
   const { repo, now, newId } = deps;
   if (input.from === input.into) throw KernelError.of('CAKE_MERGE_SELF');
   return repo.tx(async () => {
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: đổi người ⇒ cổng riêng: chờ mọi lệnh ghi đang chạy, không lệnh nào chen vào giữa.
+    await lockPeople(repo, 'exclusive');
     const from = await repo.getContact(input.from), into = await repo.getContact(input.into);
     if (!from || !into) throw new KernelError('NOT_FOUND', 'Không tìm thấy khách.');
     if (from.status !== 'active' || into.status !== 'active') throw new KernelError('CONFLICT', 'Chỉ ghép hai khách đang hoạt động.');
@@ -45,6 +48,8 @@ export async function mergeContacts(deps: KernelDeps, input: { from: string; int
 export async function unmergeContact(deps: KernelDeps, input: { contactId: string; actor: string }) {
   const { repo, now } = deps;
   return repo.tx(async () => {
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: tách cũng đổi người ⇒ cổng riêng.
+    await lockPeople(repo, 'exclusive');
     const c = await repo.getContact(input.contactId);
     if (!c || c.status !== 'merged' || !c.mergedInto) throw new KernelError('NOT_FOUND', 'Khách này chưa bị ghép.');
     const into = c.mergedInto;
