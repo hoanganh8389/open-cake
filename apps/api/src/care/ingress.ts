@@ -13,6 +13,7 @@ import { cakeError, failure, fromKernel, newUlid } from '../runtime.js';
 import { PgCareRepo } from './pg-care-repo.js';
 import { notifyChanged } from '../stream.js';
 import { cakeMetrics } from '../observability.js';
+import { withTenant } from '../with-tenant.js';
 import { connectorAuth } from './channel-link.js'; // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 — máy kết nối Tự cài
 
 export const INGRESS_MAX_BYTES = 256 * 1024;
@@ -47,19 +48,22 @@ export function registerIngress(app: FastifyInstance, opts: { now?: () => number
       const conn = await connectorAuth(db, bearer);
       if (!conn) throw cakeError('CAKE_SIGNATURE_INVALID', 'Khoá máy kết nối không đúng hoặc đã đổi.');
       verify(req.headers, raw, conn.secret, nowS);
-      // tài khoản kênh của sự kiện phải thuộc đơn vị của khoá: máy kết nối chỉ nói thay tài khoản kênh của đơn vị mình
-      const acc = (req.body as { channelAccount?: { externalAccountId?: string; kind?: string } })?.channelAccount;
-      const own = acc?.externalAccountId ? await db.selectFrom('channel_accounts').select('channel_account_id').where('tenant_id', '=', conn.tenantId)
-        .where('external_account_id', '=', acc.externalAccountId).where('kind', '=', String(acc.kind)).executeTakeFirst() : undefined;
-      // [2027-01-01 02:05 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — 503 thay vì 409: khách nhắn ngay sau khi quét QR, trước bước ghi số ⇒ máy kết nối giữ tin và gửi lại; 4xx thì tin bị bỏ hẳn.
-      if (!own) throw failure('NOT_READY', 'Tài khoản kênh chưa được ghi vào Open CRM — hoàn tất bước kết nối.', { reason: 'CAKE_CHANNEL_NOT_CONNECTED' });
-      const tenantId = conn.tenantId;
-      try {
-        const res = await submitTouchIn({ repo: new PgCareRepo(tenantId, db), now: () => new Date().toISOString(), newId: () => newUlid() }, req.body);
-        cakeMetrics.touches.inc({ result: res.status }); // [2026-11-25 05:04 PM Johnny Chu - Chu Hoàng Anh] PHASE-016 R-STD-OBS-1 — số đo chạm khách
-        if (res.status === 'accepted') await notifyChanged(db, tenantId, ['cake.conversation.manage', 'cake.message.send', 'cake.contact.read']); // [2026-11-25 10:02 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-9: tin vào ⇒ gợi ý (sau commit của kernel)
-        return ok({ status: res.status, touchId: res.touchId === null ? null : String(res.touchId), contactId: res.contactId });
-      } catch (e) { cakeMetrics.touches.inc({ result: 'rejected' }); throw fromKernel(e); }
+      // [2027-01-01 02:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-103: từ đây mọi đọc / ghi (kể cả notifyChanged) chạy trong đơn vị của khoá đã kiểm (RLS đóng).
+      return withTenant(conn.tenantId, async () => {
+        // tài khoản kênh của sự kiện phải thuộc đơn vị của khoá: máy kết nối chỉ nói thay tài khoản kênh của đơn vị mình
+        const acc = (req.body as { channelAccount?: { externalAccountId?: string; kind?: string } })?.channelAccount;
+        const own = acc?.externalAccountId ? await db.selectFrom('channel_accounts').select('channel_account_id').where('tenant_id', '=', conn.tenantId)
+          .where('external_account_id', '=', acc.externalAccountId).where('kind', '=', String(acc.kind)).executeTakeFirst() : undefined;
+        // [2027-01-01 02:05 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — 503 thay vì 409: khách nhắn ngay sau khi quét QR, trước bước ghi số ⇒ máy kết nối giữ tin và gửi lại; 4xx thì tin bị bỏ hẳn.
+        if (!own) throw failure('NOT_READY', 'Tài khoản kênh chưa được ghi vào Open CRM — hoàn tất bước kết nối.', { reason: 'CAKE_CHANNEL_NOT_CONNECTED' });
+        const tenantId = conn.tenantId;
+        try {
+          const res = await submitTouchIn({ repo: new PgCareRepo(tenantId, db), now: () => new Date().toISOString(), newId: () => newUlid() }, req.body);
+          cakeMetrics.touches.inc({ result: res.status }); // [2026-11-25 05:04 PM Johnny Chu - Chu Hoàng Anh] PHASE-016 R-STD-OBS-1 — số đo chạm khách
+          if (res.status === 'accepted') await notifyChanged(db, tenantId, ['cake.conversation.manage', 'cake.message.send', 'cake.contact.read']); // [2026-11-25 10:02 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-9: tin vào ⇒ gợi ý (sau commit của kernel)
+          return ok({ status: res.status, touchId: res.touchId === null ? null : String(res.touchId), contactId: res.contactId });
+        } catch (e) { cakeMetrics.touches.inc({ result: 'rejected' }); throw fromKernel(e); }
+      });
     });
   });
 }

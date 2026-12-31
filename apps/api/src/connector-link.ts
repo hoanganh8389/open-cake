@@ -14,6 +14,7 @@ import { db } from '@bizcity/platform/db/client';
 import './db-types.js';
 import { issueConnectorKey } from './care/channel-link.js';
 import { open } from './orders/clients.js';
+import { withTenant } from './with-tenant.js';
 
 export type LinkResult = 'created' | 'rewritten';
 
@@ -27,15 +28,20 @@ export function credentialsKey(): string {
 export async function provisionConnectorLink(o: { slug: string; url: string; file: string }): Promise<LinkResult> {
   const { rows: [t] } = await sql<{ id: string }>`SELECT id::text AS id FROM tenants WHERE code = ${o.slug}`.execute(db);
   if (!t) throw new Error(`Không có đơn vị "${o.slug}" — chạy sau migrate / seed.`);
-  const cur = await db.selectFrom('channel_links').selectAll().where('tenant_id', '=', t.id).executeTakeFirst();
+  // [2027-01-01 02:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-103: chủ CSDL không phải siêu người dùng (PostgreSQL thuê ngoài) cũng bị RLS ⇒ đọc / ghi channel_links trong đơn vị vừa tra được.
+  return withTenant(t.id, () => provisionInTenant(t.id, o));
+}
+
+async function provisionInTenant(tenantId: string, o: { url: string; file: string }): Promise<LinkResult> {
+  const cur = await db.selectFrom('channel_links').selectAll().where('tenant_id', '=', tenantId).executeTakeFirst();
   let key: string, secret: string, res: LinkResult;
   if (cur?.key_sealed && cur.secret_sealed) { key = open(cur.key_sealed); secret = open(cur.secret_sealed); res = 'rewritten'; }
   else {
-    const k = issueConnectorKey(t.id);
+    const k = issueConnectorKey(tenantId);
     ({ key, secret } = k.issued); res = 'created';
     const v = { mode: 'self', connector_url: o.url.replace(/\/+$/, ''), updated_by: 'setup', updated_at: new Date(), ...k.row };
-    if (cur) await db.updateTable('channel_links').set(v as never).where('tenant_id', '=', t.id).execute();
-    else await db.insertInto('channel_links').values({ ...v, tenant_id: t.id } as never).execute();
+    if (cur) await db.updateTable('channel_links').set(v as never).where('tenant_id', '=', tenantId).execute();
+    else await db.insertInto('channel_links').values({ ...v, tenant_id: tenantId } as never).execute();
   }
   mkdirSync(dirname(o.file), { recursive: true });
   writeFileSync(o.file, `CAKE_CONNECTOR_KEY=${key}\nCAKE_CONNECTOR_SECRET=${secret}\nCAKE_CONNECTOR_CREDENTIALS_KEY=${credentialsKey()}\n`, { mode: 0o600 });

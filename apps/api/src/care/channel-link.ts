@@ -9,6 +9,7 @@ import type { ChannelLink } from '@open-cake/contracts';
 import { failure, newUlid, type Ctx, type Handler } from '../runtime.js';
 import { open, seal, signBody } from '../orders/clients.js';
 import { notifyChanged } from '../stream.js';
+import { withTenant } from '../with-tenant.js';
 
 export const CONNECTOR_COMMANDS_PATH = '/channel/v1/commands';
 export type ChannelTarget = { base: string; url: string; key: string; secret: string };
@@ -25,7 +26,8 @@ export async function channelTarget(tx: Db, tenantId: string): Promise<ChannelTa
 export async function connectorAuth(tx: Db, bearer: string): Promise<{ tenantId: string; secret: string } | null> {
   const m = /^ckn\.([1-9][0-9]{0,18})\.[A-Za-z0-9_-]{20,}$/.exec(bearer);
   if (!m) return null;
-  const l = await tx.selectFrom('channel_links').selectAll().where('tenant_id', '=', m[1]!).executeTakeFirst();
+  // [2027-01-01 02:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-103: cổng nhận chưa có đơn vị trong ngữ cảnh (RLS đóng) ⇒ đọc trong đơn vị ghi ở khoá; vẫn phải khớp NGUYÊN khoá đã lưu của đơn vị đó. `tx` phải là db gốc.
+  const l = await withTenant(m[1]!, async () => tx.selectFrom('channel_links').selectAll().where('tenant_id', '=', m[1]!).executeTakeFirst());
   if (!l?.key_sealed || open(l.key_sealed) !== bearer) return null;
   return { tenantId: m[1]!, secret: open(l.secret_sealed!) };
 }

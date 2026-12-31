@@ -10,6 +10,7 @@ import { submitTouchIn } from '@open-cake/care-kernel';
 import { PgCareRepo } from './care/pg-care-repo.js';
 import './db-types.js';
 import { newUlid } from './runtime.js';
+import { withTenant } from './with-tenant.js';
 
 const PAGE = '1234567890', ZALO = '7350219485123001001';
 type Who = { scope: string; externalId: string; displayName: string };
@@ -30,6 +31,12 @@ export async function seedDev(slug = process.env.CAKE_TENANT ?? 'hoa-mai'): Prom
   await sql`INSERT INTO tenants (code, name) VALUES (${slug}, 'Shop Hoa Mai (giả lập)') ON CONFLICT (code) DO NOTHING`.execute(db);
   const { rows: [t] } = await sql<{ id: string }>`SELECT id::text AS id FROM tenants WHERE code = ${slug}`.execute(db);
   const tenantId = t!.id;
+  // [2027-01-01 02:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-103: mọi ghi sau khi biết đơn vị chạy trong đơn vị đó (RLS đóng khi thiếu đơn vị); bảng tenants không có RLS nên ghi ở trên.
+  await withTenant(tenantId, () => seedTenantData(tenantId, slug));
+  return tenantId;
+}
+
+async function seedTenantData(tenantId: string, slug: string): Promise<void> {
   await db.insertInto('tenant_links').values({ tenant_id: tenantId, tenant: slug }).onConflict((o) => o.column('tenant_id').doNothing()).execute();
   await db.insertInto('catalog_price_lists').values({ tenant_id: tenantId, code: 'CONGTY', name: 'Bảng giá công ty', is_company: true, ext_id: null, ext_version: null, ext_synced_at: null, push_error: null })
     .onConflict((o) => o.columns(['tenant_id', 'code']).doNothing()).execute();
@@ -59,7 +66,6 @@ export async function seedDev(slug = process.env.CAKE_TENANT ?? 'hoa-mai'): Prom
   ];
   const deps = { repo: new PgCareRepo(tenantId, db), now: () => new Date().toISOString(), newId: () => newUlid() };
   for (const x of touches) await submitTouchIn(deps, x);
-  return tenantId;
 }
 
 if (process.argv[1]?.endsWith('seed-dev.js')) {
