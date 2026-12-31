@@ -11,6 +11,7 @@ import { QueryView, LoadMore } from '../app/QueryView.js';
 import { hhmm } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
 import { InboxChat } from './InboxChat.js';
+import type { Kept, Keep } from './kept.js';
 import { t } from '../i18n/index.js';
 
 // 3 tab như ảnh duyệt; 'Của tôi' vẫn có qua URL (?filter=mine) và sẽ vào menu ⋮ khi có phiên người dùng (PHASE-004).
@@ -52,7 +53,14 @@ export function Inbox() {
   const search = useRef<HTMLInputElement>(null);
   const list = useInfiniteQueryAction(conversationList, { channelAccountId: account, filter, q: query.get('q') || undefined, limit: 50 });
   const convs = list.data ?? [];
-  const cur = convs.find((c) => c.conversationId === query.get('conv')) ?? convs[0];
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: chưa chọn hội thoại trên URL thì giữ hội thoại đang mở; tin mới đẩy khách khác lên đầu không đổi khung đang gõ.
+  const opened = useRef<string>();
+  const cur = convs.find((c) => c.conversationId === query.get('conv')) ?? convs.find((c) => c.conversationId === opened.current) ?? convs[0];
+  opened.current = cur?.conversationId;
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: chữ đang gõ, giỏ và nháp đơn giữ RIÊNG theo (hội thoại, khách); khoá này cũng là key của khung chat ⇒ đổi khách là khung mới.
+  const [kept, setKept] = useState<Record<string, Kept>>({});
+  const chatKey = cur ? `${cur.conversationId}:${cur.contactId}` : '';
+  const keep: Keep = (name, next) => setKept((all) => ({ ...all, [chatKey]: { ...all[chatKey], [name]: next(all[chatKey]?.[name]) } }));
   const acc = (accounts.data ?? []).find((a) => a.channelAccountId === (cur?.channelAccountId ?? account));
   // [2026-11-25 10:41 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-15: ↑/↓ chọn hội thoại, Enter vào ô soạn, / vào ô tìm, Esc rời ô đang gõ. Không bắt phím khi đang gõ trong ô nhập.
   useEffect(() => {
@@ -98,7 +106,7 @@ export function Inbox() {
             </QueryView>
           </div>
         </section>
-        {cur ? <InboxChat conv={cur} via={{ label: acc?.label ?? '', channel: acc?.channel ?? '' }} info={info} onToggleInfo={() => setInfo(!info)} /> : <section className="dchat" />}
+        {cur ? <InboxChat key={chatKey} kept={kept[chatKey] ?? {}} keep={keep} conv={cur} via={{ label: acc?.label ?? '', channel: acc?.channel ?? '' }} info={info} onToggleInfo={() => setInfo(!info)} /> : <section className="dchat" />}
         {info && cur && <InfoPanel contactId={cur.contactId} />}
       </div>
     </div>

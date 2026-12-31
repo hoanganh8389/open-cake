@@ -76,7 +76,7 @@ export const orderRequestSave = defineActionSpec({
     shipTo: ShipToSchema.optional(), payment: z.enum(['cod', 'bank_transfer']).default('cod'),
     shipping: z.enum(['carrier', 'pickup']).default('carrier'), preferredCarrier: z.string().regex(/^[A-Z0-9_]{2,20}$/).optional(), note: z.string().max(500).default(''),
   }).refine((v) => v.shipping === 'pickup' || !!v.shipTo, { message: 'gửi hãng vận chuyển cần địa chỉ giao', path: ['shipTo'] }),
-  output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true, reasons: ['CAKE_ORDER_LOCKED', 'CAKE_ITEM_NO_PRICE'],
+  output: OrderRequestSchema, permission: 'cake:don-lap', risk: 'medium', idempotent: true, reasons: ['CAKE_ORDER_LOCKED', 'CAKE_ORDER_CONTACT_FIXED', 'CAKE_ITEM_NO_PRICE'],
   emits: ['bizcity.cake.order_request.saved'], expose: { rest: 'POST /api/v1/order-requests', mcp: 'propose', ui: true },
 });
 export const orderRequestSend = defineActionSpec({

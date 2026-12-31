@@ -47,6 +47,8 @@ export const CAKE_REASONS = {
   CAKE_NOT_ON_SERVER: { code: 'CAPABILITY_MISSING', message: 'Máy chủ chưa có chức năng này.', hint: 'Màn này đang chạy bằng bộ giả lập; chức năng sẽ có ở phase kế tiếp.' },
   // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — luồng đơn xuyên app (bizcity_order_flow@1).
   CAKE_ORDER_LOCKED: { code: 'CONFLICT', message: 'Yêu cầu đặt hàng đã sang bước không sửa / huỷ được ở Open CRM.', hint: 'Cửa hàng đã xác nhận: sửa hoặc huỷ ở Open POS.' },
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: đơn đã có không đổi được khách.
+  CAKE_ORDER_CONTACT_FIXED: { code: 'CONFLICT', message: 'Đơn này thuộc khách khác, không đổi được khách của đơn đã có.', hint: 'Mở đúng hội thoại của khách đó, hoặc lập đơn mới.' },
   CAKE_ITEM_NO_PRICE: { code: 'VALIDATION_ERROR', message: 'Mặt hàng chưa có giá bán của công ty.', hint: 'Đặt giá ở Hàng hoá (hoặc ở Kế Toán) rồi thêm lại.' },
   CAKE_POS_NOT_LINKED: { code: 'CONFLICT', message: 'Chưa kết nối cửa hàng (Open POS).', hint: 'Vào Cài đặt › Kết nối cửa hàng, dán địa chỉ, khoá và bí mật ký.' },
   CAKE_KETOAN_REQUIRED: { code: 'CONFLICT', message: 'Gửi đơn sang cửa hàng cần nối Kế Toán trước.', hint: 'Đổi Nguồn danh mục sang "Lấy từ Open Kế Toán" để mã hàng hai bên trùng nhau.' },

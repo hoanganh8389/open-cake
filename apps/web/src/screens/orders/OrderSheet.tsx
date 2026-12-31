@@ -2,28 +2,29 @@
 // @bizcity-layer web
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/8 — sheet "Yêu cầu đặt hàng" (mockup-tao-don đã duyệt): dòng hàng + tồn Kế Toán, vượt tồn chỉ CẢNH BÁO
 //   (cửa hàng kiểm lại khi xác nhận), giá công ty KHÔNG sửa ở CRM, COD / chuyển khoản, hãng / lấy tại shop; Lưu nháp (cake.order-request.save) · Gửi (save rồi send).
-import { useState } from 'react';
 import { orderRequestSave, orderRequestSend, type OrderRequest } from '@open-cake/contracts';
 import { useAction } from '@open-cake/action-client';
 import { Badge, Btn, Ic, Sheet, cx } from '@open-cake/ui-kit';
 import { ActionErrorNote } from '../../app/QueryView.js';
 import { vnd } from '../../app/format.js';
 import { StockBadge, useStock } from './parts.js';
+import { field, type Kept, type Keep } from '../kept.js';
 import { t } from '../../i18n/index.js';
 
 export type CartLine = { itemId: string; name: string; sku: string; unit: string; price: number; qty: number };
 const L = t.orders.sheet;
 
-export function OrderSheet({ open, onClose, contactId, conversationId, name, cart, setCart }: {
-  open: boolean; onClose: () => void; contactId: string; conversationId: string; name: string; cart: CartLine[]; setCart: (c: CartLine[]) => void;
+export function OrderSheet({ open, onClose, contactId, conversationId, name, cart, setCart, kept, keep }: {
+  open: boolean; onClose: () => void; contactId: string; conversationId: string; name: string; cart: CartLine[]; setCart: (c: CartLine[]) => void; kept: Kept; keep: Keep;
 }) {
   const save = useAction(orderRequestSave);
   const send = useAction(orderRequestSend);
-  const [draft, setDraft] = useState<OrderRequest | null>(null);
-  const [ship, setShip] = useState({ name, phone: '', address: '' });
-  const [payment, setPayment] = useState<'cod' | 'bank_transfer'>('cod');
-  const [shipping, setShipping] = useState<'carrier' | 'pickup'>('carrier');
-  const [note, setNote] = useState('');
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: nháp đơn thuộc ngăn của khách đang mở.
+  const [draft, setDraft] = field<OrderRequest | null>(kept, keep, 'draft', null);
+  const [ship, setShip] = field(kept, keep, 'ship', { name, phone: '', address: '' });
+  const [payment, setPayment] = field<'cod' | 'bank_transfer'>(kept, keep, 'payment', 'cod');
+  const [shipping, setShipping] = field<'carrier' | 'pickup'>(kept, keep, 'shipping', 'carrier');
+  const [note, setNote] = field(kept, keep, 'note', '');
   const stock = useStock(cart.map((c) => c.itemId));
   const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
   const qty = (i: number, d: number) => setCart(cart.flatMap((c, j) => (j !== i ? [c] : c.qty + d > 0 ? [{ ...c, qty: c.qty + d }] : [])));

@@ -57,6 +57,8 @@ export const orderHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     const s = st as S;
     const prev = i.orderRequestId ? find(s, i.orderRequestId) : null;
     if (prev && prev.status !== 'draft') throw reason('CAKE_ORDER_LOCKED', 'Yêu cầu đã gửi cửa hàng — huỷ rồi tạo yêu cầu mới nếu cần đổi.');
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: theo luật máy chủ.
+    if (prev && prev.contactId !== i.contactId) throw reason('CAKE_ORDER_CONTACT_FIXED', 'Đơn này thuộc khách khác, không đổi được khách của đơn đã có.');
     const lines = (i.lines as { itemId: string; qty: number }[]).map((l, n) => {
       const it = s.catalog.items.find((x) => x.itemId === l.itemId);
       const p = s.catalog.prices.find((x) => x.itemId === l.itemId && x.priceListCode === 'CONGTY');

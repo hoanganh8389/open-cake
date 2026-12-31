@@ -134,6 +134,15 @@ describe.skipIf(!url)('luồng đơn xuyên app (open-cake ⇄ cửa hàng giả
     expect((await call('POST', '/api/v1/order-requests', { orderRequestId: o.orderRequestId, contactId, lines: [{ itemId, qty: 1 }], shipping: 'pickup' })).json().error.details.reason).toBe('CAKE_ORDER_LOCKED');
   });
 
+  it('S020-427 máy chủ từ chối đổi khách của yêu cầu đã có', async () => {
+    const other = (await call('GET', '/api/v1/contacts?page=1&pageSize=10')).json().data[1].contact.contactId;
+    const o = (await call('POST', '/api/v1/order-requests', { contactId, lines: [{ itemId, qty: 1 }], shipping: 'pickup' })).json().data;
+    const res = await call('POST', '/api/v1/order-requests', { orderRequestId: o.orderRequestId, contactId: other, lines: [{ itemId, qty: 1 }], shipping: 'pickup' });
+    expect(res.statusCode, res.body).toBe(409);
+    expect(res.json().error.details.reason).toBe('CAKE_ORDER_CONTACT_FIXED');
+    expect((await sql(`SELECT contact_id FROM order_requests WHERE order_request_id = $1`, [o.orderRequestId])).rows[0]).toEqual({ contact_id: contactId });
+  });
+
   it('RC-ORDER-1 cửa hàng sập ⇒ queued; đến hạn gửi lại ⇒ sent', async () => {
     const o = (await call('POST', '/api/v1/order-requests', { contactId, lines: [{ itemId, qty: 1 }], shipping: 'pickup' })).json().data;
     pos.mode = 'down';

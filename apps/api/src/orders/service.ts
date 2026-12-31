@@ -201,6 +201,8 @@ export const orderHandlers: Record<string,(ctx: Ctx, i: Record<string, any>) => 
     const prev = i.orderRequestId ? await loadRow(tx, tenantId, id) : undefined;
     if (i.orderRequestId && !prev) throw failure('NOT_FOUND', 'Không tìm thấy yêu cầu đặt hàng.');
     if (prev && prev.status !== 'draft') throw cakeError('CAKE_ORDER_LOCKED', 'Yêu cầu đã gửi cửa hàng — huỷ rồi tạo yêu cầu mới nếu cần đổi.');
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: khách của đơn cố định từ lúc tạo.
+    if (prev && prev.contact_id !== i.contactId) throw cakeError('CAKE_ORDER_CONTACT_FIXED');
     const lines = await priced(tx, tenantId, i.lines);
     const total = Math.round(lines.reduce((s, l) => s + l.amount, 0) * 100) / 100;
     const branch = (await posTarget(tx, tenantId).catch(() => null))?.branchCode ?? (await ketoanLinked(tx, tenantId))?.branch_code ?? null;
