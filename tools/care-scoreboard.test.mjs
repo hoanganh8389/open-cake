@@ -43,7 +43,9 @@ describe('mức tính từ bằng chứng', () => {
   });
 });
 
-describe('--check', () => {
+// [2027-01-01 03:24 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — ca này cần git; ảnh dựng web (node alpine) không có ⇒ bỏ qua ở đó, máy dev và CI vẫn chạy.
+const hasGit = (() => { try { execFileSync('git', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
+describe.skipIf(!hasGit)('--check', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'cake-score-'));
   afterAll(() => rmSync(root, { recursive: true, force: true }));
   it('bảng vừa sinh ⇒ đạt; sửa điểm bằng tay ⇒ đỏ; lượt mới hỏng ca đã ghi đạt ⇒ đỏ', () => {
