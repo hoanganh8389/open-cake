@@ -22,9 +22,12 @@ async function people(ctx: Ctx, conversationId: string): Promise<Person[]> {
         WHERE v.tenant_id = u.tenant_id AND v.conversation_id = ${conversationId} AND m.user_id = u.id::text) AS member
     FROM users u WHERE u.tenant_id = ${ctx.tenantId} ORDER BY u.full_name`.execute(ctx.tx);
   const permsOf = await permissionResolver(ctx);
+  // [2027-01-01 11:09 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312: người quản được nhân viên (users:write — chủ, quản lý) vốn gắn được tài khoản kênh, nên được giao MỘT hội thoại
+  // cho người ngoài kênh và người đó thấy đúng hội thoại ấy (PHASE-004, NT-NV-006). Người khác chỉ chuyển cho người đã thấy kênh.
+  const grants = ctx.can('users:write');
   return rows.map((u) => {
     const perms = permsOf(u.role, u.custom);
-    return { userId: u.id, name: u.full_name, active: u.is_active, canSee: perms.has('cake:inbox-xem') && (u.member || perms.has(ALL_INBOX)) };
+    return { userId: u.id, name: u.full_name, active: u.is_active, canSee: perms.has('cake:inbox-xem') && (grants || u.member || perms.has(ALL_INBOX)) };
   });
 }
 

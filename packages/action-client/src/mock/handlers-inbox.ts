@@ -30,8 +30,7 @@ const flow = (id: string) => {
 //   (tài khoản chưa ai đặt thành viên trong giả lập ⇒ ai cũng thấy).
 const ME = '7';
 const assignables = (s: Store) => [{ userId: ME, name: 'Tôi (giả lập)', role: 'owner', active: true }, ...(s.staff ?? STAFF.map((x) => ({ ...x, active: true })))];
-const seesConv = (s: Store, p: { userId: string; role: string }, channelAccountId: string) =>
-  p.userId === ME || p.role === 'owner' || p.role === 'manager' || (s.members[channelAccountId]?.includes(p.userId) ?? true);
+// [2027-01-01 11:09 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312: người dùng giả lập là chủ (users:write) ⇒ như máy chủ thật, giao được cho mọi nhân viên đang hoạt động.
 const TYPING = new WeakMap<Store, Map<string, Map<string, number>>>();
 const accountOf = (s: Store, channelAccountId: string) => s.accounts.find((a) => a.channelAccountId === channelAccountId)!;
 
@@ -138,8 +137,8 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     return appendOut(s, i.conversationId, i.text, i.attachments, 'message');
   },
   'cake.conversation.assignees': (s, i) => {
-    const c = conv(s, i.conversationId);
-    return assignables(s).filter((p) => p.active && seesConv(s, p, c.channelAccountId)).map((p) => ({ userId: p.userId, name: p.name, me: p.userId === ME }));
+    conv(s, i.conversationId);
+    return assignables(s).filter((p) => p.active).map((p) => ({ userId: p.userId, name: p.name, me: p.userId === ME }));
   },
   'cake.conversation.presence': (s, i) => {
     conv(s, i.conversationId);
@@ -197,7 +196,6 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
       const p = assignables(s).find((x) => x.userId === i.userId);
       if (!p) throw new ApiError({ code: 'VALIDATION_ERROR', message: 'Không có nhân viên này trong đơn vị.', field: 'userId' });
       if (!p.active) throw ApiError.reason('CAKE_ASSIGNEE_INACTIVE');
-      if (!seesConv(s, p, c.channelAccountId)) throw ApiError.reason('CAKE_ASSIGNEE_NO_ACCESS');
     }
     c.assigneeUserId = i.userId;
     return { ok: true };
