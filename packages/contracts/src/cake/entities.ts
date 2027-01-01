@@ -32,6 +32,20 @@ export const IdentitySchema = z.intersection(IdentityKeySchema, z.object({
 }));
 export type Identity = z.infer<typeof IdentitySchema>;
 
+// [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201: 0.3 — tài khoản làm được gì (máy kết nối khai trong account.status). Khoá = tên việc của bizcity_channel_command@1.
+export const CapabilitiesSchema = z.object({
+  operations: z.record(z.string(), z.object({
+    limits: z.object({
+      attachments: z.array(z.enum(['image', 'file', 'video', 'audio'])).optional(),
+      maxBytes: z.number().int().positive().optional(),
+      maxCount: z.number().int().min(1).optional(),
+    }).optional(),
+  })),
+});
+export type Capabilities = z.infer<typeof CapabilitiesSchema>;
+// [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201: sáu trạng thái tài khoản kênh (một danh sách cho hợp đồng, sự việc và màn).
+export const ACCOUNT_STATUSES = ['connected', 'connecting', 'auth_required', 'checkpoint', 'degraded', 'disconnected'] as const;
+
 /** Tài khoản kênh của doanh nghiệp. **Không** có cookie / token (R-CAKE-CELL-1). */
 export const ChannelAccountSchema = z.object({
   channelAccountId: ChannelAccountIdSchema,
@@ -43,6 +57,9 @@ export const ChannelAccountSchema = z.object({
   status: z.enum(['connected', 'connecting', 'auth_required', 'checkpoint', 'degraded', 'disconnected']),
   testedAt: iso.nullable(),
   unread: z.number().int().min(0),
+  // [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-210: việc tài khoản làm được (hiệu lực) và lý do khi đang ngắt.
+  capabilities: CapabilitiesSchema.optional(),
+  statusReason: z.string().nullable().optional(),
 }).strict();
 export type ChannelAccount = z.infer<typeof ChannelAccountSchema>;
 
@@ -78,7 +95,11 @@ export const AttachmentSchema = z.object({
   name: z.string().optional(),
   mime: z.string().optional(),
   size: z.number().int().min(0).optional(),
+  // [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201: chỉ Cake đặt khi trả tin: tệp đến đang tải / tải hỏng (ref rỗng). Máy kết nối không gửi.
+  state: z.enum(['pending', 'failed']).optional(),
 });
+export type Attachment = z.infer<typeof AttachmentSchema>;
+
 
 export const DeliverySchema = z.enum(['accepted', 'sent', 'delivered', 'read', 'failed', 'unknown']);
 

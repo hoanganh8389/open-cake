@@ -71,6 +71,12 @@ export class MemoryRepo implements CareRepo {
   async reopenIdentity(id: string) { const i = this.d.identities.find((x) => x.identityId === id); if (i) i.validTo = null; }
   async deleteIdentityRow(id: string) { this.d.identities = this.d.identities.filter((x) => x.identityId !== id); }
 
+  async updateAccountStatus(id: string, s: { status: string; reason: string | null; observedAt: string; capabilities?: unknown }) {
+    const a = this.d.accounts.find((x) => x.channelAccountId === id);
+    if (!a || (a.observedAt && Date.parse(a.observedAt) >= Date.parse(s.observedAt))) return false;
+    Object.assign(a, { status: s.status, statusReason: s.reason, observedAt: s.observedAt, ...(s.capabilities ? { capabilities: s.capabilities } : {}) });
+    return true;
+  }
   async findAccount(externalAccountId: string, kind: AccountRow['kind']) { return this.d.accounts.find((a) => a.externalAccountId === externalAccountId && a.kind === kind); }
   async getConversation(id: string) { return this.d.conversations.find((c) => c.conversationId === id); }
   async findConversation(acc: string, thread: string) { return this.d.conversations.find((c) => c.channelAccountId === acc && c.externalThreadId === thread); }

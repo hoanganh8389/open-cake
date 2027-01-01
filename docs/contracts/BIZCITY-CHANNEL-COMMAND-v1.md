@@ -49,6 +49,16 @@ Máy kết nối trả `202 {accepted: true}` ngay. Kết quả thật về Cake
 <!-- [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 -->
 `apps/api/src/care/send.ts`. Header gửi đi: xem §1.
 
+## Bổ sung 0.3 (chỉ thêm)
+
+<!-- [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201 -->
+- `target.threadKind`: `dm · group_thread · comment_thread` (máy kết nối không phải đoán nhóm).
+- `content.type` thêm `video`, `audio`; `options.mentions`.
+- `command.status` + `options.commandKey`: hỏi lại lệnh chưa rõ kết quả; trả bằng `delivery.updated` (tin) hoặc `command.updated`.
+- `comment.hide`, `comment.delete` (`target.anchor.commentId`).
+- Tệp: máy kết nối không gửi được một tệp trong `content.attachments` thì phải từ chối cả lệnh, không bao giờ báo `sent`. `ref` của tệp đi ra là URL có hạn của Cake.
+- Hết giờ / không rõ ⇒ `unknown` và GIỮ khoá chống trùng.
+
 ## Changelog
 
 - 0.1.0-draft (2026-11-24): bản đầu.

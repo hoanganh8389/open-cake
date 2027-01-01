@@ -48,6 +48,14 @@ export const inbox = {
     offline: 'Đang giữ nháp trên máy. Không xếp hàng gửi ngầm.', // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
 
   },
+  // [2027-01-01 11:10 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204
+  files: {
+    kind: { image: 'Hình ảnh', file: 'Tệp', video: 'Video', audio: 'Ghi âm', sticker: 'Nhãn dán' },
+    loading: 'Đang tải tệp…', failed: 'Không tải được tệp từ kênh', retry: 'Tải lại',
+    download: (name: string) => `Tải ${name}`,
+    attach: 'Đính kèm tệp', noAttach: 'Tài khoản này chưa gửi được ảnh / tệp',
+    channelDown: 'Tài khoản này đang ngắt. Ghi chú, việc và đơn vẫn làm được.', toChannels: 'Mở Kênh để đăng nhập lại', uploading: 'Đang tải lên…', remove: (name: string) => `Gỡ ${name}`,
+  },
   composer: {
     quickEmpty: 'Chưa có tin nhắn nhanh',
     addInSettings: 'Thêm ở Cài đặt',

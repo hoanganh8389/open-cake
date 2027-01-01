@@ -15,7 +15,7 @@ export async function clientFor(app: FastifyInstance, token: string | null): Pro
   return createHttpClient({
     getToken: () => token,
     fetchImpl: (async (u: string, init: RequestInit) => {
-      const r = await app.inject({ method: init.method as 'GET', url: u, headers: init.headers as Record<string, string>, payload: init.body as string | undefined });
+      const r = await app.inject({ method: init.method as 'GET', url: u, headers: init.headers as Record<string, string>, payload: init.body instanceof Uint8Array ? Buffer.from(init.body) : (init.body as string | undefined) });
       return new Response(r.body, { status: r.statusCode, headers: { 'content-type': 'application/json' } });
     }) as typeof fetch,
   });

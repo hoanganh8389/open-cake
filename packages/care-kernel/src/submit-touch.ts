@@ -9,15 +9,18 @@ import { KernelError } from './errors.js';
 import { lockContacts, lockPeople } from './locks.js';
 import { resolveIdentity, type ResolveResult } from './identity.js';
 import { effectiveRows, refreshState } from './state.js';
-import type { ConversationRow, KernelDeps, LedgerRow } from './types.js';
+import type { ConversationRow, KernelDeps, LedgerRow, MessageRow } from './types.js';
 import { deliveryAdvances } from './send.js';
 
-export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'] };
+export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'];
+  /** account.status đổi được trạng thái đã lưu. */
+  accountChanged?: { channelAccountId: string; label: string; from: string; to: string } };
 
 const KIND: Record<string, string | null> = {
   'message.received': 'message', 'message.sent': 'message', 'delivery.updated': 'message',
   'comment.received': 'comment', 'comment.replied': 'comment', 'reaction.added': 'reaction',
   'account.status': null, 'history.sync.completed': null, 'profile.updated': null, 'thread.updated': null,
+  'command.updated': null,
 };
 const PAGE_WINDOW_MS = 24 * 3600_000;
 
@@ -57,6 +60,7 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
     if (t.type === 'profile.updated') return applyProfile(deps, t, event.eventId);
     if (t.type === 'thread.updated') return applyThreadInfo(deps, t);
     if (t.content.type === 'revoked') return applyRevoke(deps, t);
+    if (t.type === 'account.status' && t.account) return applyAccountStatus(deps, t);
 
     const kind = KIND[t.type] ?? null;
     if (!kind || !t.sender) return { status: 'accepted', touchId: null, contactId: null };
@@ -112,11 +116,18 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
       messageId: old?.messageId ?? newId('message'), touchId: row.touchId, conversationId: conv.conversationId, externalMessageId: extId, direction: dir,
       text: t.content.text ?? old?.text ?? '', e2ee: t.encryption.e2ee, delivery: t.delivery?.status ?? old?.delivery ?? (dir === 'out' ? 'sent' : null), at: old?.at ?? t.occurredAt,
       quote: t.content.quote ?? old?.quote ?? null, mentions: t.content.mentions ?? old?.mentions ?? [], revokedAt: old?.revokedAt ?? null,
+      attachments: keepAttachments(old?.attachments, t.content.attachments),
     });
 
     await refreshState(repo, contactId);
     return { status: 'accepted', touchId: row.touchId, contactId, resolved: how };
   });
+}
+
+/** [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: bản mới không mang tệp thì giữ tệp cũ; tệp Cake đã tải về (file:) không bị URL nguồn ghi đè. */
+function keepAttachments(old: MessageRow['attachments'], next: Touch['content']['attachments']): NonNullable<MessageRow['attachments']> {
+  if (!next.length) return old ?? [];
+  return next.map(({ ttlSeconds: _ttl, state: _state, ...a }, i) => { const o = old?.[i]; return o && o.type === a.type && (o.ref.startsWith('file:') || o.ref === a.ref) ? o : a; });
 }
 
 const extOf = (t: Touch) => t.docKey.split('|')[3]!;
@@ -158,6 +169,16 @@ async function applyProfile(deps: KernelDeps, t: Touch, eventId: string): Promis
   return { status: 'accepted', touchId: null, contactId };
 }
 
+/** [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: trạng thái thật của tài khoản do máy kết nối báo. */
+async function applyAccountStatus({ repo }: KernelDeps, t: Touch): Promise<SubmitResult> {
+  const none: SubmitResult = { status: 'accepted', touchId: null, contactId: null };
+  const a = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
+  if (!a || !t.account) return none;
+  const from = a.status;
+  const applied = await repo.updateAccountStatus(a.channelAccountId, { status: t.account.status, reason: t.account.reason ?? null, observedAt: t.account.observedAt, capabilities: t.account.capabilities });
+  return applied && from !== t.account.status ? { ...none, accountChanged: { channelAccountId: a.channelAccountId, label: a.label, from, to: t.account.status } } : none;
+}
+
 /** thread.updated — tên / ảnh / số thành viên nhóm. Hội thoại chưa có (nhóm chưa ai nhắn) ⇒ bỏ qua; tin nhóm sau mang thread.info. */
 async function applyThreadInfo({ repo }: KernelDeps, t: Touch): Promise<SubmitResult> {
   const account = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
@@ -172,7 +193,7 @@ async function applyRevoke({ repo }: KernelDeps, t: Touch): Promise<SubmitResult
   const account = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
   const conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
   const m = conv ? await repo.findMessage(conv.conversationId, extOf(t)) : undefined;
-  if (m && !m.revokedAt) await repo.upsertMessage({ ...m, text: '', quote: null, mentions: [], revokedAt: t.occurredAt });
+  if (m && !m.revokedAt) await repo.upsertMessage({ ...m, text: '', quote: null, mentions: [], attachments: [], revokedAt: t.occurredAt });
   return { status: 'accepted', touchId: m?.touchId ?? null, contactId: conv?.contactId ?? null };
 }
 

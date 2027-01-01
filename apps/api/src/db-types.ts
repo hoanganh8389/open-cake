@@ -33,7 +33,7 @@ export interface EntityMetaTable { tenant_id: string; entity_type: string; entit
 type J = ColumnType<unknown, string, string>; // jsonb: ghi bằng JSON.stringify
 export interface ContactsTable { contact_id: string; tenant_id: string; kind: string; display_name: string; status: ColumnType<string, string | undefined, string>; merged_into: string | null; created_at: Ts; name_source: ColumnType<string, string | undefined, string> }
 export interface ContactIdentitiesTable { identity_id: string; tenant_id: string; contact_id: string; channel: string; scope: string; external_id: string; display_name: string | null; confidence: string; proof: ColumnType<unknown, string | null, string | null>; valid_from: Ts; valid_to: TsNull; avatar_ref: ColumnType<string | null, string | null | undefined, string | null> }
-export interface ChannelAccountsTable { channel_account_id: string; tenant_id: string; channel: string; kind: string; external_account_id: string; label: string; owner_user_id: string | null; cell_ref: string | null; status: ColumnType<string, string | undefined, string>; capabilities: ColumnType<unknown, string | undefined, string>; connected_at: TsNull; tested_at: TsNull }
+export interface ChannelAccountsTable { channel_account_id: string; tenant_id: string; channel: string; kind: string; external_account_id: string; label: string; owner_user_id: string | null; cell_ref: string | null; status: ColumnType<string, string | undefined, string>; capabilities: ColumnType<unknown, string | undefined, string>; connected_at: TsNull; tested_at: TsNull; status_observed_at: ColumnType<Date | null, Date | string | null | undefined, Date | string | null>; status_reason: ColumnType<string | null, string | null | undefined, string | null> }
 export interface ConversationsTable { conversation_id: string; tenant_id: string; channel_account_id: string; external_thread_id: string; contact_id: string; kind: string; anchor: ColumnType<unknown, string | null, string | null>; last_at: TsNull; last_direction: string | null; window_until: TsNull; assignee_user_id: ColumnType<string | null, string | null | undefined, string | null>;
   title: ColumnType<string | null, string | null | undefined, string | null>; avatar_ref: ColumnType<string | null, string | null | undefined, string | null>; member_count: ColumnType<number | null, number | null | undefined, number | null> }
 export interface TouchEventsTable { event_id: string; tenant_id: string; source: string; doc_key: string; version: number; type: string; payload: J; actor: string; received_at: Ts }
@@ -73,6 +73,11 @@ export interface FilesTable {
   file_id: string; tenant_id: string; area: string; storage_key: string; driver: string; sha256: string; size_bytes: ColumnType<string, string | number, string | number>;
   kind: string; content_type: string; original_name: string; created_by: string; created_at: ColumnType<Date, Date | undefined, Date>; archived_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
 }
+// [2027-01-01 10:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: khớp 0131 attachment_fetches
+export interface AttachmentFetchesTable {
+  tenant_id: string; message_id: string; idx: number; url: string; state: ColumnType<string, string | undefined, string>; attempts: ColumnType<number, number | undefined, number>;
+  next_at: ColumnType<Date, Date | undefined, Date>; last_error: string | null | undefined;
+}
 // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 — khớp 0108 channel_links
 export interface ChannelLinksTable {
   tenant_id: string; mode: ColumnType<string, string | undefined, string>; connector_url: string | null; key_sealed: string | null; key_prefix: string | null; secret_sealed: string | null;
@@ -85,6 +90,7 @@ declare module '@bizcity/platform/db/types' {
     order_request_events: OrderRequestEventsTable;
     contact_links: ContactLinksTable;
     channel_links: ChannelLinksTable;
+    attachment_fetches: AttachmentFetchesTable;
     files: FilesTable;
     channel_commands: ChannelCommandsTable;
     channel_account_members: ChannelAccountMembersTable;

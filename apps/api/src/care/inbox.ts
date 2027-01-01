@@ -4,6 +4,8 @@
 //   kênh, hội thoại, tin, danh bạ, hồ sơ, dòng thời gian. Chỉ đọc — mọi ghi vào sổ đi MỘT CỬA submitTouchIn (ingress) hoặc lệnh kernel. Đếm / ghép theo lô, không truy vấn từng dòng.
 import { sql, type RawBuilder } from 'kysely';
 import { foldVi, phoneDigits } from '@open-cake/contracts';
+import { effectiveCapabilities } from './capabilities.js';
+import type { Attachment } from '@open-cake/contracts';
 import '../db-types.js';
 import { failure, paged, type Ctx, type Handler } from '../runtime.js';
 import { assertConversationVisible, scopeSql, visibleAccounts } from './scope.js';
@@ -54,6 +56,9 @@ async function unreadOf({ tx, tenantId }: Ctx, convIds: string[]) {
   return new Map(rows.rows.map((r) => [r.conversation_id, Number(r.n)]));
 }
 
+// [2027-01-01 10:53 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: URL nguồn không bao giờ ra trình duyệt — chưa tải xong thì trả trạng thái.
+const safeAttachments = (list: unknown) => ((list ?? []) as Attachment[]).map((a) => (a.ref.startsWith('file:') ? a : { ...a, ref: '', state: a.state ?? 'pending' }));
+
 export const inboxHandlers: Record<string, Handler> = {
   'cake.channel.list': async (ctx) => {
     // [2026-11-24 09:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5 — chỉ tài khoản mình là thành viên (hoặc có hội thoại được giao); số chưa đọc chỉ tính hội thoại trong phạm vi.
@@ -65,7 +70,7 @@ export const inboxHandlers: Record<string, Handler> = {
     const unread = await unreadOf(ctx, convs.map((c) => c.conversation_id));
     return accs.map((a) => ({
       channelAccountId: a.channel_account_id, channel: a.channel, kind: a.kind, externalAccountId: a.external_account_id, label: a.label, ownerUserId: a.owner_user_id, status: a.status,
-      testedAt: isoN(a.tested_at), unread: convs.filter((c) => c.channel_account_id === a.channel_account_id).reduce((s, c) => s + (unread.get(c.conversation_id) ?? 0), 0),
+      testedAt: isoN(a.tested_at), capabilities: effectiveCapabilities(a), statusReason: a.status_reason ?? null, unread: convs.filter((c) => c.channel_account_id === a.channel_account_id).reduce((s, c) => s + (unread.get(c.conversation_id) ?? 0), 0),
     }));
   },
   'cake.conversation.list': async (ctx, i) => {
@@ -116,7 +121,7 @@ export const inboxHandlers: Record<string, Handler> = {
     const inTouch = rows.filter((m) => m.direction === 'in').map((m) => m.touch_id);
     const senders = inTouch.length ? (await sql<{ touch_id: string; contact_id: string; display_name: string; avatar: string | null }>`SELECT l.touch_id::text AS touch_id, c.contact_id, c.display_name, (SELECT ci.avatar_ref FROM contact_identities ci WHERE ci.tenant_id = c.tenant_id AND ci.contact_id = c.contact_id AND ci.valid_to IS NULL AND ci.avatar_ref IS NOT NULL ORDER BY ci.valid_from LIMIT 1) AS avatar FROM touch_ledger l JOIN contacts c ON c.contact_id = l.contact_id WHERE l.tenant_id = ${tenantId} AND l.touch_id IN (${sql.join(inTouch)})`.execute(tx)).rows : [];
     const senderOf = (touchId: string) => { const s = senders.find((x) => x.touch_id === String(touchId)); return s ? { contactId: s.contact_id, name: s.display_name, avatarRef: s.avatar } : null; };
-    return paged(rows.reverse().map((m) => ({ messageId: m.message_id, conversationId: m.conversation_id, direction: m.direction, text: m.body, attachments: (m.attachments as unknown[]) ?? [], at: iso(m.at), e2ee: m.e2ee, delivery: m.delivery, reaction: null, quote: (m.quote ?? null) as never, mentions: (m.mentions ?? []) as never, revokedAt: isoN(m.revoked_at), sender: m.direction === 'in' ? senderOf(m.touch_id) : null, sentByUserId: m.sent_by ?? null })), { nextCursor: oldest ? encCursor(oldest.at, oldest.message_id) : null });
+    return paged(rows.reverse().map((m) => ({ messageId: m.message_id, conversationId: m.conversation_id, direction: m.direction, text: m.body, attachments: safeAttachments(m.attachments), at: iso(m.at), e2ee: m.e2ee, delivery: m.delivery, reaction: null, quote: (m.quote ?? null) as never, mentions: (m.mentions ?? []) as never, revokedAt: isoN(m.revoked_at), sender: m.direction === 'in' ? senderOf(m.touch_id) : null, sentByUserId: m.sent_by ?? null })), { nextCursor: oldest ? encCursor(oldest.at, oldest.message_id) : null });
   },
   'cake.contact.list': async (ctx, i) => {
     let q = ctx.tx.selectFrom('contacts as c').leftJoin('contact_state as s', 's.contact_id', 'c.contact_id').where('c.tenant_id', '=', ctx.tenantId).where('c.status', '=', 'active');

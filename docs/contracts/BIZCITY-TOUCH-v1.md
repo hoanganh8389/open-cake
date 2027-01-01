@@ -9,7 +9,7 @@
 <!-- [2027-01-01 02:21 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT -->
 > **Cập nhật 2027-01-01 — [ADR-0005](../adr/ADR-0005-noi-kenh-truc-tiep.md):** người gửi duy nhất là máy kết nối của đơn vị.
 
-Máy kết nối `POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Contract: bizcity_touch@1` · `Idempotency-Key: <docKey>|<version>` · `traceparent` · `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(bí mật, t + "." + thân)>` · `Authorization: Bearer ckn.<đơn vị>.…`. Lệch giờ tối đa 300 giây. Tài khoản kênh chưa được ghi ⇒ 503, người gửi thử lại.
+Máy kết nối `POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Contract: bizcity_touch@1` · `Idempotency-Key: <docKey>|<version>` · `traceparent` · `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(bí mật, t + "." + thân)>` · `Authorization: Bearer ckn.<đơn vị>.…`. Lệch giờ tối đa 300 giây. Tài khoản kênh chưa được ghi ⇒ 503 `NOT_READY` (`details.reason = CAKE_CHANNEL_NOT_CONNECTED`), người gửi giữ tin và thử lại (ít nhất 48 giờ); ghi số xong, gửi lại đúng thân cũ thì được nhận một lần.
 
 ## 2. Thân
 
@@ -61,6 +61,22 @@ Máy kết nối `POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Cont
 
 Ít nhất một lần từ Hub; Cake idempotent theo `(source, docKey, version)`; thứ tự **không** bảo đảm giữa các thread, Cake sắp theo `occurredAt`.
 
+## 5. Bổ sung 0.3 (chỉ thêm)
+
+<!-- [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201 -->
+Cake nhận trước, máy kết nối mới phát sau: trường lạ ở Cake cũ là 400 và máy kết nối bỏ tin.
+
+| Trường | Luật |
+|---|---|
+| `content.type` | thêm `video`, `audio` |
+| `content.attachments[].ref` | URL `https` còn hạn, hoặc URL cùng nguồn với máy kết nối của đơn vị (Cake tải kèm khoá nối). Cake tải tệp về kho của mình; không hiển thị URL này |
+| `type: account.status` + `account` | `{status, reason?, capabilities?, observedAt}`. `status`: `connected · connecting · auth_required · checkpoint · degraded · disconnected`. Báo có `observedAt` cũ hơn bản đã áp bị bỏ qua. `capabilities`: `{operations: {"message.send": {limits: {attachments: ["image","file"], maxBytes, maxCount}}}}` |
+| `type: command.updated` | `hints.commandKey` + `result: {status: done · failed · unknown, errorCode?}`; không cần `sender`; không phải lượt chạm |
+| `thread.referral` | `{source, adId?, postId?}` |
+| `delivery.status` | `failed` = chắc chắn chưa gửi; không rõ (hết giờ, đứt giữa chừng) = `unknown`, không bao giờ `sent` |
+
 ## Changelog
+
+- 0.3.0-draft (2027-01-01): video / audio, `account`, `command.updated`, `thread.referral` (S020-201).
 
 - 0.1.0-draft (2026-11-24): bản đầu.

@@ -6,22 +6,22 @@
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/5/8 — nút Đơn nháp + sheet Yêu cầu đặt hàng; bước của đơn hiện thành dòng hệ thống xen giữa tin (mockup-don-trong-chat), không gửi khách.
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { commentReply, conversationTag, conversationNotes, messageList, messageSend, salesOrderList, orderRequestList, type Conversation, type Message, type Note, type OrderRequest, type SalesOrder } from '@open-cake/contracts';
+import { commentReply, conversationTag, conversationNotes, messageList, messageSend, salesOrderList, orderRequestList, type Conversation } from '@open-cake/contracts';
 import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/action-client';
 import { ChannelAvatar, Btn, Chip, ChannelBadge, Ic, Tag, cx } from '@open-cake/ui-kit';
 import { field, type Kept, type Keep } from './kept.js';
-import { useLabels } from '../app/labels.js'; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318
 import { NoteComposer, NoteLine } from './Notes.js'; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
 import { FactSuggest, useFactSuggestion } from './FactSuggest.js'; // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309
-import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
+import { AttachButton, ComposerTray, useChannelAbility, useComposerFiles } from './composer-files.js';
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
-import { bytes, hhmm } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
 import { useOnline } from '../app/online.js'; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
 import { PricePicker, QuickReplies } from './composer-panels.js';
 import { OrderSheet, type CartLine } from './orders/OrderSheet.js';
 import { OrderSysLine } from './orders/parts.js';
 import { SalesCard } from './orders/SalesCard.js';
+import { useLabels } from '../app/labels.js'; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318
+import { Bubble, interleave } from './chat-messages.js';
 import { needPermission, useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
 // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314 / S020-315: phần làm chung nằm ở screens/team/.
@@ -30,57 +30,7 @@ import { AssignButton } from './team/assign.js';
 import { usePresence, useSeenBaseline, useTemplateValues } from './team/compose.js';
 import { useSlash } from './team/slash.js';
 
-type Row = { at: string; m?: Message; n?: Note; o?: OrderRequest; e?: OrderRequest['events'][number]; so?: SalesOrder };
-/** Tin + bước đơn + ghi chú theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
-const interleave = (ms: Message[], os: OrderRequest[], sales: SalesOrder[], notes: Note[]): Row[] => {
-  const ms0 = ms[0] ? Date.parse(ms[0].at) : 0; // so THỜI ĐIỂM, không so chuỗi (tin có thể ghi +07:00, sự kiện ghi Z)
-  // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: dòng đóng yêu cầu chỉ hiện cho yêu cầu còn phải hỏi cửa hàng.
-  const ev = os.flatMap((o) => o.events.filter((e) => Date.parse(e.at) >= ms0 && (e.type !== 'cake.legacy-closed' || o.status === 'pending')).map((e) => ({ at: e.at, o, e })));
-  // [2027-01-01 11:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-326: thẻ đơn nằm đúng lúc lập; đơn còn dở thì luôn hiện dù cũ hơn trang tin đang tải.
-  const cards = sales.filter((o) => Date.parse(o.createdAt) >= ms0 || ['draft', 'confirmed', 'shipping'].includes(o.status)).map((o) => ({ at: o.createdAt, so: o }));
-  const ns = notes.filter((n) => Date.parse(n.at) >= ms0).map((n) => ({ at: n.at, n })); // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
-  return [...ms.map((m) => ({ at: m.at, m })), ...ev, ...cards, ...ns].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-};
 const Panel = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg>;
-
-// [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — tin lỗi / chưa rõ đã gửi ⇒ nút Gửi lại (tin MỚI, khoá mới — nhân viên quyết, máy không tự gửi lại; R-CAKE-SEND-2).
-/** [2026-11-26 08:35 PM Johnny Chu - Chu Hoàng Anh] KN K2b-2 — @nhắc tô màu theo vị trí ký tự (kênh gửi pos / len). */
-function withMentions(text: string, ms: Message['mentions']) {
-  if (!ms?.length) return text;
-  const out: (string | JSX.Element)[] = [];
-  let i = 0;
-  for (const [k, x] of [...ms].sort((a, b) => a.pos - b.pos).entries()) {
-    if (x.pos < i || x.pos + x.len > text.length) continue;
-    out.push(text.slice(i, x.pos), <span key={k} className="ment">{text.slice(x.pos, x.pos + x.len)}</span>);
-    i = x.pos + x.len;
-  }
-  return [...out, text.slice(i)];
-}
-
-function Bubble({ m, name, group, onResend }: { m: Message; name: string; group?: boolean; onResend?: (m: Message) => void }) {
-  const img = m.attachments.find((a) => a.type === 'image');
-  const file = m.attachments.find((a) => a.type === 'file');
-  return (
-    <div className={cx('dmsg', m.direction === 'out' && 'out')}>
-      {m.direction === 'in' && <ChannelAvatar src={m.sender?.avatarRef} name={m.sender?.name ?? name} size={40} />}
-      <div>
-      {group && m.direction === 'in' && m.sender && <div className="snd">{m.sender.name}</div>}
-      {m.revokedAt ? <div className="bb revoked">{t.inbox.chat.revoked}<span className="ts">{hhmm(m.at)}</span></div> : img ? (
-        <div className="img"><div className="pic" style={{ height: 160, display: 'grid', placeItems: 'center' }}><Ic.image style={{ width: 64, height: 64, opacity: 0.4 }} /></div>
-          <div className="cap">{img.name ?? t.inbox.chat.image}</div><span className="tp">{hhmm(m.at)}</span></div>
-      ) : (
-        <div className="bb">
-          {file ? <div className="file"><span className="pdf">PDF</span><div style={{ flex: 1 }}><b>{file.name}</b><div className="muted" style={{ fontSize: 15 }}>{bytes(file.size)} {t.inbox.chat.tapToDownload}</div></div><Ic.download style={{ width: 22, height: 22 }} /></div> : <>{m.quote && <div className="quote"><b>{t.inbox.chat.quoteLabel}</b><div>{m.quote.text}</div></div>}{withMentions(m.text, m.mentions)}</>}
-          <span className="ts">{hhmm(m.at)}{m.direction === 'out' && m.delivery && m.delivery !== 'sent' ? ` · ${t.inbox.chat.delivery[m.delivery] ?? m.delivery}` : ''}
-            {onResend && m.direction === 'out' && (m.delivery === 'failed' || m.delivery === 'unknown') && <> · <button type="button" className="link" onClick={() => onResend(m)}>{t.inbox.chat.resend}</button></>}</span>
-          {m.reaction && <span className="re" style={m.direction === 'out' ? { left: 8 } : { right: 16 }}>{m.reaction}</span>}
-        </div>
-      )}
-      <MessageActions m={m} />
-      </div>
-    </div>
-  );
-}
 
 export function InboxChat({ conv, via, info, onToggleInfo, onBack, kept, keep }: { onBack: () => void; conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void; kept: Kept; keep: Keep }) {
   // [2026-11-25 10:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-10: trang tin MỚI NHẤT trước (50 tin), cuộn lên đầu tải tin cũ hơn; hiển thị cũ → mới.
@@ -106,6 +56,8 @@ export function InboxChat({ conv, via, info, onToggleInfo, onBack, kept, keep }:
   // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: hai chế độ của ô soạn; nháp ghi chú giữ riêng, không bao giờ đi đường gửi.
   const [mode, setMode] = field<'reply' | 'note'>(kept, keep, 'mode', 'reply');
   const notes = useQueryAction(conversationNotes, { conversationId: conv.conversationId });
+  const attach = useComposerFiles(kept, keep);
+  const ability = useChannelAbility(conv.channelAccountId); // S020-209/210
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
   // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-315: tin mẫu chèn vào (bảng chọn hoặc "/mã") được điền biến; chỗ thiếu giữ nguyên trong ngoặc và khoá nút Gửi.
   const values = useTemplateValues(conv, orders.data ?? []);
@@ -140,13 +92,16 @@ export function InboxChat({ conv, via, info, onToggleInfo, onBack, kept, keep }:
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
-    if (!body || !online || missing.length) return; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: mất mạng thì không xếp hàng gửi
+    if (!online || missing.length) return; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: mất mạng thì không xếp hàng gửi
+    const atts = isComment ? [] : attach.files;
+    if (ability.down) return; // tài khoản ngắt: giữ nháp, không xếp hàng gửi ngầm
+    if (!body && !atts.length) return;
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
     setSending(true);
     presence.touch('');
     const call = isComment ? reply.mutateAsync({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body })
-      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: [], seenMessageId: seenId });
-    call.then(() => setText(''), onSendError).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
+      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: atts, seenMessageId: seenId });
+    call.then(() => { setText(''); if (atts.length) attach.clear(); }, onSendError).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
   };
   const busy = sending || send.isPending || reply.isPending;
   return (
@@ -189,14 +144,17 @@ export function InboxChat({ conv, via, info, onToggleInfo, onBack, kept, keep }:
       {slash.menu}
       {panel === 'quick' && <QuickReplies onPick={insert} />}
       {panel === 'price' && <PricePicker onPick={insert} onAdd={canOrder ? addToCart : undefined} />}
+      {ability.down && <div className="note warn sm" style={{ margin: '0 16px 8px' }}>{t.inbox.files.channelDown} {canWrite && <button type="button" className="link" onClick={() => go('channels')}>{t.inbox.files.toChannels}</button>}</div>}
+      <ComposerTray f={attach} />
       <div className="dinput" style={{ gap: 8 }}>
         <Btn ghost icon data-cmd="quick" title={t.inbox.chat.quickReplies} aria-label={t.inbox.chat.quickReplies} className={cx(panel === 'quick' && 'on')} onClick={() => toggle('quick')}><Ic.bolt /></Btn>
         <Btn ghost icon data-cmd="price" title={t.inbox.chat.sendPrice} aria-label={t.inbox.chat.sendPrice} className={cx(panel === 'price' && 'on')} onClick={() => toggle('price')}><Ic.tag /></Btn>
+        {!isComment && <AttachButton f={attach} disabled={!canWrite || !online || busy || ability.down || !!ability.noAttach} title={ability.noAttach} />}
         <textarea id="composer" className="input" style={{ flex: 1, minHeight: 44, resize: 'none', border: 0, fontSize: 16 }} value={text} disabled={busy}
           placeholder={isComment ? t.inbox.chat.phComment : t.inbox.chat.phMessage}
           onChange={(e) => { setText(e.target.value); presence.touch(e.target.value); }} onKeyDown={(e) => { if (slash.onKeyDown(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
-        {isComment && <Btn out sm disabled={!canWrite || !online || busy || !text.trim() || missing.length > 0} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
-        <Btn pri sm disabled={!canWrite || !online || busy || !text.trim() || missing.length > 0} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
+        {isComment && <Btn out sm disabled={!canWrite || !online || busy || ability.down || !text.trim() || missing.length > 0} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
+        <Btn pri sm disabled={!canWrite || !online || busy || ability.down || attach.up.isPending || (!text.trim() && (isComment || !attach.files.length)) || missing.length > 0} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
       </>}
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>

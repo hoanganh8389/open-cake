@@ -96,7 +96,7 @@ export async function retryChannelCommands(limit = 50): Promise<number> {
 }
 
 export async function accountOf(tx: Db, tenantId: string, channelAccountId: string) {
-  const a = await tx.selectFrom('channel_accounts').select(['channel_account_id', 'channel', 'external_account_id', 'cell_ref', 'status']).where('tenant_id', '=', tenantId).where('channel_account_id', '=', channelAccountId).executeTakeFirst();
+  const a = await tx.selectFrom('channel_accounts').select(['channel_account_id', 'channel', 'external_account_id', 'cell_ref', 'status', 'capabilities']).where('tenant_id', '=', tenantId).where('channel_account_id', '=', channelAccountId).executeTakeFirst();
   if (!a) throw failure('NOT_FOUND', 'Không tìm thấy tài khoản kênh.');
   if (a.status !== 'connected' || !a.cell_ref) throw cakeError('CAKE_CHANNEL_NOT_CONNECTED');
   return a as typeof a & { cell_ref: string };
@@ -116,14 +116,14 @@ export const sendHandlers: Record<string, Handler> = {
     if (conv.kind === 'comment_thread') throw failure('VALIDATION_ERROR', 'Hội thoại bình luận trả lời bằng "Trả lời bình luận".');
     if (acc.channel === 'facebook_page' && conv.window_until && new Date(conv.window_until).getTime() < Date.now()) throw cakeError('CAKE_WINDOW_CLOSED');
     // [2026-11-27 01:26 PM Johnny Chu - Chu Hoàng Anh] PHASE-018 / S007-3 — tệp phải là file:<id> đã tải lên của đơn vị (thông tin lấy từ bảng files); kiểm TRƯỚC khi ghi tin ⇒ lỗi không để tin treo
-    const attachments = await resolveOutgoing(tx, tenantId, acc.channel, i.attachments as ChannelCommand['content']['attachments']);
+    const attachments = await resolveOutgoing(tx, tenantId, acc, i.attachments as ChannelCommand['content']['attachments']);
     await channelTarget(tx, tenantId); // chưa có đích lệnh ⇒ báo ngay, không ghi tin "đang gửi" mãi
     const r = await requestSend(deps(ctx), { conversationId: i.conversationId, text: i.text, actor: ctx.actor, userId: ctx.userId,
       ...(i.seenMessageId ? { guard: () => assertNoNewerReply(ctx, i.conversationId, i.seenMessageId) } : {}) }); // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-314
     const body = ChannelCommandSchema.parse({
       contract: 'bizcity_channel_command@1', operation: 'message.send', idempotencyKey: r.commandKey, channel: acc.channel,
       channelAccount: { cellRef: acc.cell_ref, externalAccountId: acc.external_account_id }, target: { externalThreadId: conv.external_thread_id, anchor: null },
-      content: { type: attachments.length ? (attachments[0]!.type === 'image' ? 'image' : 'file') : 'text', text: i.text || null, attachments },
+      content: { type: attachments.length ? (['image', 'video', 'audio'].find((k) => k === attachments[0]!.type) ?? 'file') as 'file' : 'text', text: i.text || null, attachments },
       options: { messageTag: null, quoteExternalMessageId: null }, requestedBy: { kind: 'user', id: ctx.userId ?? ctx.actor },
     });
     if (attachments.length) await tx.updateTable('messages').set({ attachments: JSON.stringify(attachments) }).where('tenant_id', '=', tenantId).where('message_id', '=', r.messageId).execute();
