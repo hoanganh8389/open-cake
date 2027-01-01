@@ -25,6 +25,7 @@ export type Store = {
   timeline: Record<string, In<typeof TimelineItemSchema>[]>;
   merges: Record<string, { into: string; until: string; moved: { identities: string[]; conversations: string[] } }>;
   // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thuộc tính của khách.
+  notes?: Record<string, import('@open-cake/contracts').Note[]>; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
   facts?: FactRow[];
   records: RecordRow[];
   catalog: CatalogStore;

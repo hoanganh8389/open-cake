@@ -128,6 +128,21 @@ describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', (
     expect((await list({ conversationId: all[0]!.conversationId })).data).toHaveLength(1);
   });
 
+  // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: ghi chú lưu được, đọc lại được, không thành tin nhắn; nhắc người lạ bị chặn.
+  it('ghi chú nội bộ: không thành tin gửi khách, không đổi trạng thái chờ; nhắc người ngoài bị chặn', async () => {
+    const { conversationList, messageList, conversationNotes, conversationNoteAdd, contactTimeline } = await C();
+    const vy = (await c.call(conversationList, { filter: 'all', limit: 50 })).data.find((v) => v.title === 'Lê Thảo Vy')!;
+    const before = (await c.call(messageList, { conversationId: vy.conversationId, limit: 50 })).data.length;
+    await expect(c.call(conversationNoteAdd, { conversationId: vy.conversationId, body: 'x', mentionUserIds: ['999999'] })).rejects.toBeTruthy();
+    await c.call(conversationNoteAdd, { conversationId: vy.conversationId, body: 'Khách hay nhận hàng sau 17 giờ', mentionUserIds: [] });
+    const r = (await c.call(conversationNotes, { conversationId: vy.conversationId })).data;
+    expect(r.notes.map((n) => n.body)).toEqual(['Khách hay nhận hàng sau 17 giờ']);
+    expect((await c.call(messageList, { conversationId: vy.conversationId, limit: 50 })).data).toHaveLength(before);
+    expect((await c.call(conversationList, { filter: 'all', conversationId: vy.conversationId, limit: 1 })).data[0]!.waitingSince).toBe(vy.waitingSince);
+    const tl = (await c.call(contactTimeline, { contactId: vy.contactId, limit: 50 })).data;
+    expect(tl.filter((x) => x.kind === 'note').some((x) => x.summary.includes('17 giờ'))).toBe(false);
+  });
+
   // [2026-11-24 08:49 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — 4 lệnh ghi không cần Cell qua HTTP, đi qua sổ.
   it('gắn nhãn, giao việc, ghép (cần bằng chứng) và tách khách qua API', { timeout: 30_000 }, async () => {
     const { conversationList, conversationTag, conversationAssign, contactList, contactMerge, contactUnmerge, contactGet } = await C();

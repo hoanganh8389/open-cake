@@ -39,6 +39,12 @@ export const inbox = {
     reply: 'Trả lời',
     send: 'Gửi',
     via: 'Gửi qua',
+    // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+    mode: { reply: 'Trả lời khách', note: 'Ghi chú nội bộ' },
+    noteLine: (who: string, at: string) => `Ghi chú nội bộ · ${who} · ${at}`,
+    noteMentioned: (names: string) => `Đã nhắc: ${names}`,
+    notePlaceholder: 'Chỉ người trong nhóm thấy. Không chép số thẻ hay mật khẩu của khách.',
+    noteAria: 'Soạn ghi chú nội bộ', noteSave: 'Lưu ghi chú', mention: 'Nhắc:',
     offline: 'Đang giữ nháp trên máy. Không xếp hàng gửi ngầm.', // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
 
   },
