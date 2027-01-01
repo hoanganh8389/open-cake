@@ -28,7 +28,8 @@ function touch(o: { channel: string; account: string; accKind: string; thread: {
 }
 
 export async function seedDev(slug = process.env.CAKE_TENANT ?? 'hoa-mai'): Promise<string> {
-  await sql`INSERT INTO tenants (code, name) VALUES (${slug}, 'Shop Hoa Mai (giả lập)') ON CONFLICT (code) DO NOTHING`.execute(db);
+  // [2027-01-01 10:13 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — tên đơn vị mẫu không ghi "giả lập": dễ hiểu nhầm là kênh giả.
+  await sql`INSERT INTO tenants (code, name) VALUES (${slug}, 'Shop Hoa Mai (dữ liệu mẫu)') ON CONFLICT (code) DO NOTHING`.execute(db);
   const { rows: [t] } = await sql<{ id: string }>`SELECT id::text AS id FROM tenants WHERE code = ${slug}`.execute(db);
   const tenantId = t!.id;
   // [2027-01-01 02:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-103: mọi ghi sau khi biết đơn vị chạy trong đơn vị đó (RLS đóng khi thiếu đơn vị); bảng tenants không có RLS nên ghi ở trên.

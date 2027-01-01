@@ -22,7 +22,8 @@ COPY apps apps
 # [2027-01-01 02:09 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — sửa lỗi có sẵn: test loi-dev đọc tools/ nhưng ảnh chưa chép ⇒ bước kiểm luôn trượt, cài mới dừng giữa chừng.
 COPY tools tools
 # Kiểm trước khi đóng gói: hợp đồng + giả lập phải xanh, kiểu phải sạch.
-RUN pnpm exec vitest run && pnpm run typecheck && pnpm run web:build
+# [2027-01-01 10:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — ảnh cài thật đi với máy chủ; xem giả lập bằng ?api=mock.
+RUN pnpm exec vitest run && pnpm run typecheck && VITE_API_DEFAULT=http pnpm run web:build
 
 FROM nginx:1.27-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

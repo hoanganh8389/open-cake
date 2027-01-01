@@ -4,6 +4,7 @@
 //   hoặc http (?api=http, dùng ở PHASE-007). Màn không biết adapter nào đang chạy.
 // [2026-11-24 05:03 PM Johnny Chu - Chu Hoàng Anh] PHASE-017 — S017-6: thêm màn catalog (Hàng hoá · Bảng giá); ?catalog=ketoan giả lập đơn vị đã nối Kế Toán.
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/app.ts.
+/// <reference types="vite/client" />
 import { StrictMode, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ActionProvider, createHttpClient, createMixClient, createMockClient, linkCatalogToKetoan, type ActionClient, type MockScenario } from '@open-cake/action-client';
@@ -30,7 +31,9 @@ import { t } from './i18n/index.js';
 
 const params = new URLSearchParams(location.search);
 const scenario = (params.get('mock') ?? 'normal') as MockScenario;
-const api = params.get('api'); // không có = giả lập · http = máy chủ cho mọi màn · mix = action máy chủ đã có đi http, còn lại giả lập
+// [2027-01-01 10:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — bản cài thật mặc định gọi máy chủ; trước đây thiếu ?api=http là chạy giả lập (mã QR giả).
+// không có tham số = theo bản dựng (Docker: http · chạy dev, test: giả lập) · ?api=mock giả lập · http = máy chủ cho mọi màn · mix = action máy chủ đã có đi http, còn lại giả lập
+const api = params.get('api') ?? import.meta.env.VITE_API_DEFAULT ?? null;
 const mock = api === 'http' ? null : createMockClient({ scenario, latencyMs: 150 });
 if (mock && params.get('catalog') === 'ketoan') linkCatalogToKetoan(mock.store.catalog); // ?catalog=ketoan: xem màn khi danh mục do Kế Toán giữ
 // [2026-11-24 07:55 PM Johnny Chu - Chu Hoàng Anh] PHASE-016 — ?api=mix: Hàng hoá chạy máy chủ thật, màn khác vẫn giả lập tới phase của nó.
