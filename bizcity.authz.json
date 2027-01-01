@@ -78,14 +78,32 @@
       "module": "cake"
     },
     {
+      "key": "cake:don-giao",
+      "label": "Bàn giao hàng",
+      "risk": "low",
+      "module": "cake"
+    },
+    {
       "key": "cake:don-lap",
-      "label": "Lưu yêu cầu đặt hàng (nháp)",
+      "label": "Lưu đơn nháp",
+      "risk": "low",
+      "module": "cake"
+    },
+    {
+      "key": "cake:don-thu",
+      "label": "Ghi thu tiền",
+      "risk": "low",
+      "module": "cake"
+    },
+    {
+      "key": "cake:don-tra",
+      "label": "Nhận trả hàng",
       "risk": "low",
       "module": "cake"
     },
     {
       "key": "cake:don-xem",
-      "label": "Yêu cầu đặt hàng",
+      "label": "Đơn bán",
       "risk": "low",
       "module": "cake"
     },
@@ -208,7 +226,9 @@
         "cake:channels-xem",
         "cake:contacts-sua",
         "cake:contacts-xem",
+        "cake:don-giao",
         "cake:don-lap",
+        "cake:don-thu",
         "cake:don-xem",
         "cake:inbox-lap",
         "cake:inbox-xem",
@@ -269,7 +289,10 @@
         "cake:contacts-gop",
         "cake:contacts-sua",
         "cake:contacts-xem",
+        "cake:don-giao",
         "cake:don-lap",
+        "cake:don-thu",
+        "cake:don-tra",
         "cake:don-xem",
         "cake:inbox-lap",
         "cake:inbox-xem",

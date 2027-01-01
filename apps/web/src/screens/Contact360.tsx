@@ -5,13 +5,13 @@
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-5 — cột phải có hai tab: Dòng thời gian · Đơn (mockup-don-360); tab ở URL (?tab=orders, R-WEB-2).
 import { useState } from 'react';
-import { contactGet, contactMerge, contactSuggestions, contactTimeline, contactUnmerge, orderRequestList, type Identity } from '@open-cake/contracts';
+import { contactGet, contactMerge, contactSuggestions, contactTimeline, contactUnmerge, salesOrderList, orderRequestList, type Identity } from '@open-cake/contracts';
 import { useAction, useQueryAction } from '@open-cake/action-client';
 import { Badge, Btn, Card, ChannelBadge, CHANNEL_LABEL, Face, Ic, Sheet, Tabs, Tag, cx } from '@open-cake/ui-kit';
 import { ActionErrorNote, QueryView } from '../app/QueryView.js';
 import { when } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
-import { ContactOrders } from './orders/ContactOrders.js';
+import { SalesJourney } from './orders/SalesJourney.js'; // [2027-01-01 11:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-418
 import { ContactDebt } from './orders/ContactDebt.js'; // [2026-11-26 12:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-2/3
 import { needPermission, useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
@@ -41,6 +41,7 @@ export function Contact360({ contactId }: { contactId: string }) {
   const sug = useQueryAction(contactSuggestions, { contactId });
   const canOrders = useCan('cake:don-xem');
   const orders = useQueryAction(orderRequestList, { contactId }, { enabled: canOrders });
+  const sales = useQueryAction(salesOrderList, { contactId });
   const { query, setQuery } = useRoute();
   const tab = (['orders', 'debt'] as const).find((x) => x === query.get('tab')) ?? 'timeline';
   const merge = useAction(contactMerge);
@@ -99,8 +100,8 @@ export function Contact360({ contactId }: { contactId: string }) {
                 <Card><h3 className="h3">{t.inbox.c360.links}</h3><div className="muted sm mt8">{d.links.length ? d.links.map((l) => `${l.app}: ${l.refCode}`).join(' · ') : t.inbox.c360.noLinks}</div></Card>
               </div>
               <Card>
-                <div className="mb16"><Tabs value={tab} onChange={(id) => setQuery({ tab: id === 'orders' || id === 'debt' ? id : null })} items={[{ id: 'timeline', label: t.orders.c360.tabTimeline }, { id: 'orders', label: t.orders.c360.tabOrders(orders.data?.length ?? 0) }, ...(canOrders ? [{ id: 'debt', label: t.orders.debt.tab }] : [])]} /></div>
-                {tab === 'orders' ? <ContactOrders orders={orders.data ?? []} /> : tab === 'debt' ? <ContactDebt contactId={contactId} /> : <QueryView q={tl} empty={{ title: t.inbox.c360.noTouch }}>
+                <div className="mb16"><Tabs value={tab} onChange={(id) => setQuery({ tab: id === 'orders' || id === 'debt' ? id : null })} items={[{ id: 'timeline', label: t.orders.c360.tabTimeline }, { id: 'orders', label: t.orders.c360.tabOrders((orders.data?.length ?? 0) + (sales.data?.length ?? 0)) }, ...(canOrders ? [{ id: 'debt', label: t.orders.debt.tab }] : [])]} /></div>
+                {tab === 'orders' ? <SalesJourney contactId={contactId} legacy={orders.data ?? []} /> : tab === 'debt' ? <ContactDebt contactId={contactId} /> : <QueryView q={tl} empty={{ title: t.inbox.c360.noTouch }}>
                   {(items) => <>{items.map((x) => (
                     <div key={x.touchId} className={cx('row gap16')} style={{ padding: '10px 0', borderBottom: '1px solid var(--border)', alignItems: 'flex-start', opacity: x.isReversal ? 0.7 : 1 }}>
                       <span className="muted sm" style={{ width: 96, flex: 'none' }}>{when(x.at)}</span>
