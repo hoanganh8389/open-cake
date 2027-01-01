@@ -4,6 +4,7 @@
 <!-- [2026-12-19 08:19 PM Johnny Chu - Chu Hoàng Anh] UIU-07b · UIU-08 — trả chỗ: #63 và #55 đã vào main; phạm vi ghim lõi chuyển sang dòng CORE-0.9.7 -->
 | Đợt | Việc | Phạm vi | Người nhận | Nhánh | Trạng thái | Từ ngày |
 |---|---|---|---|---|---|---|
+| OB-L5 ONE-SILK | Đường nghiệp vụ của cổng Silk: `docs/silk/gate.json › business_paths` (care, orders, auth, care-kernel) — chờ chủ duyệt <!-- [2027-01-01 09:55 PM Johnny Chu - Chu Hoàng Anh] OB-L5 ONE-SILK-GATE (open-backend PHASE-009 · 64, L-405) --> | `docs/silk/gate.json` | OB-L5 | `l5/gate-business-paths` | chờ chủ duyệt | 2027-01-01 |
 | PHASE-020 | Mở phase 020, chỉ tài liệu: sáu lane nghiên cứu, kế hoạch tổng, checklist, ca nghiệm thu <!-- [2027-01-01 01:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 --> | `docs/phases/PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/**`, `docs/phases/README.md` (một dòng), `docs/phases/BANG-VIEC.md`, `docs/phases/bang-viec.json`, `docs/phases/CLAIMS.md` (dòng này) | Johnny Chu | `docs/phase-care-commerce-port` | PR mở, chờ chủ merge | 2027-01-01 |
 | CAKE-DIRECT (lane 2) | Bỏ đường BizCity Hub; Zalo + Facebook nối trực tiếp | `care/{channel-link,ingress,send}`, `channel-setup/`, `docker*`, migration 0110 | lane 2 | `feat/direct-channels` | xong (PR #75) | 2027-01-01 |
 | PHASE-020 L1 | S020-101…104 test dưới vai ứng dụng, gắn đơn vị | auth, `test/fresh-db`, `connector-link`, migration 0111–0113 | lane 1 | `feat/p020-l1-rls` | xong (PR #75) | 2027-01-01 |
