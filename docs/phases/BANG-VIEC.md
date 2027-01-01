@@ -2,19 +2,19 @@
 
 <!-- Tệp sinh tự động bởi bizcity-platform tools/bang-viec.mjs (R-STD-DLV-6) — không sửa tay; đổi trạng thái ở checklist / README của phase rồi sinh lại. -->
 
-> **Tệp sinh tự động — không sửa tay.** Sinh lại: `node ../bizcity-platform/tools/bang-viec.mjs --repo . --write` · ngày sinh 2026-12-14
+> **Tệp sinh tự động — không sửa tay.** Sinh lại: `node ../bizcity-platform/tools/bang-viec.mjs --repo . --write` · ngày sinh 2026-12-31
 
 | Cột | Số việc |
 |---|---|
 | Đang làm / có mã | 22 |
-| Bị chặn | 0 |
-| Chưa làm | 51 |
+| Bị chặn | 1 |
+| Chưa làm | 224 |
 | Hoãn | 0 |
 | Xong | 57 |
 | Huỷ | 0 |
 | Đã chuyển | 0 |
 | Theo dõi ở repo khác | 1 |
-| **Tổng** | **131** |
+| **Tổng** | **305** |
 
 > 1 việc ghi trạng thái ở **repo điều phối** (một nguồn trạng thái — ví dụ chương trình OKT ở [bizcity-open-setup](https://github.com/hoanganh8389/bizcity-open-setup/blob/main/docs/chuong-trinh/OKT/40-CHECKLIST.md)); bảng này chỉ trỏ sang, không đếm lại.
 
@@ -41,6 +41,7 @@
 | [PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA](PHASE-017-DANH-MUC-DOC-LAP-SAN-ANH-XA/) | Xong | 8 | 0 | 0 | 0 | 8 |
 | [PHASE-018-NOI-LUU-TEP](PHASE-018-NOI-LUU-TEP/) | Đang làm / có mã | 4 | 0 | 0 | 4 | 8 |
 | [PHASE-019-TACH-OPEN-CORE](PHASE-019-TACH-OPEN-CORE/) | Đang làm / có mã | 2 | 2 | 0 | 5 | 9 |
+| [PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/) | Chưa làm | 0 | 0 | 1 | 173 | 174 |
 
 ## Đang làm / có mã (22)
 
@@ -69,7 +70,13 @@
 | [S019-5](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L13) | PHASE-019-TACH-OPEN-CORE | open-core |
 | [S019-9](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L17) | PHASE-019-TACH-OPEN-CORE | cake |
 
-## Chưa làm (51)
+## Bị chặn (1)
+
+| Mã | Phase | Việc |
+|---|---|---|
+| [S020-324](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L215) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Nhãn hai chiều |
+
+## Chưa làm (224)
 
 | Mã | Phase | Việc |
 |---|---|---|
@@ -124,3 +131,33 @@
 | [S019-6](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L14) | PHASE-019-TACH-OPEN-CORE | open-core |
 | [S019-7](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L15) | PHASE-019-TACH-OPEN-CORE | cake |
 | [S019-8](PHASE-019-TACH-OPEN-CORE/CHECKLIST.md#L16) | PHASE-019-TACH-OPEN-CORE | open-setup |
+| [S020-301](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L12) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Mockup HTML năm vùng: 4 tab danh sách, khung chat, thẻ gợi ý lưu, hồ sơ 360, 6 sheet, đơn ở mọi mốc, Cuối ngày, Kết nối Kế toán, 6 trạng th… |
+| [S020-302](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L13) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Quan sát 3–5 người trực chat, đếm lại T1–T20 |
+| [S020-427](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L19) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Đổi hội thoại là đổi trạng thái màn; máy chủ từ chối đổi khách của đơn có sẵn |
+| [S020-005](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L20) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Ghép theo bằng chứng thật: máy chủ chỉ nhận số, email khi có sự việc identity.conflict của cặp khách (trước S020-006 chưa có sự việc này, n… |
+| [S020-002](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L21) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Khoá theo doc_key và theo khách |
+| [S020-001](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L22) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | recordRefTouch; ngữ pháp nguồn §6.8, hết user:user:; kiểm nguồn được ghi loại nào |
+| [S020-205](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L23) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Cổng từ chối tệp khi chưa gửi được |
+| [S020-206](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L24) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Báo đúng unknown, giữ khoá khi mơ hồ |
+| [S020-214](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L25) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Không bỏ tin khi tài khoản chưa đăng ký xong |
+| [S020-101](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L26) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Test chạy dưới vai ứng dụng; bộ dựng RLS đóng |
+| [S020-102](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L27) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Gắn đơn vị khi đăng nhập |
+| [S020-103](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L28) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Gắn đơn vị ở cổng máy kết nối, cấp khoá nối, gieo dữ liệu |
+| [S020-104](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L29) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Gỡ hàm RLS khỏi 0101 |
+| [S020-237](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L30) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Dùng hàm ký, băm, cách ly, kho bí mật của lõi. Làm trước khi gỡ đường Open POS |
+| [S020-401](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L31) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Chép chi nhánh, đóng yêu cầu dở, màn liệt kê |
+| [S020-402](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L32) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Gỡ mã theo bảng §4.9, không xoá bảng |
+| [S020-404](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L33) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Cập nhật tài liệu và trạng thái PHASE-010 |
+| [S020-105](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L39) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Lên lõi 0.9.18, khai phạm vi hệ thống |
+| [S020-106](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L40) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Diễn tập nâng cấp và lùi |
+| [S020-107](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L41) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Đăng nhập bằng email và mật khẩu, tạo chủ đầu tiên |
+| [S020-110](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L42) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Đường phát outbox |
+| [S020-111](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L43) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Chuyển bí mật sang kho của lõi |
+| [S020-112](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L44) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Quét sai đơn vị và sai quyền trên mọi action |
+| [S020-116](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L45) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Chốt danh sách action chưa làm |
+| [S020-403](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L46) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Bỏ pos_links, cột gửi, chỉ mục |
+| [S020-003](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L47) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Trigger cho contacts, touch_events, contact_identities; tách không xoá dòng |
+| [S020-025](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L48) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Chuỗi ghép nhiều chặng, thứ tự tách, khách của tin nhóm, gợi ý có lý do |
+| [S020-429](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L49) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | Đơn, công nợ gồm khách đã ghép |
+| [S020-004](PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG/CHECKLIST.md#L50) | PHASE-020-CARE-COMMERCE-DOC-LAP-LIEN-THONG | normalizeIdentity cho số, email, MST theo dạng của trụ; dùng ở mọi cửa; nhánh tax_code |
+| … | | còn 144 việc — xem checklist của phase |
