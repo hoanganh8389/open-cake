@@ -4,28 +4,52 @@
 //   Ghép: bằng chứng bắt buộc (không có loại "name" — schema chặn), đóng danh tính cũ + mở dòng mới trỏ khách đích, chuyển hội thoại, contact nguồn
 //   status=merged + merged_into, một dòng sổ kind=merge. Dòng sổ cũ KHÔNG sửa — báo cáo giải merged_into. Tách trong hạn = dòng đảo của dòng ghép.
 // [2026-11-24 08:20 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — bất đồng bộ theo cổng CareRepo mới; thuật toán giữ nguyên.
-import { ProofSchema, type Proof } from '@open-cake/contracts';
+import { MergeProofSchema, ProofSchema, type MergeProof, type Proof } from '@open-cake/contracts';
 import { KernelError } from './errors.js';
 import { effectiveRows, refreshState } from './state.js';
+import { lockPeople } from './locks.js';
+import { assertSource } from './source.js';
 import type { KernelDeps } from './types.js';
 
 export const UNMERGE_WINDOW_DAYS = 30;
 
-export async function mergeContacts(deps: KernelDeps, input: { from: string; into: string; proof: Proof; actor: string }) {
-  const proof = ProofSchema.parse(input.proof);
+// [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: sự việc "hai khách trùng một danh tính" do hệ thống ghi (S020-006) — bằng chứng duy nhất cho phone / email / tax_code.
+export const IDENTITY_CONFLICT = 'identity.conflict';
+const VERIFIABLE = ['phone', 'email', 'tax_code'];
+
+/** Bằng chứng do máy chủ suy ra: "người xác nhận" lấy từ phiên; loại khác phải có sự việc trùng của ĐÚNG cặp khách, đúng loại, nguồn system:. */
+async function verifiedProof({ repo }: KernelDeps, claimed: MergeProof, pair: string[], actor: string): Promise<Proof> {
+  const note = claimed.note ? { note: claimed.note } : {};
+  if (claimed.kind === 'human') return ProofSchema.parse({ kind: 'human', userId: actor.slice('user:'.length), ...note });
+  const ev = VERIFIABLE.includes(claimed.kind) && claimed.eventId ? await repo.getEvent(claimed.eventId) : undefined;
+  const seen = ev?.payload as { contactIds?: string[]; kind?: string } | undefined;
+  if (!ev || ev.type !== IDENTITY_CONFLICT || !ev.source.startsWith('system:') || seen?.kind !== claimed.kind || !pair.every((id) => seen.contactIds?.includes(id))) {
+    throw KernelError.of('CAKE_MERGE_PROOF_UNVERIFIED');
+  }
+  return ProofSchema.parse({ kind: claimed.kind, eventId: ev.eventId, ...note });
+}
+
+export async function mergeContacts(deps: KernelDeps, input: { from: string; into: string; proof: MergeProof; actor: string }) {
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: chỉ người được ghép.
+  assertSource(input.actor, 'merge');
+  const claimed = MergeProofSchema.parse(input.proof);
   const { repo, now, newId } = deps;
   if (input.from === input.into) throw KernelError.of('CAKE_MERGE_SELF');
   return repo.tx(async () => {
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: đổi người ⇒ cổng riêng: chờ mọi lệnh ghi đang chạy, không lệnh nào chen vào giữa.
+    await lockPeople(repo, 'exclusive');
     const from = await repo.getContact(input.from), into = await repo.getContact(input.into);
     if (!from || !into) throw new KernelError('NOT_FOUND', 'Không tìm thấy khách.');
     if (from.status !== 'active' || into.status !== 'active') throw new KernelError('CONFLICT', 'Chỉ ghép hai khách đang hoạt động.');
+    const proof = await verifiedProof(deps, claimed, [from.contactId, into.contactId], input.actor);
     const at = now();
-    const event = { eventId: newId('event'), source: `user:${input.actor}`, docKey: `merge|${input.from}|${input.into}|${at}`, version: 1, type: 'contact.merged', payload: { ...input, proof }, receivedAt: at, actor: input.actor };
+    const event = { eventId: newId('event'), source: input.actor, docKey: `merge|${input.from}|${input.into}|${at}`, version: 1, type: 'contact.merged', payload: { ...input, proof }, receivedAt: at, actor: input.actor };
     await repo.insertEvent(event);
     const moved: string[] = [];
     for (const idn of await repo.identitiesOf(from.contactId)) {
       await repo.closeIdentity(idn.identityId, at);
-      const copy = { ...idn, identityId: newId('identity'), contactId: into.contactId, proof, validFrom: at, validTo: null };
+      // [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: giữ bằng chứng GỐC của danh tính; lần ghép được ghi ở dòng sổ merge và sự việc.
+      const copy = { ...idn, identityId: newId('identity'), contactId: into.contactId, validFrom: at, validTo: null };
       await repo.insertIdentity(copy);
       moved.push(copy.identityId);
     }
@@ -34,7 +58,7 @@ export async function mergeContacts(deps: KernelDeps, input: { from: string; int
     await repo.updateContact(from.contactId, { status: 'merged', mergedInto: into.contactId });
     const row = await repo.appendLedger({
       eventId: event.eventId, contactId: into.contactId, conversationId: null, channelAccountId: null, channel: null, kind: 'merge', direction: 'none',
-      qty: 1, isReversal: false, reversesId: null, dims: { from: from.contactId, proof: proof.kind, movedIdentities: moved, movedConversations: convs, by: input.actor }, at,
+      qty: 1, isReversal: false, reversesId: null, dims: { from: from.contactId, proof: proof.kind, proofEvent: proof.eventId ?? null, movedIdentities: moved, movedConversations: convs, by: input.actor }, at,
     });
     await refreshState(repo, into.contactId);
     const until = new Date(Date.parse(at) + UNMERGE_WINDOW_DAYS * 86400_000).toISOString();
@@ -44,7 +68,11 @@ export async function mergeContacts(deps: KernelDeps, input: { from: string; int
 
 export async function unmergeContact(deps: KernelDeps, input: { contactId: string; actor: string }) {
   const { repo, now } = deps;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: chỉ người được tách.
+  assertSource(input.actor, 'merge');
   return repo.tx(async () => {
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: tách cũng đổi người ⇒ cổng riêng.
+    await lockPeople(repo, 'exclusive');
     const c = await repo.getContact(input.contactId);
     if (!c || c.status !== 'merged' || !c.mergedInto) throw new KernelError('NOT_FOUND', 'Khách này chưa bị ghép.');
     const into = c.mergedInto;

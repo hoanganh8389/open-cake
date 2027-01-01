@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import type { Db } from '@bizcity/platform/db/client';
 import { failure, newUlid } from '../runtime.js';
 import { APP_KEY, buildKey, currentSiteSlug, driverOf, storage } from './index.js';
-import { FileRejected, sniffFile } from './sniff.js';
+import { FileRejected, sniffFile, type Sniffed } from './sniff.js';
 
 export type FileView = { fileId: string; area: string; kind: 'image' | 'file'; contentType: string; size: number; name: string; sha256: string; createdAt: string };
 type Row = { file_id: string; area: string; kind: string; content_type: string; size_bytes: string; original_name: string; sha256: string; created_at: Date; storage_key: string; driver: string };
@@ -20,9 +20,9 @@ const view = (r: Row): FileView => ({
 /** Tên gốc chỉ để hiển thị: bỏ đường dẫn và ký tự điều khiển, cắt 255. */
 const cleanName = (n: string) => (n.split(/[\\/]/).pop() ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 255) || 'tep';
 
-export async function saveFile(tx: Db, a: { tenantId: string; actor: string; area: string; name: string; data: Buffer }): Promise<FileView & { deduped: boolean }> {
+export async function saveFile(tx: Db, a: { tenantId: string; actor: string; area: string; name: string; data: Buffer; sniff?: (data: Buffer, name: string) => Sniffed }): Promise<FileView & { deduped: boolean }> {
   let t;
-  try { t = sniffFile(a.data, a.name); } catch (e) {
+  try { t = (a.sniff ?? sniffFile)(a.data, a.name); } catch (e) {
     if (e instanceof FileRejected) throw failure('VALIDATION_ERROR', e.message, { reason: e.reason, field: 'file' });
     throw e;
   }

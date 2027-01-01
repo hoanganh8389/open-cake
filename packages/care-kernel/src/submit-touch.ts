@@ -6,17 +6,21 @@
 // [2026-11-24 08:20 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — bất đồng bộ theo cổng CareRepo mới; thuật toán giữ nguyên.
 import { TouchSchema, type Touch } from '@open-cake/contracts';
 import { KernelError } from './errors.js';
+import { lockContacts, lockPeople } from './locks.js';
 import { resolveIdentity, type ResolveResult } from './identity.js';
 import { effectiveRows, refreshState } from './state.js';
-import type { ConversationRow, KernelDeps, LedgerRow } from './types.js';
+import type { ConversationRow, KernelDeps, LedgerRow, MessageRow } from './types.js';
 import { deliveryAdvances } from './send.js';
 
-export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'] };
+export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'];
+  /** account.status đổi được trạng thái đã lưu. */
+  accountChanged?: { channelAccountId: string; label: string; from: string; to: string } };
 
 const KIND: Record<string, string | null> = {
   'message.received': 'message', 'message.sent': 'message', 'delivery.updated': 'message',
   'comment.received': 'comment', 'comment.replied': 'comment', 'reaction.added': 'reaction',
   'account.status': null, 'history.sync.completed': null, 'profile.updated': null, 'thread.updated': null,
+  'command.updated': null,
 };
 const PAGE_WINDOW_MS = 24 * 3600_000;
 
@@ -24,6 +28,12 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
   const t: Touch = TouchSchema.parse(raw); // kiểm khuôn ở cửa (R-OC-EVENT-4) — sai khuôn không lưu gì
   const { repo, now, newId } = deps;
   return repo.tx(async (): Promise<SubmitResult> => {
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá trước khi đọc: cổng people → doc_key → luồng → danh tính người gửi (phát lại song song ⇒ unchanged, không lỗi trùng khoá).
+    await lockPeople(repo);
+    await repo.lock(`doc|${t.docKey}`);
+    await repo.lock(`thread|${t.channelAccount.kind}|${t.channelAccount.externalAccountId}|${t.thread.externalThreadId}`);
+    if (t.sender && t.direction !== 'outbound') await repo.lock(`identity|${t.channel}|${t.sender.scope}|${t.sender.externalId}`);
+
     const prev = await repo.findEvent(t.source, t.docKey);
     if (prev && t.version === prev.version) {
       const row = effectiveRows(await repo.ledgerByEvent(prev.eventId))[0] ?? null;
@@ -50,6 +60,7 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
     if (t.type === 'profile.updated') return applyProfile(deps, t, event.eventId);
     if (t.type === 'thread.updated') return applyThreadInfo(deps, t);
     if (t.content.type === 'revoked') return applyRevoke(deps, t);
+    if (t.type === 'account.status' && t.account) return applyAccountStatus(deps, t);
 
     const kind = KIND[t.type] ?? null;
     if (!kind || !t.sender) return { status: 'accepted', touchId: null, contactId: null };
@@ -69,10 +80,13 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
         account, hints: { phone: t.hints.phone, email: t.hints.email, privateReplyOf: t.hints.privateReplyOf }, eventId: event.eventId,
       });
       contactId = r.contactId; how = r.how;
-      await syncProfile(deps, t, contactId); // tên + ảnh người gửi theo kênh (KN-CAP)
     }
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách ghi sổ (và chủ hội thoại nhóm) rồi đọc lại hội thoại — gửi tin / giao việc có thể vừa đổi nó.
+    await lockContacts(repo, conv0 ? [contactId, conv0.contactId] : [contactId]);
+    if (t.direction !== 'outbound') await syncProfile(deps, t, contactId); // tên + ảnh người gửi theo kênh (KN-CAP)
+    const current = conv0 ? await repo.getConversation(conv0.conversationId) : undefined;
 
-    const conv: ConversationRow = conv0 ?? {
+    const conv: ConversationRow = current ?? {
       conversationId: newId('conversation'), channelAccountId: account.channelAccountId, externalThreadId: t.thread.externalThreadId, contactId,
       kind: t.thread.kind, anchor: t.thread.anchor, lastAt: null, lastDirection: null, windowUntil: null,
     };
@@ -102,11 +116,18 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
       messageId: old?.messageId ?? newId('message'), touchId: row.touchId, conversationId: conv.conversationId, externalMessageId: extId, direction: dir,
       text: t.content.text ?? old?.text ?? '', e2ee: t.encryption.e2ee, delivery: t.delivery?.status ?? old?.delivery ?? (dir === 'out' ? 'sent' : null), at: old?.at ?? t.occurredAt,
       quote: t.content.quote ?? old?.quote ?? null, mentions: t.content.mentions ?? old?.mentions ?? [], revokedAt: old?.revokedAt ?? null,
+      attachments: keepAttachments(old?.attachments, t.content.attachments),
     });
 
     await refreshState(repo, contactId);
     return { status: 'accepted', touchId: row.touchId, contactId, resolved: how };
   });
+}
+
+/** [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: bản mới không mang tệp thì giữ tệp cũ; tệp Cake đã tải về (file:) không bị URL nguồn ghi đè. */
+function keepAttachments(old: MessageRow['attachments'], next: Touch['content']['attachments']): NonNullable<MessageRow['attachments']> {
+  if (!next.length) return old ?? [];
+  return next.map(({ ttlSeconds: _ttl, state: _state, ...a }, i) => { const o = old?.[i]; return o && o.type === a.type && (o.ref.startsWith('file:') || o.ref === a.ref) ? o : a; });
 }
 
 const extOf = (t: Touch) => t.docKey.split('|')[3]!;
@@ -143,14 +164,26 @@ async function applyProfile(deps: KernelDeps, t: Touch, eventId: string): Promis
     });
     contactId = r.contactId;
   }
+  await lockContacts(repo, [contactId!]);
   await syncProfile(deps, t, contactId!);
   return { status: 'accepted', touchId: null, contactId };
+}
+
+/** [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: trạng thái thật của tài khoản do máy kết nối báo. */
+async function applyAccountStatus({ repo }: KernelDeps, t: Touch): Promise<SubmitResult> {
+  const none: SubmitResult = { status: 'accepted', touchId: null, contactId: null };
+  const a = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
+  if (!a || !t.account) return none;
+  const from = a.status;
+  const applied = await repo.updateAccountStatus(a.channelAccountId, { status: t.account.status, reason: t.account.reason ?? null, observedAt: t.account.observedAt, capabilities: t.account.capabilities });
+  return applied && from !== t.account.status ? { ...none, accountChanged: { channelAccountId: a.channelAccountId, label: a.label, from, to: t.account.status } } : none;
 }
 
 /** thread.updated — tên / ảnh / số thành viên nhóm. Hội thoại chưa có (nhóm chưa ai nhắn) ⇒ bỏ qua; tin nhóm sau mang thread.info. */
 async function applyThreadInfo({ repo }: KernelDeps, t: Touch): Promise<SubmitResult> {
   const account = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
-  const conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
+  let conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
+  if (conv) { await lockContacts(repo, [conv.contactId]); conv = await repo.getConversation(conv.conversationId); }
   if (conv && t.thread.info) await repo.upsertConversation({ ...conv, title: t.thread.info.name, avatarRef: t.thread.info.avatarRef, memberCount: t.thread.info.memberCount });
   return { status: 'accepted', touchId: null, contactId: conv?.contactId ?? null };
 }
@@ -160,7 +193,7 @@ async function applyRevoke({ repo }: KernelDeps, t: Touch): Promise<SubmitResult
   const account = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
   const conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
   const m = conv ? await repo.findMessage(conv.conversationId, extOf(t)) : undefined;
-  if (m && !m.revokedAt) await repo.upsertMessage({ ...m, text: '', quote: null, mentions: [], revokedAt: t.occurredAt });
+  if (m && !m.revokedAt) await repo.upsertMessage({ ...m, text: '', quote: null, mentions: [], attachments: [], revokedAt: t.occurredAt });
   return { status: 'accepted', touchId: m?.touchId ?? null, contactId: conv?.contactId ?? null };
 }
 
@@ -168,8 +201,20 @@ async function applyRevoke({ repo }: KernelDeps, t: Touch): Promise<SubmitResult
 async function findOwn({ repo }: KernelDeps, conversationId: string, t: Touch) {
   const key = t.hints.commandKey ?? null;
   const realExt = t.delivery?.externalMessageId ?? extOf(t);
-  const m = (key ? await repo.findMessage(conversationId, key) : undefined) ?? (await repo.findMessage(conversationId, realExt));
+  const byKey = key ? await repo.findMessage(conversationId, key) : undefined;
+  const echo = await repo.findMessage(conversationId, realExt);
+  const m = byKey ?? echo;
   if (!m) return undefined;
+  // [2027-01-01 11:19 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — kênh dội tin của chính mình về trước báo giao: bản dội đã chiếm mã thật. Giữ tin Cake gửi (người gửi, khoá lệnh),
+  //   đảo lượt chạm của bản dội (sổ không xoá) rồi bỏ dòng tin thừa — sau đó mới gắn được mã thật.
+  if (byKey && echo && echo.messageId !== byKey.messageId && echo.direction === 'out') {
+    const conv = await repo.getConversation(conversationId);
+    if (conv) await lockContacts(repo, [conv.contactId]);
+    const extra = conv ? effectiveRows(await repo.ledgerByContact(conv.contactId)).find((x) => x.touchId === echo.touchId) : undefined;
+    if (extra) await repo.appendLedger({ ...extra, qty: -1, isReversal: true, reversesId: extra.touchId, at: new Date().toISOString(), dims: { ...extra.dims, reason: 'echo' } });
+    await repo.deleteMessage(echo.messageId);
+    if (conv) await refreshState(repo, conv.contactId);
+  }
   const status = t.delivery?.status ?? (t.type === 'message.sent' ? 'sent' : null);
   const attach = m.externalMessageId.startsWith('cake:') && !realExt.startsWith('cake:') ? realExt : undefined;
   if ((status && deliveryAdvances(m.delivery, status)) || attach) await repo.setDelivery(m.messageId, status && deliveryAdvances(m.delivery, status) ? status : (m.delivery ?? 'sent'), attach);

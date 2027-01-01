@@ -14,8 +14,10 @@ const LIVE = new Set(['idle', 'starting', 'waiting_scan', 'scanned']);
 
 export type Connected = { channelAccountId: string; label: string };
 
-export function QrStep({ onDone }: { onDone: (a: Connected) => void }) {
-  const [label, setLabel] = useState('');
+// [2027-01-01 11:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209/210: `again` = đăng nhập lại đúng tài khoản đã có (giữ tên, dùng lại phiên máy kết nối).
+export type Again = { channelAccountId: string; label: string };
+export function QrStep({ onDone, again }: { onDone: (a: Connected) => void; again?: Again }) {
+  const [label, setLabel] = useState(again?.label ?? '');
   const start = useAction(channelConnectStart);
   const finish = useAction(channelConnectFinish);
   const flowId = start.data?.flowId ?? '';
@@ -36,7 +38,7 @@ export function QrStep({ onDone }: { onDone: (a: Connected) => void }) {
     finish.mutate({ flowId }, { onSuccess: (a) => onDone(a), onError: () => { finishing.current = false; } });
   }, [status, flowId]); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ chạy khi trạng thái đổi
 
-  const go = () => { finishing.current = false; start.mutate({ channel: 'zalo_personal', label: label.trim(), ...(flowId ? { flowId } : {}) }, { onSuccess: () => { if (flowId) void st.refetch(); } }); };
+  const go = () => { finishing.current = false; start.mutate({ channel: 'zalo_personal', label: label.trim(), ...(again ? { channelAccountId: again.channelAccountId } : flowId ? { flowId } : {}) }, { onSuccess: () => { if (flowId) void st.refetch(); } }); };
   const tone = status === 'success' ? 'ok' : status === 'declined' || status === 'error' || status === 'expired' ? 'err' : 'pri';
   return (
     <>
@@ -44,7 +46,7 @@ export function QrStep({ onDone }: { onDone: (a: Connected) => void }) {
       <div className="row" style={{ alignItems: 'flex-start', gap: 28 }}>
         <div className="col" style={{ gap: 12, minWidth: 320 }}>
           <label className="sm" htmlFor="zl-label"><b>{L.label}</b></label>
-          <input id="zl-label" className="input" value={label} placeholder={L.labelPh} disabled={!!flowId} onChange={(e) => setLabel(e.target.value)} />
+          <input id="zl-label" className="input" value={label} placeholder={L.labelPh} disabled={!!flowId || !!again} onChange={(e) => setLabel(e.target.value)} />
           <div className="sm muted">{L.scanHow[0]}<b>{L.scanHow[1]}</b>{L.scanHow[2]}<b>{L.scanHow[3]}</b>{L.scanHow[4]}</div>
           <div className="row gap8">
             {!flowId && <Btn pri disabled={!label.trim() || start.isPending} onClick={go}><Ic.qr />{L.start}</Btn>}

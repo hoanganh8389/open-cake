@@ -54,6 +54,66 @@
       "since": "0.1.0",
       "reversible": false,
       "sha256": "0a5a3e08d721863321c2a7cd1926f72d679c6d9b6e10c2327f1f6e21082bf3ec"
+    },
+    {
+      "file": "0110_direct_channels.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "d44d5133fd92f632610e4d5c2a2e14dd6032dfe5cd4ef02c5d2892ce538f25fd"
+    },
+    {
+      "file": "0111_rls_theo_loi.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "5698ffb6bfb76d3f6fcfbab900d4d6cc21e41c9388c67c33c947b409792954d6"
+    },
+    {
+      "file": "0117_close_pos_orders.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "cf3d493615fdc04d13c08d3510273418dced452b9b79e7eb1e08f22b8e324f36"
+    },
+    {
+      "file": "0130_message_attachments_backfill.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "8df6f9d2c98c6799f6bb04e37dd63571fa1ef3fff5af280004f54a84fe62f437"
+    },
+    {
+      "file": "0131_attachment_fetches.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "784803ebba08d9478e7d2ec72b34021e2c086aaa9c1648bab202237e74a517cd"
+    },
+    {
+      "file": "0132_channel_account_status.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "8049ddb4119fa8e75cc46ae501702886308f0572b0a79de3a1a0328ecf1adce1"
+    },
+    {
+      "file": "0140_contact_facts.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "7abbc59c0a06d0e60a715e53ea0c09ebb749f85bf9d48f1c0252daeaf5fbe05d"
+    },
+    {
+      "file": "0141_search_fold.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "9d3fb8b9b52f96220b3a6dacd13a93ac30aee7d766fd9258595a020189be415c"
+    },
+    {
+      "file": "0150_sales_orders.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "7ac9cb199a927d2f8f8a694950cbd9ca37ce62552fe50ea8cd9e858393c0188e"
+    },
+    {
+      "file": "0151_sales_quotes.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "0d12fef21913314e1c68f91783f9029ee418e25c92c1eed8683e69a3caeb3310"
     }
   ]
 }

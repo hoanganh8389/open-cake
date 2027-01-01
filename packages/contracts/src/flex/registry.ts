@@ -61,6 +61,10 @@ export const CAKE_META_KEYS: MetaKeySpec[] = [
   { store: 'entity_meta', key: 'cake.contact.real_name', entityType: 'contact', field: { key: 'real_name', label: 'Tên thật', type: 'string', required: false, pii: true, max: 200 }, indexed: false, ownerApp: 'cake' },
   { store: 'entity_meta', key: 'cake.contact.source', entityType: 'contact', field: { key: 'source', label: 'Biết shop qua', type: 'string', required: false, pii: false, max: 100 }, indexed: false, ownerApp: 'cake' },
   { store: 'entity_meta', key: 'cake.contact.size', entityType: 'contact', field: { key: 'size', label: 'Size hay mặc', type: 'string', required: false, pii: false, max: 20 }, indexed: false, ownerApp: 'cake' },
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: địa chỉ, nhu cầu, người nhận hộ — care-kernel ghi cùng contact_facts.
+  { store: 'entity_meta', key: 'cake.contact.address', entityType: 'contact', field: { key: 'address', label: 'Địa chỉ', type: 'text', required: false, pii: true, max: 500 }, indexed: false, ownerApp: 'cake' },
+  { store: 'entity_meta', key: 'cake.contact.need', entityType: 'contact', field: { key: 'need', label: 'Nhu cầu', type: 'text', required: false, pii: false, max: 500 }, indexed: false, ownerApp: 'cake' },
+  { store: 'entity_meta', key: 'cake.contact.recipient', entityType: 'contact', field: { key: 'recipient', label: 'Người nhận hộ', type: 'json', required: false, pii: true }, indexed: false, ownerApp: 'cake' },
   // [2026-11-24 05:44 PM Johnny Chu - Chu Hoàng Anh] PHASE-017 S017-8 — cột riêng của Cake trên hàng (SPINE R-SPINE-5/10): không nằm trong bảng hàng theo chuẩn Kế Toán.
   { store: 'entity_meta', key: 'cake.item.display_name', entityType: 'item', field: { key: 'display_name', label: 'Tên khi chat', type: 'string', required: false, pii: false, max: 200 }, indexed: false, ownerApp: 'cake' },
   { store: 'entity_meta', key: 'cake.item.sellable', entityType: 'item', field: { key: 'sellable', label: 'Bán trong CRM', type: 'bool', required: false, pii: false }, indexed: true, ownerApp: 'cake' },
@@ -75,7 +79,7 @@ export const CAKE_META_KEYS: MetaKeySpec[] = [
 /** record_type khởi đầu (architecture/15 §3) — thay các bảng nhỏ của bản WP. */
 export const CAKE_RECORD_TYPES: RecordTypeSpec[] = [
   { key: 'cake.quick_reply', label: 'Tin nhắn nhanh', version: 1, titleField: 'title', listColumns: ['title', 'shortcut'], permissions: perm('quick-reply'), links: { contact: false, document: false },
-    fields: [{ key: 'title', label: 'Tên', type: 'string', required: true, pii: false, max: 80 }, { key: 'shortcut', label: 'Phím tắt', type: 'string', required: false, pii: false, max: 20 }, { key: 'body', label: 'Nội dung', type: 'text', required: true, pii: false, max: 2000 }] },
+    fields: [{ key: 'title', label: 'Tên', type: 'string', required: true, pii: false, max: 80 }, { key: 'shortcut', label: 'Phím tắt', type: 'string', required: false, pii: false, max: 20 }, { key: 'body', label: 'Nội dung (biến: {ten_khach} {ten_nhan_vien} {so_don} {tong_tien})', type: 'text', required: true, pii: false, max: 2000 } /* [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-315 */] },
   { key: 'cake.label', label: 'Nhãn', version: 1, titleField: 'name', listColumns: ['name', 'tone'], permissions: perm('label'), links: { contact: false, document: false },
     fields: [{ key: 'name', label: 'Tên nhãn', type: 'string', required: true, pii: false, max: 40 }, { key: 'tone', label: 'Màu', type: 'enum', options: ['pri', 'ok', 'warn', 'out', 'none'], required: true, pii: false }] },
   { key: 'cake.saved_bank', label: 'Tài khoản ngân hàng', version: 1, titleField: 'bank', listColumns: ['bank', 'holder'], permissions: perm('saved-bank'), links: { contact: false, document: false },

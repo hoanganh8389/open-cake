@@ -267,5 +267,4 @@ button.c:disabled { cursor: not-allowed; }
 .qrbox { width: 188px; height: 188px; padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: grid; place-items: center; flex: none; } .qrbox img { width: 100%; height: 100%; image-rendering: pixelated; } .qrbox svg { width: 120px; height: 120px; color: var(--muted-foreground); }
 .ben { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; font-size: var(--fs-sm); }
 .ben li { display: flex; gap: 10px; align-items: flex-start; } .ben li svg { color: var(--primary); width: 18px; height: 18px; margin-top: 1px; flex: none; }
-.hub { background: linear-gradient(180deg, var(--primary-soft), var(--card) 70%); border-color: var(--primary-soft); }
 .secret { font-family: var(--font-mono, monospace); font-size: 12px; word-break: break-all; background: var(--muted); padding: 6px 10px; border-radius: 6px; }

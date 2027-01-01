@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 — cách kết nối kênh theo đơn vị trên Postgres thật với MÁY KẾT NỐI GIẢ (zalo-hub-connector):
-//   chưa có đích ⇒ NOT_READY · chọn Tự cài ⇒ Cake sinh khoá `ckn.<đơn vị>.…` + bí mật MỘT lần (lưu mã hoá) · lệnh gửi tới máy kết nối đúng khoá + chữ ký ·
+//   chưa có đích ⇒ NOT_READY · lưu địa chỉ ⇒ Cake sinh khoá `ckn.<đơn vị>.…` + bí mật MỘT lần (lưu mã hoá) · lệnh gửi tới máy kết nối đúng khoá + chữ ký ·
 //   touch từ máy kết nối (khoá của nó) ⇒ nhận; sai bí mật ⇒ 401 · đổi khoá ⇒ khoá cũ hết hiệu lực · kiểm máy kết nối ⇒ last_ok_at.
 import { createHmac } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
@@ -36,7 +36,6 @@ describe.skipIf(!url)('cách kết nối kênh: Tự cài (máy kết nối) ⇄
   beforeAll(async () => {
     process.env.CAKE_DEV_AUTH = '1';
     process.env.CAKE_SECRET_KEY = 'khoa-ma-hoa-thu-0123456789abcdef0123';
-    for (const k of ['CAKE_HUB_URL', 'CAKE_HUB_SITE_KEY', 'CAKE_HUB_SECRET']) delete process.env[k];
     const dbUrl = await freshDb(url!, 'ket_noi_kenh');
     const pg = (await import('pg')).default;
     const admin = new pg.Client({ connectionString: dbUrl }); await admin.connect();
@@ -70,23 +69,22 @@ describe.skipIf(!url)('cách kết nối kênh: Tự cài (máy kết nối) ⇄
   }, 90_000);
   afterAll(async () => { await app?.close(); connServer?.close(); delete process.env.CAKE_SECRET_KEY; });
 
-  it('chưa có đích lệnh ⇒ gửi tin NOT_READY, không ghi tin; mặc định hub, hubReady=false', async () => {
-    expect((await call('GET', '/api/v1/channel-link')).json().data).toMatchObject({ mode: 'hub', hubReady: false, issued: null });
+  it('chưa có đích lệnh ⇒ gửi tin NOT_READY, không ghi tin', async () => {
+    expect((await call('GET', '/api/v1/channel-link')).json().data).toMatchObject({ connectorUrl: null, keyPrefix: null, hasSecret: false, issued: null });
     const r = await call('POST', '/api/v1/messages', { conversationId: conv.id, text: 'thử' });
     expect(r.json().error.code).toBe('NOT_READY');
   });
 
-  it('chọn Tự cài ⇒ sinh khoá + bí mật một lần (mã hoá trong CSDL); lưu lại không đổi khoá; kiểm máy kết nối ⇒ last_ok_at', async () => {
-    const r = (await call('POST', '/api/v1/channel-link', { mode: 'self', connectorUrl: connUrl })).json().data;
-    expect(r.mode).toBe('self');
+  it('lưu địa chỉ máy kết nối ⇒ sinh khoá + bí mật một lần (mã hoá trong CSDL); lưu lại không đổi khoá; kiểm máy kết nối ⇒ last_ok_at', async () => {
+    const r = (await call('POST', '/api/v1/channel-link', { connectorUrl: connUrl })).json().data;
     expect(r.issued.key).toMatch(/^ckn\.\d+\.[A-Za-z0-9_-]{20,}$/);
     expect(r.issued.secret.length).toBeGreaterThanOrEqual(32);
     issued = r.issued;
     const row = (await sql('SELECT key_sealed, secret_sealed FROM channel_links')).rows[0]!;
     expect(String(row.key_sealed)).toMatch(/^v1:/);
     expect(String(row.key_sealed)).not.toContain(issued.key);
-    expect((await call('POST', '/api/v1/channel-link', { mode: 'self', connectorUrl: connUrl })).json().data.issued).toBeNull();
-    expect((await call('GET', '/api/v1/channel-link')).json().data).toMatchObject({ mode: 'self', connectorUrl: connUrl, hasSecret: true, issued: null });
+    expect((await call('POST', '/api/v1/channel-link', { connectorUrl: connUrl })).json().data.issued).toBeNull();
+    expect((await call('GET', '/api/v1/channel-link')).json().data).toMatchObject({ connectorUrl: connUrl, hasSecret: true, issued: null });
     got.length = 0;
     expect((await call('POST', '/api/v1/channel-link/test', {})).json().data.lastOkAt).toEqual(expect.any(String));
     expect(got[0]).toMatchObject({ path: '/health', auth: `Bearer ${issued.key}` });
@@ -109,7 +107,7 @@ describe.skipIf(!url)('cách kết nối kênh: Tự cài (máy kết nối) ⇄
     expect(ok1.statusCode).toBe(200);
     expect(ok1.json().data.status).toBe('accepted');
     expect((await ingress(touch('2'), issued.key, 'bi-mat-sai-0123456789-0123456789-abcd')).statusCode).toBe(401);
-    const rot = (await call('POST', '/api/v1/channel-link', { mode: 'self', connectorUrl: connUrl, rotate: true })).json().data.issued;
+    const rot = (await call('POST', '/api/v1/channel-link', { connectorUrl: connUrl, rotate: true })).json().data.issued;
     expect(rot.key).not.toBe(issued.key);
     expect((await ingress(touch('3'), issued.key, issued.secret)).statusCode).toBe(401);
     expect((await ingress(touch('4'), rot.key, rot.secret)).statusCode).toBe(200);
@@ -166,11 +164,11 @@ describe.skipIf(!url)('cách kết nối kênh: Tự cài (máy kết nối) ⇄
     expect(h).not.toBe(`sha256:${naive}`); // băm đã bỏ mật khẩu, không dò ngược được
   });
 
-  it('đơn vị dùng Hub ⇒ bước ③ báo rõ chưa có (không gọi máy kết nối)', async () => {
-    await call('POST', '/api/v1/channel-link', { mode: 'hub' });
+  it('kênh chưa nối trực tiếp được (Fanpage) ⇒ báo rõ, không gọi máy kết nối', async () => {
     got.length = 0;
-    const r = (await call('POST', '/api/v1/channels/connect', { channel: 'zalo_personal', label: 'x' })).json();
-    expect(r.error.code).toMatch(/CONFLICT|NOT_READY/);
+    const r = (await call('POST', '/api/v1/channels/connect', { channel: 'facebook_page', label: 'x' })).json();
+    expect(r.error.code).toBe('CONFLICT');
+    expect(r.error.message).toMatch(/Fanpage/);
     expect(got).toHaveLength(0);
   });
 });

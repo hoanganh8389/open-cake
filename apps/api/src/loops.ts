@@ -1,28 +1,22 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer api
-// [2026-12-14 09:41 PM Johnny Chu - Chu Hoàng Anh] UAR-05A — ba vòng nền của open-cake khai một chỗ, chạy trong runtime sự kiện của lõi (`loops` của createServer) thay cho setInterval trong server.ts.
-//   Hai vòng đơn hàng không khoá dòng ⇒ bọc `leased`: nhiều bản API cùng chạy thì mỗi lượt chỉ một bản làm (trước đây có thể gửi trùng lượt).
-//   Vòng lệnh ra kênh đã tự giữ dòng (FOR UPDATE SKIP LOCKED) ⇒ không cần.
-import { leased, type AppLoop } from '@bizcity/server';
-import { reconcileSentOrders, retryQueuedOrders } from './orders/service.js';
+// [2026-12-14 09:41 PM Johnny Chu - Chu Hoàng Anh] UAR-05A — vòng nền của open-cake khai một chỗ, chạy trong runtime sự kiện của lõi (`loops` của createServer) thay cho setInterval trong server.ts.
+//   Vòng lệnh ra kênh tự giữ dòng (FOR UPDATE SKIP LOCKED) ⇒ nhiều bản API cùng chạy không gửi trùng.
+// [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-402: hai vòng đơn hàng của đường Open POS đã gỡ.
+import type { AppLoop } from '@bizcity/server';
 import { retryChannelCommands } from './care/send.js';
+import { fetchPendingAttachments } from './care/attachment-fetch.js';
 
-export interface CakeLoopJobs { retryQueuedOrders(): Promise<unknown>; reconcileSentOrders(): Promise<unknown>; retryChannelCommands(): Promise<unknown> }
-const JOBS: CakeLoopJobs = { retryQueuedOrders, reconcileSentOrders, retryChannelCommands };
+export interface CakeLoopJobs { retryChannelCommands(): Promise<unknown>; fetchPendingAttachments(): Promise<unknown> }
+const JOBS: CakeLoopJobs = { retryChannelCommands, fetchPendingAttachments };
 
 /** `jobs` chỉ cho test. */
 export function cakeLoops(opts: { jobs?: CakeLoopJobs } = {}): AppLoop[] {
   const jobs = opts.jobs ?? JOBS;
-  const one = (name: string, everyMs: number, job: () => Promise<unknown>, needsLease: boolean): AppLoop => {
-    const run = async () => { await job(); };
-    return { name, everyMs, run: needsLease ? leased(name, run) : run };
-  };
   return [
-    // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — RC-ORDER-1: mỗi phút gửi lại yêu cầu đặt hàng chưa tới được cửa hàng.
-    one('cake.order-retry', 60_000, () => jobs.retryQueuedOrders(), true),
-    // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — mỗi 15 giây gửi lại lệnh ra kênh chưa tới Hub (cùng khoá; quá 10 phút ⇒ "chưa rõ đã gửi").
-    one('cake.channel-command-retry', 15_000, () => jobs.retryChannelCommands(), false),
-    // [2026-11-26 11:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-6 — RC-ORDER-1: mỗi 5 phút đối chiếu yêu cầu đã gửi > 15 phút mà cửa hàng chưa có trạng thái.
-    one('cake.order-reconcile', 300_000, () => jobs.reconcileSentOrders(), true),
+    // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — mỗi 15 giây gửi lại lệnh ra kênh chưa tới máy kết nối (cùng khoá; quá 10 phút ⇒ "chưa rõ đã gửi").
+    { name: 'cake.channel-command-retry', everyMs: 15_000, run: async () => { await jobs.retryChannelCommands(); } },
+    // [2027-01-01 10:53 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: tải tệp của tin đến về kho.
+    { name: 'cake.attachment-fetch', everyMs: 5_000, run: async () => { await jobs.fetchPendingAttachments(); } },
   ];
 }

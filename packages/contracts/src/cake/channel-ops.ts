@@ -9,7 +9,7 @@ import { ChannelAccountIdSchema, MessageIdSchema } from './channel.js';
 
 export const CommandQueuedSchema = z.object({
   commandKey: z.string(),
-  /** accepted = Hub / máy kết nối đã nhận; queued = chưa tới, đang gửi lại; rejected = bị từ chối hẳn. */
+  /** accepted = máy kết nối đã nhận; queued = chưa tới, đang gửi lại; rejected = bị từ chối hẳn. */
   state: z.enum(['accepted', 'queued', 'rejected', 'given_up']),
 });
 export type CommandQueued = z.infer<typeof CommandQueuedSchema>;

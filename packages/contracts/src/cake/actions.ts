@@ -4,7 +4,7 @@
 //   REST, MCP, React; giao diện PHASE-003 gọi đúng các id này qua ActionClient, backend 007 hiện thực đúng các id này.
 import { z } from 'zod';
 import { createActionCatalog, defineActionSpec } from '../base/action.js';
-import { ChannelAccountIdSchema, ContactIdSchema, ConversationIdSchema, IdentityKeySchema, ProofSchema, AccountChannelSchema } from './channel.js';
+import { ChannelAccountIdSchema, ContactIdSchema, ConversationIdSchema, IdentityKeySchema, MergeProofSchema, AccountChannelSchema } from './channel.js';
 import {
   ChannelAccountSchema, ContactSchema, ContactStateSchema, ConversationSchema, IdentitySchema, MessageSchema, TimelineItemSchema, AttachmentSchema,
 } from './entities.js';
@@ -25,7 +25,7 @@ export const channelList = defineActionSpec({
 export const channelConnectStart = defineActionSpec({
   id: 'cake.channel.connect-start', capability: 'cake.channel.manage', title: 'Bắt đầu kết nối kênh', kind: 'command',
   // [2026-11-26 10:13 PM Johnny Chu - Chu Hoàng Anh] KN K7 — flowId (tuỳ chọn): "Tạo mã mới" cho ĐÚNG số đang quét, không thêm số mới trên máy kết nối.
-  input: z.object({ channel: AccountChannelSchema, label: z.string().min(1).max(100), flowId: z.string().min(1).max(64).optional() }),
+  input: z.object({ channel: AccountChannelSchema, label: z.string().min(1).max(100), flowId: z.string().min(1).max(64).optional(), /* S020-209: đăng nhập lại ĐÚNG tài khoản đã có */ channelAccountId: ChannelAccountIdSchema.optional() }),
   output: z.object({ flowId: z.string(), nextStep: z.enum(['qr', 'oauth', 'approve_on_device', 'choose_page', 'choose_group']), qrRef: z.string().nullable() }),
   permission: 'cake:channels-lap', risk: 'high', idempotent: true, reasons: ['CAKE_CHANNEL_NOT_CONNECTED'],
   expose: { rest: 'POST /api/v1/channels/connect', ui: true },
@@ -54,7 +54,9 @@ export const channelMembersSet = defineActionSpec({
 // ── Hộp thư ─────────────────────────────────────────────────────────────
 export const conversationList = defineActionSpec({
   id: 'cake.conversation.list', capability: 'cake.conversation.manage', title: 'Danh sách hội thoại', kind: 'query',
-  input: z.object({ channelAccountId: ChannelAccountIdSchema.optional(), filter: z.enum(['all', 'unread', 'mine', 'unanswered']).default('all'), tag: z.string().optional(), q: z.string().max(100).optional(), ...cursor }),
+  input: z.object({ channelAccountId: ChannelAccountIdSchema.optional(), filter: z.enum(['all', 'unread', 'mine', 'unanswered']).default('all'), tag: z.string().optional(), q: z.string().max(100).optional(),
+    // [2027-01-01 10:49 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: một hội thoại / các hội thoại của một khách (mở đúng hội thoại trên URL và nút "Nhắn tin").
+    contactId: ContactIdSchema.optional(), conversationId: ConversationIdSchema.optional(), ...cursor }),
   output: z.array(ConversationSchema), permission: 'cake:inbox-xem', risk: 'read', expose: { rest: 'GET /api/v1/conversations', mcp: 'read', ui: true },
 });
 export const messageList = defineActionSpec({
@@ -64,10 +66,12 @@ export const messageList = defineActionSpec({
 });
 export const messageSend = defineActionSpec({
   id: 'cake.message.send', capability: 'cake.message.send', title: 'Gửi tin', kind: 'command',
-  input: z.object({ conversationId: ConversationIdSchema, text: z.string().max(5000).default(''), attachments: z.array(AttachmentSchema).max(10).default([]) })
+  input: z.object({ conversationId: ConversationIdSchema, text: z.string().max(5000).default(''), attachments: z.array(AttachmentSchema).max(10).default([]),
+    // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-314: tin mới nhất người gửi đã xem khi bắt đầu soạn; sau đó đã có người khác trả lời ⇒ CAKE_REPLY_COLLISION. Không gửi (khoá API) ⇒ không kiểm.
+    seenMessageId: z.string().max(64).optional() })
     .refine((v) => v.text.trim() !== '' || v.attachments.length > 0, { message: 'tin rỗng' }),
   output: MessageSchema, permission: 'cake:inbox-lap', risk: 'medium', idempotent: true,
-  emits: ['bizcity.cake.message.requested'], reasons: ['CAKE_WINDOW_CLOSED', 'CAKE_SEND_CAP_REACHED', 'CAKE_SEND_CAP_MISSING', 'CAKE_CHANNEL_NOT_CONNECTED'],
+  emits: ['bizcity.cake.message.requested'], reasons: ['CAKE_WINDOW_CLOSED', 'CAKE_SEND_CAP_REACHED', 'CAKE_SEND_CAP_MISSING', 'CAKE_CHANNEL_NOT_CONNECTED', 'CAKE_REPLY_COLLISION', 'CAKE_TEMPLATE_MISSING'],
   expose: { rest: 'POST /api/v1/messages', mcp: 'propose', ui: true },
 });
 export const messageDraft = defineActionSpec({
@@ -86,6 +90,7 @@ export const conversationAssign = defineActionSpec({
   id: 'cake.conversation.assign', capability: 'cake.conversation.manage', title: 'Giao hội thoại', kind: 'command',
   input: z.object({ conversationId: ConversationIdSchema, userId: z.string().nullable() }), output: ok,
   permission: 'cake:inbox-lap', risk: 'low', idempotent: true, emits: ['bizcity.cake.touch.recorded'],
+  reasons: ['CAKE_ASSIGNEE_INACTIVE', 'CAKE_ASSIGNEE_NO_ACCESS'], // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312
   expose: { rest: 'POST /api/v1/conversations/:conversationId/assign', mcp: 'propose', ui: true },
 });
 export const conversationTag = defineActionSpec({
@@ -133,11 +138,12 @@ export const contactSuggestions = defineActionSpec({
 });
 export const contactMerge = defineActionSpec({
   id: 'cake.contact.merge', capability: 'cake.contact.merge', title: 'Ghép hai khách', kind: 'command',
-  input: z.object({ contactId: ContactIdSchema, intoContactId: ContactIdSchema, proof: ProofSchema })
+  // [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: máy chủ kiểm bằng chứng; thân không quyết định ai xác nhận.
+  input: z.object({ contactId: ContactIdSchema, intoContactId: ContactIdSchema, proof: MergeProofSchema })
     .refine((v) => v.contactId !== v.intoContactId, { message: 'CAKE_MERGE_SELF', path: ['intoContactId'] }),
   output: z.object({ intoContactId: ContactIdSchema, unmergeUntil: z.string() }),
   permission: 'cake:contacts-gop', risk: 'high', idempotent: true, emits: ['bizcity.cake.contact.merged'],
-  reasons: ['CAKE_MERGE_NO_PROOF', 'CAKE_MERGE_SELF'], expose: { rest: 'POST /api/v1/contacts/:contactId/merge', ui: true },
+  reasons: ['CAKE_MERGE_NO_PROOF', 'CAKE_MERGE_PROOF_UNVERIFIED', 'CAKE_MERGE_SELF'], expose: { rest: 'POST /api/v1/contacts/:contactId/merge', ui: true },
 });
 export const contactUnmerge = defineActionSpec({
   id: 'cake.contact.unmerge', capability: 'cake.contact.merge', title: 'Tách khách đã ghép', kind: 'command',

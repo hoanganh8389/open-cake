@@ -5,11 +5,11 @@
 //   trong MỘT giao dịch: CareRepo.tx(fn) — bản PG khoá pg_advisory_xact_lock theo doc_key.
 // [2026-11-24 08:20 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — cổng BẤT ĐỒNG BỘ (Promise): bản PostgreSQL không hiện thực được cổng đồng bộ;
 //   bản bộ nhớ và bản PG cùng chạy một bộ test kịch bản (test/scenarios.ts).
-import type { Channel, Confidence, Proof } from '@open-cake/contracts';
+import type { Attachment, Channel, Confidence, Proof } from '@open-cake/contracts';
 
 export type ContactRow = { contactId: string; kind: 'person' | 'org'; displayName: string; status: 'active' | 'merged' | 'archived'; mergedInto: string | null; createdAt: string; nameSource?: 'channel' | 'staff' };
 export type IdentityRow = { identityId: string; contactId: string; channel: Channel; scope: string; externalId: string; displayName: string | null; confidence: Confidence; proof: Proof | null; validFrom: string; validTo: string | null; avatarRef?: string | null };
-export type AccountRow = { channelAccountId: string; channel: string; kind: 'personal' | 'page' | 'group' | 'oa'; externalAccountId: string; label: string; status: string };
+export type AccountRow = { channelAccountId: string; channel: string; kind: 'personal' | 'page' | 'group' | 'oa'; externalAccountId: string; label: string; status: string; observedAt?: string | null; statusReason?: string | null; capabilities?: unknown };
 // [2026-11-26 06:30 PM Johnny Chu - Chu Hoàng Anh] KN K2b — title / avatarRef / memberCount: thông tin nhóm do kênh giữ (thread.updated).
 export type ConversationRow = { title?: string | null; avatarRef?: string | null; memberCount?: number | null; conversationId: string; channelAccountId: string; externalThreadId: string; contactId: string; kind: 'dm' | 'comment_thread' | 'group_thread'; anchor: { postId: string; commentId?: string; parentId?: string } | null; lastAt: string | null; lastDirection: 'in' | 'out' | null; windowUntil: string | null; assigneeUserId?: string | null };
 export type EventRow = { eventId: string; source: string; docKey: string; version: number; type: string; payload: unknown; receivedAt: string; actor: string };
@@ -18,14 +18,23 @@ export type LedgerRow = {
   kind: string; direction: 'in' | 'out' | 'none'; qty: 1 | -1; isReversal: boolean; reversesId: number | null; dims: Record<string, unknown>; at: string;
 };
 export type MessageRow = { messageId: string; touchId: number; conversationId: string; externalMessageId: string; direction: 'in' | 'out'; text: string; e2ee: boolean; delivery: string | null; at: string; sentBy?: string | null;
-  quote?: { externalMessageId: string; senderExternalId: string | null; text: string | null } | null; mentions?: { externalId: string; pos: number; len: number }[]; revokedAt?: string | null };
+  quote?: { externalMessageId: string; senderExternalId: string | null; text: string | null } | null; mentions?: { externalId: string; pos: number; len: number }[]; revokedAt?: string | null;
+  // [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: tệp của tin (ref = URL nguồn cho tới khi Cake tải xong, rồi file:<mã>).
+  attachments?: Attachment[] };
 export type StateRow = { contactId: string; tags: string[]; lastInAt: string | null; lastOutAt: string | null; unanswered: boolean; channels: Record<string, number>; rev: number };
+
+/** [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: một dòng contact_facts. */
+export type FactRecord = { factId: number; contactId: string; key: string; value: unknown; confidence: Confidence; source: string; sourceRef: string | null; eventId: string; validFrom: string; validTo: string | null };
 
 /** Cổng kho. Hàm ghi chỉ THÊM, trừ các chỗ được luật cho phép sửa (đóng identity bằng validTo, cập nhật dẫn xuất, trạng thái giao tin). */
 export interface CareRepo {
   tx<T>(fn: () => Promise<T>): Promise<T>;
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá theo tên tới hết giao dịch đang mở (chỉ gọi trong tx; thứ tự ở locks.ts).
+  lock(key: string, mode?: 'shared' | 'exclusive'): Promise<void>;
   // một cửa
   findEvent(source: string, docKey: string): Promise<EventRow | undefined>;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: đọc sự việc theo mã (ai ghi; bằng chứng của lần ghép).
+  getEvent(eventId: string): Promise<EventRow | undefined>;
   insertEvent(e: EventRow): Promise<void>;
   replaceEvent(e: EventRow): Promise<void>; // bản cũ đã vào archiveEventVersion trước
   archiveEventVersion(e: EventRow): Promise<void>;
@@ -50,6 +59,8 @@ export interface CareRepo {
   deleteIdentityRow(identityId: string): Promise<void>; // chỉ dùng khi tách lại dòng do chính lần ghép tạo ra
   // kênh, hội thoại, tin
   findAccount(externalAccountId: string, kind: AccountRow['kind']): Promise<AccountRow | undefined>;
+  // [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: áp báo trạng thái nếu mới hơn bản đã áp; false = báo cũ, bỏ qua.
+  updateAccountStatus(channelAccountId: string, s: { status: string; reason: string | null; observedAt: string; capabilities?: unknown }): Promise<boolean>;
   getConversation(conversationId: string): Promise<ConversationRow | undefined>;
   findConversation(channelAccountId: string, externalThreadId: string): Promise<ConversationRow | undefined>;
   findCommentConversation(channelAccountId: string, commentId: string): Promise<ConversationRow | undefined>;
@@ -57,8 +68,16 @@ export interface CareRepo {
   upsertConversation(c: ConversationRow): Promise<void>;
   upsertMessage(m: MessageRow): Promise<void>;
   findMessage(conversationId: string, externalMessageId: string): Promise<MessageRow | undefined>;
+  /** [2027-01-01 11:19 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — bỏ dòng tin là bản dội trùng của một tin đã gửi (sổ chạm khách không xoá, chỉ đảo). */
+  deleteMessage(messageId: string): Promise<void>;
   /** [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — delivery.updated: đổi trạng thái giao + gắn mã tin thật của kênh (thay khoá lệnh). */
   setDelivery(messageId: string, delivery: string, externalMessageId?: string): Promise<void>;
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thuộc tính có hiệu lực + ảnh chụp entity_meta (value null ⇒ bỏ ảnh chụp); xác nhận danh tính tại chỗ.
+  factsOf(contactIds: readonly string[]): Promise<FactRecord[]>;
+  insertFact(f: Omit<FactRecord, 'factId' | 'validTo'>): Promise<void>;
+  closeFact(factId: number, at: string): Promise<void>;
+  setMeta(contactId: string, key: string, value: unknown): Promise<void>;
+  proveIdentity(identityId: string, proof: Proof): Promise<void>;
   // dẫn xuất
   getState(contactId: string): Promise<StateRow | undefined>;
   putState(s: StateRow): Promise<void>;

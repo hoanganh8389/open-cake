@@ -1,10 +1,9 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-import { useState } from 'react';
 // [2026-11-24 03:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-1: thành phần kiểu Deplao từ bản mẫu duyệt (deplao.jsx): avatar minh hoạ, nhãn nền đặc,
 //   huy hiệu kênh — nay theo enum kênh của hợp đồng (zalo_* / facebook_*), không theo id tài khoản bản mẫu. Thêm ChannelBadge chữ (R-CAKE-UI-5).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang packages/ui-kit/src/vi.ts.
-import type { CSSProperties } from 'react';
+import { createContext, useContext, useState, type CSSProperties } from 'react';
 import { CHANNEL_LABEL_VI, FEMALE_NAME, MALE_NAME_EXCEPTIONS, TAG_LOOK_VI } from './vi.js';
 
 const hash = (s = '') => { let h = 0; for (const c of s) h = (h * 31 + (c.codePointAt(0) ?? 0)) >>> 0; return h; };
@@ -44,8 +43,12 @@ export function GroupAvatar({ size = 56, emoji = '🛍️', bg = 'linear-gradien
 
 /** Màu nhãn là DỮ LIỆU (record_type cake.label, trường tone) — bảng dưới là mặc định cho nhãn mẫu. */
 export const TAG_LOOK: Record<string, { bg: string; ic: string }> = TAG_LOOK_VI;
+/** [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318: màu theo tone của nhãn trong danh mục shop (tên nhãn → tone). Nhãn mặc định giữ màu, biểu tượng riêng. */
+export const TagTones = createContext<Record<string, string>>({});
+const TONE_BG: Record<string, string> = { pri: '#1f6bf2', ok: '#16a34a', warn: '#d97706', out: '#a855f7', none: '#64748b' };
 export function Tag({ name, size = 'sm', on = true, check }: { name: string; size?: 'sm' | 'md' | 'lg'; on?: boolean; check?: boolean }) {
-  const t = TAG_LOOK[name] ?? { bg: '#64748b', ic: '🏷️' };
+  const tone = useContext(TagTones)[name];
+  const t = TAG_LOOK[name] ?? { bg: TONE_BG[tone ?? 'none'] ?? '#64748b', ic: '🏷️' };
   return <span className={`dtag ${size}${on ? '' : ' off'}`} style={{ '--tag': t.bg } as CSSProperties}><span className="ti">{t.ic}</span>{name}{check && <span className="tc">✓</span>}</span>;
 }
 

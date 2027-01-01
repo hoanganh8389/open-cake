@@ -12,11 +12,14 @@ import { authOf, requirePermission } from '@bizcity/platform/core/auth';
 import type { FileView } from '@open-cake/contracts';
 import { failure, type Handler } from '../runtime.js';
 import { loadFile, saveFile } from './files.js';
+import { assertFileVisible } from '../care/file-access.js';
 import { driverOf, verifyLocalToken } from './index.js';
 import { LIMITS } from './sniff.js';
 
 export const UPLOAD_MAX_BYTES = LIMITS.file + 1024 * 1024; // tệp lớn nhất + khoảng dư; quá trần ⇒ 413 trước khi đọc hết thân
 const EXT_TYPE: Record<string, string> = {
+  // [2027-01-01 10:53 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: thêm loại của tin đến (video, âm thanh, GIF).
+  gif: 'image/gif', mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', aac: 'audio/aac', amr: 'audio/amr',
   jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', doc: 'application/msword', xls: 'application/vnd.ms-excel',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
@@ -54,18 +57,23 @@ export function registerFileRoutes(app: FastifyInstance): void {
   });
 
   app.get<{ Params: { fileId: string } }>('/api/v1/files/:fileId', { preHandler: requirePermission('cake:inbox-xem' as never) }, async (req, reply) => {
-    const got = await db.transaction().execute((tx) => loadFile(tx, authOf(req).tenantId, req.params.fileId));
+    // [2027-01-01 11:04 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204: cùng luật phạm vi với cake.file.link (trước đây chỉ cần quyền hộp thư).
+    const who = authOf(req);
+    const got = await db.transaction().execute(async (tx) => {
+      await assertFileVisible({ tx, tenantId: who.tenantId, actor: who.actor, userId: who.actor.startsWith('user:') ? who.actor.slice(5) : null, can: (p) => who.permissions.has(p as never) }, req.params.fileId);
+      return loadFile(tx, who.tenantId, req.params.fileId);
+    });
     if (!got) throw failure('NOT_FOUND', 'Không có tệp này.');
     return sendFile(reply, got.data, got.file.contentType, got.file.name, got.file.kind === 'image');
   });
 
   // vé dài hơn trần maxParamLength (100) của Fastify ⇒ route '*' thay cho ':token'
-  app.get<{ Params: { '*': string } }>('/files/v1/*', { config: { public: true } }, async (req, reply) => {
+  app.get<{ Params: { '*': string }; Querystring: { name?: string } }>('/files/v1/*', { config: { public: true } }, async (req, reply) => {
     const key = verifyLocalToken(req.params['*'] ?? '');
     if (!key) return reply.code(403).send({ ok: false, error: { code: 'FORBIDDEN', message: 'Vé tải tệp sai hoặc đã hết hạn.' } });
     const data = await (await driverOf('local'))!.get(key);
     if (!data) return reply.code(404).send({ ok: false, error: { code: 'NOT_FOUND', message: 'Không có tệp này.' } });
     const ext = key.slice(key.lastIndexOf('.') + 1);
-    return sendFile(reply, data, EXT_TYPE[ext] ?? 'application/octet-stream', key.slice(key.lastIndexOf('/') + 1), false);
+    return sendFile(reply, data, EXT_TYPE[ext] ?? 'application/octet-stream', typeof req.query.name === 'string' && req.query.name ? req.query.name.slice(0, 255) : key.slice(key.lastIndexOf('/') + 1), false);
   });
 }

@@ -6,7 +6,10 @@ import { ALL_ACTIONS } from '@open-cake/contracts';
 import { specToAction } from './actions.js';
 import type { Handler } from './runtime.js';
 import { catalogHandlers } from './catalog.js';
+import { teamHandlers } from './care/team.js'; // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314
 import { careCommandHandlers } from './care/commands.js';
+import { noteHandlers } from './care/notes.js'; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+import { factHandlers } from './care/facts.js'; // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006
 import { memberHandlers } from './care/members.js';
 import { inboxHandlers } from './care/inbox.js';
 import { recordHandlers } from './records.js';
@@ -19,10 +22,12 @@ import { sendHandlers } from './care/send.js';
 import { channelOpHandlers } from './care/channel-ops.js';
 import { channelLinkHandlers } from './care/channel-link.js';
 import { fileHandlers } from './storage/routes.js';
+import { salesHandlers } from './sales/index.js'; // [2027-01-01 10:36 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-413…419
+import { fileAccessHandlers } from './care/file-access.js';
 
 const HANDLERS: Record<string, Handler> = {
-  ...catalogHandlers, ...inboxHandlers, ...careCommandHandlers, ...memberHandlers, ...staffHandlers, ...apiKeyHandlers, ...recordHandlers,
-  ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers,
+  ...catalogHandlers, ...inboxHandlers, ...careCommandHandlers, ...factHandlers, ...noteHandlers, ...teamHandlers, ...memberHandlers, ...staffHandlers, ...apiKeyHandlers, ...recordHandlers,
+  ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers, ...salesHandlers, ...fileAccessHandlers,
 };
 
 let built: ReadonlyMap<string, AnyActionDef> | undefined;

@@ -9,6 +9,9 @@ import { inbox } from './vi/inbox.js';
 import { staff } from './vi/staff.js';
 import { orders } from './vi/orders.js'; // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010
 import { setup } from './vi/setup.js'; // [2026-11-26 10:13 PM Johnny Chu - Chu Hoàng Anh] KN K7
+import { sales } from './vi/sales.js'; // [2027-01-01 11:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020
 
-export const t = { app, inbox, catalog, staff, orders, setup } as const;
+import { team } from './vi/team.js'; // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312…317
+
+export const t = { app, inbox, catalog, staff, orders, setup, sales, team } as const;
 export type Dict = typeof t;

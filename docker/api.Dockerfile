@@ -19,14 +19,15 @@ COPY apps/api apps/api
 RUN pnpm run api:build
 RUN pnpm --filter @open-cake/api deploy --prod /out
 
-FROM node:22-alpine
+FROM node:22-alpine AS runtime
 WORKDIR /app
 # [2026-11-25 05:04 PM Johnny Chu - Chu Hoàng Anh] PHASE-016 R-STD-OBS-1 — mã commit vào mọi dòng log (trường commit, R-LOG-5): docker compose build với BIZCITY_GIT_SHA=$(git rev-parse HEAD).
 ARG BIZCITY_GIT_SHA=
 ENV NODE_ENV=production PORT=8120 CAKE_MIGRATIONS_DIR=/app/db/migrations BIZCITY_GIT_SHA=${BIZCITY_GIT_SHA}
 COPY --from=build /out apps/api
 COPY db/migrations db/migrations
-RUN mkdir -p /app/logs /app/data && chown node:node /app/logs /app/data
+# [2027-01-01 02:16 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — /link là ổ khoá nối dùng chung: phải thuộc node, không thì job db-migrate không ghi được (cài mới dừng).
+RUN mkdir -p /app/logs /app/data /link && chown node:node /app/logs /app/data /link
 WORKDIR /app/apps/api
 USER node
 EXPOSE 8120
@@ -35,3 +36,20 @@ LABEL org.opencontainers.image.title="open-cake-api" \
       org.opencontainers.image.licenses="GPL-2.0-or-later"
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:8120/api/v1/system/health || exit 1
 CMD ["node", "--conditions=cake-dist", "dist/server.js"]
+
+# [2027-01-01 02:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-540: ảnh sao lưu = mã của ảnh API + pg_dump / pg_restore 16 (cùng bản chính với dịch vụ db; client 17 ghi
+#   SET transaction_timeout mà máy chủ 16 không hiểu). Ghim alpine3.22 vì alpine mới hơn không còn gói postgresql16-client. Dựng bằng `target: backup`.
+#   /app/data, /backups, /connector phải thuộc node để volume mới tạo ghi được.
+FROM node:22-alpine3.22 AS backup
+RUN apk add --no-cache postgresql16-client
+ARG BIZCITY_GIT_SHA=
+ENV NODE_ENV=production CAKE_MIGRATIONS_DIR=/app/db/migrations BIZCITY_GIT_SHA=${BIZCITY_GIT_SHA}
+COPY --from=runtime /app /app
+RUN mkdir -p /app/logs /app/data /backups /connector && chown node:node /app/logs /app/data /backups /connector
+WORKDIR /app/apps/api
+USER node
+HEALTHCHECK --interval=5m --timeout=30s --start-period=5m CMD node --conditions=cake-dist dist/cli/backup.js status
+CMD ["node", "--conditions=cake-dist", "dist/cli/backup.js", "loop"]
+
+# Ảnh mặc định khi không chỉ target vẫn là ảnh API.
+FROM runtime

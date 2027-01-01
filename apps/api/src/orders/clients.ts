@@ -1,16 +1,17 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer api
-// [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-7/8 — máy khách ra ngoài của luồng đơn (bizcity_order_flow@1):
-//   - seal / open: khoá opb_… và bí mật ký của cửa hàng lưu MÃ HOÁ AES-256-GCM (khoá = SHA-256(CAKE_SECRET_KEY)), dạng v1:<base64(iv 12 | tag 16 | bản mã)> — cùng khuôn site-registry của nền;
-//   - posCall: gọi open-pos-backend với Bearer + Idempotency-Key + Bizcity-Signature (HMAC-SHA256 "t.thân"), hết giờ 8 giây; fetch mang traceparent (initTracing);
+// [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-7/8 — mã hoá bí mật, chữ ký HMAC và máy khách đọc Kế Toán:
+//   - seal / open: khoá và bí mật ký của máy kết nối lưu MÃ HOÁ AES-256-GCM (khoá = SHA-256(CAKE_SECRET_KEY)), dạng v1:<base64(iv 12 | tag 16 | bản mã)> — cùng khuôn site-registry của nền;
+//   - signBody / verifyBody: Bizcity-Signature (HMAC-SHA256 "t.thân");
 //   - ketoanStock: GET /api/v1/inventory/availability (bizcity_stock_read@1, scope stock:read).
-//   NỢ: khoá Kế Toán đọc từ CAKE_OKT_API_KEY cho tới khi có màn nối Kế Toán (PHASE-017 "Lấy từ Open Kế Toán" — sắp có); khi đó chuyển sang lưu mã hoá như khoá cửa hàng.
+//   NỢ: khoá Kế Toán đọc từ CAKE_OKT_API_KEY cho tới khi có màn nối Kế Toán (PHASE-017 "Lấy từ Open Kế Toán" — sắp có); khi đó chuyển sang lưu mã hoá trong CSDL.
+// [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-402: phần gọi cửa hàng (Open POS) đã gỡ.
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { failure } from '../runtime.js';
 
 const secretKey = () => {
   const k = process.env.CAKE_SECRET_KEY ?? '';
-  if (k.length < 32) throw failure('NOT_READY', 'Máy chủ chưa đặt CAKE_SECRET_KEY (≥ 32 ký tự) để mã hoá khoá cửa hàng.');
+  if (k.length < 32) throw failure('NOT_READY', 'Máy chủ chưa đặt CAKE_SECRET_KEY (≥ 32 ký tự) để mã hoá khoá máy kết nối.');
   return createHash('sha256').update(k).digest();
 };
 
@@ -34,21 +35,6 @@ export function verifyBody(secret: string, body: string, header: string | undefi
   if (!m || Math.abs(nowSec - Number(m[1])) > 300) return false;
   const want = createHmac('sha256', secret).update(`${m[1]}.${body}`).digest('hex');
   return timingSafeEqual(Buffer.from(m[2]!), Buffer.from(want));
-}
-
-export type PosReply = { status: number; json: { ok?: boolean; data?: Record<string, unknown>; error?: { code?: string; message?: string } } | null };
-export type PosTarget = { baseUrl: string; key: string; secret: string };
-export const POS_PATH = '/wp-json/open-pos/v1/order-requests';
-
-export async function posCall(t: PosTarget, method: 'GET' | 'POST', path: string, body?: unknown, idempotencyKey?: string): Promise<PosReply> {
-  const raw = body === undefined ? '' : JSON.stringify(body);
-  const res = await fetch(t.baseUrl.replace(/\/+$/, '') + path, {
-    method, signal: AbortSignal.timeout(8000), body: body === undefined ? undefined : raw,
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${t.key}`, 'bizcity-signature': signBody(t.secret, raw), ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {}) },
-  });
-  let json: PosReply['json'] = null;
-  try { json = (await res.json()) as PosReply['json']; } catch { json = null; } // nuot-loi: thân không phải JSON ⇒ coi như lỗi máy nhận, status quyết
-  return { status: res.status, json };
 }
 
 export type KetoanStockRow = { item: { id?: string; code?: string }; onHand: number; pendingOut: number; held: number; available: number; error?: string };

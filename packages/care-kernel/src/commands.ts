@@ -2,15 +2,18 @@
 // @bizcity-layer kernel
 // [2026-11-24 08:49 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — lệnh ghi của nhân viên đi qua SỔ (R-CAKE-LEDGER-1/2): gắn / gỡ nhãn ⇒ mỗi nhãn THỰC SỰ đổi một dòng kind=tag
 //   (nhãn hiện trên màn là dẫn xuất của sổ, computeState đã tính); giao hội thoại ⇒ cột vận hành + một dòng kind=assign. Mỗi lệnh một sự việc nguồn user:<actor>.
-import { KernelError } from './errors.js';
+import { lockConversation } from './locks.js';
+import { assertSource } from './source.js';
 import { refreshState } from './state.js';
 import type { KernelDeps } from './types.js';
 
 export async function tagContact(deps: KernelDeps, input: { conversationId: string; add: string[]; remove: string[]; actor: string }) {
   const { repo, now, newId } = deps;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: actor là nguồn đã dựng sẵn.
+  assertSource(input.actor, 'tag');
   return repo.tx(async () => {
-    const conv = await repo.getConversation(input.conversationId);
-    if (!conv) throw new KernelError('NOT_FOUND', 'Không tìm thấy hội thoại.');
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách trước khi đọc nhãn hiện có.
+    const conv = await lockConversation(repo, input.conversationId);
     const before = new Set((await repo.getState(conv.contactId))?.tags ?? []);
     const changes = [
       ...input.add.filter((t) => t && !before.has(t)).map((tag) => ({ tag, op: 'add' as const })),
@@ -18,7 +21,7 @@ export async function tagContact(deps: KernelDeps, input: { conversationId: stri
     ];
     if (changes.length) {
       const at = now();
-      const event = { eventId: newId('event'), source: `user:${input.actor}`, docKey: `tag|${conv.conversationId}|${at}`, version: 1, type: 'contact.tagged', payload: input, receivedAt: at, actor: input.actor };
+      const event = { eventId: newId('event'), source: input.actor, docKey: `tag|${conv.conversationId}|${at}`, version: 1, type: 'contact.tagged', payload: input, receivedAt: at, actor: input.actor };
       await repo.insertEvent(event);
       for (const ch of changes) {
         await repo.appendLedger({ eventId: event.eventId, contactId: conv.contactId, conversationId: conv.conversationId, channelAccountId: conv.channelAccountId, channel: null,
@@ -32,12 +35,14 @@ export async function tagContact(deps: KernelDeps, input: { conversationId: stri
 
 export async function assignConversation(deps: KernelDeps, input: { conversationId: string; userId: string | null; actor: string }) {
   const { repo, now, newId } = deps;
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: actor là nguồn đã dựng sẵn.
+  assertSource(input.actor, 'assign');
   return repo.tx(async () => {
-    const conv = await repo.getConversation(input.conversationId);
-    if (!conv) throw new KernelError('NOT_FOUND', 'Không tìm thấy hội thoại.');
+    // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách của hội thoại rồi mới đọc người phụ trách.
+    const conv = await lockConversation(repo, input.conversationId);
     if ((conv.assigneeUserId ?? null) === input.userId) return { ok: true as const };
     const at = now();
-    const event = { eventId: newId('event'), source: `user:${input.actor}`, docKey: `assign|${conv.conversationId}|${at}`, version: 1, type: 'conversation.assigned', payload: input, receivedAt: at, actor: input.actor };
+    const event = { eventId: newId('event'), source: input.actor, docKey: `assign|${conv.conversationId}|${at}`, version: 1, type: 'conversation.assigned', payload: input, receivedAt: at, actor: input.actor };
     await repo.insertEvent(event);
     await repo.upsertConversation({ ...conv, assigneeUserId: input.userId });
     await repo.appendLedger({ eventId: event.eventId, contactId: conv.contactId, conversationId: conv.conversationId, channelAccountId: conv.channelAccountId, channel: null,

@@ -5,8 +5,8 @@
 //   kiểm lại. Mọi câu kèm tenant_id (và RLS khi chạy bằng vai ứng dụng). tx(): đang trong giao dịch ⇒ dùng luôn; chưa ⇒ mở một giao dịch.
 import { sql, type Kysely, type Transaction } from 'kysely';
 import type { Database } from '@bizcity/platform/db/types';
-import type { AccountRow, CareRepo, ContactRow, ConversationRow, EventRow, IdentityRow, LedgerRow, MessageRow, StateRow } from '@open-cake/care-kernel';
-import type { Channel } from '@open-cake/contracts';
+import type { AccountRow, CareRepo, ContactRow, ConversationRow, EventRow, FactRecord, IdentityRow, LedgerRow, MessageRow, StateRow } from '@open-cake/care-kernel';
+import type { Channel, Proof } from '@open-cake/contracts';
 import '../db-types.js';
 
 type Conn = Kysely<Database> | Transaction<Database>;
@@ -17,11 +17,11 @@ const js = (v: unknown) => JSON.stringify(v);
 /* eslint-disable @typescript-eslint/no-explicit-any -- hàng thô từ CSDL, đổi sang hàng kernel ở các hàm to* dưới */
 const toContact = (r: any): ContactRow => ({ contactId: r.contact_id, kind: r.kind, displayName: r.display_name, status: r.status, mergedInto: r.merged_into, createdAt: iso(r.created_at), nameSource: r.name_source ?? 'channel' });
 const toIdentity = (r: any): IdentityRow => ({ identityId: r.identity_id, contactId: r.contact_id, channel: r.channel, scope: r.scope, externalId: r.external_id, displayName: r.display_name, confidence: r.confidence, proof: r.proof ?? null, validFrom: iso(r.valid_from), validTo: isoN(r.valid_to), avatarRef: r.avatar_ref ?? null });
-const toAccount = (r: any): AccountRow => ({ channelAccountId: r.channel_account_id, channel: r.channel, kind: r.kind, externalAccountId: r.external_account_id, label: r.label, status: r.status });
+const toAccount = (r: any): AccountRow => ({ channelAccountId: r.channel_account_id, channel: r.channel, kind: r.kind, externalAccountId: r.external_account_id, label: r.label, status: r.status, observedAt: isoN(r.status_observed_at ?? null), statusReason: r.status_reason ?? null, capabilities: r.capabilities });
 const toConv = (r: any): ConversationRow => ({ conversationId: r.conversation_id, channelAccountId: r.channel_account_id, externalThreadId: r.external_thread_id, contactId: r.contact_id, kind: r.kind, anchor: r.anchor ?? null, lastAt: isoN(r.last_at), lastDirection: r.last_direction, windowUntil: isoN(r.window_until), assigneeUserId: r.assignee_user_id, title: r.title ?? null, avatarRef: r.avatar_ref ?? null, memberCount: r.member_count ?? null });
 const toEvent = (r: any): EventRow => ({ eventId: r.event_id, source: r.source, docKey: r.doc_key, version: r.version, type: r.type, payload: r.payload, receivedAt: iso(r.received_at), actor: r.actor });
 export const toLedger = (r: any): LedgerRow => ({ touchId: Number(r.touch_id), eventId: r.event_id, contactId: r.contact_id, conversationId: r.conversation_id, channelAccountId: r.channel_account_id, channel: r.channel, kind: r.kind, direction: r.direction, qty: r.qty, isReversal: r.is_reversal, reversesId: r.reverses_id === null ? null : Number(r.reverses_id), dims: r.dims ?? {}, at: iso(r.at) });
-const toMessage = (r: any): MessageRow => ({ messageId: r.message_id, touchId: Number(r.touch_id), conversationId: r.conversation_id, externalMessageId: r.external_message_id, direction: r.direction, text: r.body, e2ee: r.e2ee, delivery: r.delivery, at: iso(r.at), sentBy: r.sent_by ?? null, quote: r.quote ?? null, mentions: r.mentions ?? [], revokedAt: isoN(r.revoked_at) });
+const toMessage = (r: any): MessageRow => ({ messageId: r.message_id, touchId: Number(r.touch_id), conversationId: r.conversation_id, externalMessageId: r.external_message_id, direction: r.direction, text: r.body, e2ee: r.e2ee, delivery: r.delivery, at: iso(r.at), sentBy: r.sent_by ?? null, quote: r.quote ?? null, mentions: r.mentions ?? [], revokedAt: isoN(r.revoked_at), attachments: r.attachments ?? [] });
 const toState = (r: any): StateRow => ({ contactId: r.contact_id, tags: r.tags, lastInAt: isoN(r.last_in_at), lastOutAt: isoN(r.last_out_at), unanswered: r.unanswered, channels: r.channels ?? {}, rev: r.rev });
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -36,11 +36,24 @@ export class PgCareRepo implements CareRepo {
       try { return await fn(); } finally { this.c = this.root; }
     });
   }
+  // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: pg_advisory_xact_lock theo (đơn vị, khoá) — nhả khi commit / rollback.
+  async lock(key: string, mode: 'shared' | 'exclusive' = 'exclusive') {
+    if (!this.c.isTransaction) throw new Error('CareRepo.lock phải gọi trong tx()');
+    const name = `cake:${this.tenantId}:${key}`;
+    await (mode === 'shared'
+      ? sql`SELECT pg_advisory_xact_lock_shared(hashtextextended(${name}, 0))`
+      : sql`SELECT pg_advisory_xact_lock(hashtextextended(${name}, 0))`).execute(this.c);
+  }
   private t<Q extends { where: (...a: any[]) => Q }>(q: Q): Q { return q.where('tenant_id', '=', this.tenantId); } // eslint-disable-line @typescript-eslint/no-explicit-any
 
   // một cửa
   async findEvent(source: string, docKey: string) {
     const r = await this.t(this.c.selectFrom('touch_events').selectAll()).where('source', '=', source).where('doc_key', '=', docKey).executeTakeFirst();
+    return r ? toEvent(r) : undefined;
+  }
+  // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: đọc theo mã sự việc.
+  async getEvent(id: string) {
+    const r = await this.t(this.c.selectFrom('touch_events').selectAll()).where('event_id', '=', id).executeTakeFirst();
     return r ? toEvent(r) : undefined;
   }
   async insertEvent(e: EventRow) {
@@ -101,6 +114,11 @@ export class PgCareRepo implements CareRepo {
     const r = await this.t(this.c.selectFrom('channel_accounts').selectAll()).where('external_account_id', '=', externalAccountId).where('kind', '=', kind).executeTakeFirst();
     return r ? toAccount(r) : undefined;
   }
+  async updateAccountStatus(id: string, s: { status: string; reason: string | null; observedAt: string; capabilities?: unknown }) {
+    const r = await this.t(this.c.updateTable('channel_accounts').set({ status: s.status, status_reason: s.reason, status_observed_at: s.observedAt, ...(s.capabilities ? { capabilities: js(s.capabilities) } : {}) }))
+      .where('channel_account_id', '=', id).where((eb) => eb.or([eb('status_observed_at', 'is', null), eb('status_observed_at', '<', new Date(s.observedAt))])).executeTakeFirst();
+    return Number(r.numUpdatedRows) > 0;
+  }
   async getConversation(id: string) {
     const r = await this.t(this.c.selectFrom('conversations').selectAll()).where('conversation_id', '=', id).executeTakeFirst();
     return r ? toConv(r) : undefined;
@@ -124,17 +142,46 @@ export class PgCareRepo implements CareRepo {
   }
   async upsertMessage(m: MessageRow) {
     const v = { message_id: m.messageId, tenant_id: this.tenantId, touch_id: String(m.touchId), conversation_id: m.conversationId, external_message_id: m.externalMessageId, direction: m.direction, body: m.text, delivery: m.delivery, e2ee: m.e2ee, at: m.at, sent_by: m.sentBy ?? null,
-      quote: m.quote ? js(m.quote) : null, mentions: js(m.mentions ?? []), revoked_at: m.revokedAt ?? null };
-    await this.c.insertInto('messages').values(v).onConflict((o) => o.columns(['tenant_id', 'conversation_id', 'external_message_id']).doUpdateSet({ touch_id: v.touch_id, body: v.body, delivery: v.delivery, e2ee: v.e2ee, quote: v.quote, mentions: v.mentions, revoked_at: v.revoked_at })).execute();
+      quote: m.quote ? js(m.quote) : null, mentions: js(m.mentions ?? []), revoked_at: m.revokedAt ?? null,
+      // [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: ghi tệp của tin (trước đây bị bỏ); không truyền thì giữ nguyên cột.
+      ...(m.attachments ? { attachments: js(m.attachments) } : {}) };
+    await this.c.insertInto('messages').values(v).onConflict((o) => o.columns(['tenant_id', 'conversation_id', 'external_message_id']).doUpdateSet({ touch_id: v.touch_id, body: v.body, delivery: v.delivery, e2ee: v.e2ee, quote: v.quote, mentions: v.mentions, revoked_at: v.revoked_at, ...(v.attachments !== undefined ? { attachments: v.attachments } : {}) })).execute();
+    // [2027-01-01 10:53 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: tệp còn là URL nguồn ⇒ xếp hàng tải (cùng giao dịch); đổi nguồn ⇒ tải lại từ đầu.
+    for (const [idx, a] of (m.attachments ?? []).entries()) {
+      if (!/^https?:\/\//i.test(a.ref)) continue;
+      await this.c.insertInto('attachment_fetches').values({ tenant_id: this.tenantId, message_id: m.messageId, idx, url: a.ref })
+        .onConflict((o) => o.columns(['tenant_id', 'message_id', 'idx']).doUpdateSet({ url: a.ref, state: 'pending', attempts: 0, next_at: new Date(), last_error: null }).where('attachment_fetches.url', '!=', a.ref)).execute();
+    }
   }
   // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — báo giao: đổi trạng thái + thay khoá lệnh bằng mã tin thật của kênh.
   async setDelivery(id: string, delivery: string, ext?: string) {
     await this.t(this.c.updateTable('messages').set({ delivery, ...(ext ? { external_message_id: ext } : {}) })).where('message_id', '=', id).execute();
   }
+  async deleteMessage(id: string) { await this.t(this.c.deleteFrom('messages')).where('message_id', '=', id).execute(); }
   async findMessage(conv: string, ext: string) {
     const r = await this.t(this.c.selectFrom('messages').selectAll()).where('conversation_id', '=', conv).where('external_message_id', '=', ext).executeTakeFirst();
     return r ? toMessage(r) : undefined;
   }
+
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thuộc tính có hiệu lực, ảnh chụp entity_meta, xác nhận danh tính.
+  async factsOf(ids: readonly string[]) {
+    if (!ids.length) return [];
+    const rows = await this.t(this.c.selectFrom('contact_facts').selectAll()).where('contact_id', 'in', ids as string[]).orderBy('valid_from').orderBy('fact_id').execute();
+    return rows.map((r): FactRecord => ({ factId: Number(r.fact_id), contactId: r.contact_id, key: r.key, value: r.value, confidence: r.confidence as FactRecord['confidence'], source: r.source, sourceRef: r.source_ref, eventId: r.event_id, validFrom: iso(r.valid_from), validTo: isoN(r.valid_to) }));
+  }
+  async insertFact(f: Omit<FactRecord, 'factId' | 'validTo'>) {
+    await this.c.insertInto('contact_facts').values({ tenant_id: this.tenantId, contact_id: f.contactId, key: f.key, value: js(f.value), confidence: f.confidence, source: f.source, source_ref: f.sourceRef, event_id: f.eventId, valid_from: f.validFrom, valid_to: null, redacted_at: null }).execute();
+  }
+  async closeFact(id: number, at: string) { await this.t(this.c.updateTable('contact_facts').set({ valid_to: at })).where('fact_id', '=', String(id)).execute(); }
+  async setMeta(contactId: string, key: string, value: unknown) {
+    if (value === null) {
+      await this.t(this.c.deleteFrom('entity_meta')).where('entity_type', '=', 'contact').where('entity_id', '=', contactId).where('key', '=', key).execute();
+      return;
+    }
+    await this.c.insertInto('entity_meta').values({ tenant_id: this.tenantId, entity_type: 'contact', entity_id: contactId, key, value: js(value), updated_at: new Date(), updated_by: null })
+      .onConflict((o) => o.columns(['tenant_id', 'entity_type', 'entity_id', 'key']).doUpdateSet({ value: js(value), updated_at: new Date() })).execute();
+  }
+  async proveIdentity(id: string, proof: Proof) { await this.t(this.c.updateTable('contact_identities').set({ confidence: 'proven', proof: js(proof) })).where('identity_id', '=', id).execute(); }
 
   // dẫn xuất
   async getState(id: string) { const r = await this.t(this.c.selectFrom('contact_state').selectAll()).where('contact_id', '=', id).executeTakeFirst(); return r ? toState(r) : undefined; }

@@ -38,6 +38,15 @@ async function tenantRoles({ tx, tenantId }: Ctx, code?: string): Promise<Tenant
 const customPerms = (r: Pick<TenantRole, 'base_role' | 'allow' | 'deny'>) => effectivePermissionsWithTenantRoles([], { baseRoles: [r.base_role], allow: r.allow, deny: r.deny });
 const customInfo = (r: TenantRole): RoleInfo => ({ key: r.code, label: r.label, kind: 'custom', baseRole: r.base_role, active: r.is_active, permissions: sorted(customPerms(r)), allow: r.allow, deny: r.deny });
 
+/** [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312: quyền hiệu lực của một nhân viên bất kỳ (vai chính + vai riêng đang bật) — cùng hàm của nền như màn Nhân viên. */
+export async function permissionResolver(ctx: Ctx) {
+  const custom = new Map((await tenantRoles(ctx)).map((r) => [r.code, r]));
+  return (role: string, code: string | null): Set<string> => {
+    const r = code ? custom.get(code) : undefined;
+    return (r?.is_active ? customPerms(r) : rolePermissions(role)) as Set<string>;
+  };
+}
+
 async function customRole(ctx: Ctx, key: string): Promise<TenantRole> {
   const r = (await tenantRoles(ctx, key))[0];
   if (!r) throw failure('NOT_FOUND', 'Không có vai riêng này.');
@@ -122,6 +131,15 @@ async function setAccounts(ctx: Ctx, userId: string, ids: string[]) {
       .onConflict((oc) => oc.doNothing()).execute();
   }
   return removed;
+}
+
+/** [2027-01-01 11:00 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: nhân viên đang hoạt động kèm quyền hiệu lực (vai nền hoặc vai riêng) và tài khoản kênh — để biết ai xem được một hội thoại. */
+export async function usersWith(ctx: Ctx): Promise<{ userId: string; name: string; accounts: string[]; perms: Set<string> }[]> {
+  const [rows, custom] = [await staffRows(ctx), await tenantRoles(ctx)];
+  return rows.filter((u) => u.is_active).map((u) => {
+    const role = custom.find((r) => r.code === u.custom);
+    return { userId: u.id, name: u.full_name, accounts: u.accounts, perms: (role ? customPerms(role) : rolePermissions(u.role)) as Set<string> };
+  });
 }
 
 // ── Vai ─────────────────────────────────────────────────────────────────

@@ -30,7 +30,7 @@ Open Cake không đứng một mình. Nó được thiết kế để chạy cù
 
 - **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chống gửi lặp, nhật ký kiểm toán lấy từ lõi [Open Backend](https://github.com/hoanganh8389/open-silk).
 - **Lõi khách hàng có sẵn.** Sổ chạm khách chỉ thêm, `contact_id`, ghép và tách người có bằng chứng, ba hợp đồng `bizcity_touch@1` · `bizcity_channel_command@1` · `bizcity_contact@1`.
-- **Nối bán hàng và kế toán theo hợp đồng.** Không phải tự viết sổ cái: `cake.order_request` → POS → Open Kế toán ghi sổ; danh mục hàng đúng khuôn Open Kế toán từ đầu.
+- **Sổ kế toán để Open Kế toán giữ.** Không phải tự viết sổ cái: Open CRM giữ yêu cầu đặt hàng và khách; danh mục hàng đúng khuôn Open Kế toán từ đầu. Đường nộp đơn thẳng sang Open Kế toán đang được làm, chưa dùng được. <!-- [2027-01-01 02:48 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-404 -->
 - **Dùng AI có nền móng.** Claude Code, Cursor, Codex đọc AGENTS.md và skill Open Backend trước khi viết mã, nên ít đoán, ít sửa đi sửa lại, đỡ tốn token.
 
 
@@ -46,7 +46,7 @@ flowchart TD
     DAY["Store Day · Đối soát, chốt ngày (định hướng)"]
     GL["Open Kế toán · Một sổ cái theo pháp nhân"]
     CH --> CAKE
-    CAKE --> POS
+    CAKE -. "Đơn bán nộp thẳng (đang làm)" .-> DAY
     POS --> DAY
     POS --> INV
     STOCK --> DAY
@@ -55,9 +55,9 @@ flowchart TD
     GL -. "Công nợ, lịch sử mua theo quyền (mục tiêu)" .-> CAKE
 ```
 
-*Kiến trúc đích:* từ một khách nhắn tin, nhân viên tra hồ sơ và lịch sử chăm sóc, lập yêu cầu đặt hàng. Cửa hàng hoàn tất đơn và thu tiền; các chứng từ được đối soát trước khi kế toán ghi sổ. Nhân viên chăm sóc khách hàng hướng tới xem được trạng thái đơn, lịch sử mua và công nợ theo quyền, không phải nhập lại số liệu từ nhiều phần mềm. **Open Cake không tự ghi sổ kế toán; Open Kế toán là nơi ghi sổ duy nhất.**
+*Kiến trúc đích:* từ một khách nhắn tin, nhân viên tra hồ sơ và lịch sử chăm sóc, lập đơn; chứng từ được nộp sang Open Kế toán và đối soát theo ngày trước khi ghi sổ. Nhân viên chăm sóc khách hàng hướng tới xem được trạng thái đơn, lịch sử mua và công nợ theo quyền, không phải nhập lại số liệu từ nhiều phần mềm. **Open Cake không tự ghi sổ kế toán; Open Kế toán là nơi ghi sổ duy nhất.**
 
-**Tình trạng dự án:** theo [CHANGELOG](../CHANGELOG.md), Open Cake đã dùng lõi Open Backend 0.9.7, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](phases/README.md), Zalo qua Cell/Hub và luồng CRM → POS → kế toán mới được tích hợp một phần; Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
+**Tình trạng dự án:** theo [CHANGELOG](../CHANGELOG.md), Open Cake đã dùng lõi Open Backend 0.9.18 <!-- [2027-01-01 11:16 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105 -->, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](phases/README.md), Zalo qua Cell/Hub và đường nộp đơn sang kế toán chưa có (đường qua Open POS đã gỡ ngày 2027-01-01); Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
 
 **Mở gì trước theo việc cần làm:**
 
@@ -87,8 +87,8 @@ AI có thể dựng một CRM rất nhanh. Cái khó là nhiều kênh vẫn nh�
 
 Với CRM, nỗi đau hay gặp nhất là dữ liệu khách rời rạc và tiền bị ghi ở chỗ không phải sổ. open-cake chia việc như sau:
 
-- **Trục kỹ thuật** lấy từ lõi Open Backend (Open Backend 0.9.7): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
-- **Trục nghiệp vụ:** open-cake **không tự ghi sổ kế toán**. Báo giá, cơ hội, yêu cầu đặt hàng là chứng từ của Cake; tiền đi `cake.order_request` → POS → Open-Kế Toán ghi sổ. Hàng hoá, đơn vị tính, mã khách đặt đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
+- **Trục kỹ thuật** lấy từ lõi Open Backend (Open Backend 0.9.18): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
+- **Trục nghiệp vụ:** open-cake **không tự ghi sổ kế toán**. Báo giá, cơ hội, yêu cầu đặt hàng là chứng từ của Cake; đơn bán sau này nộp sang Open-Kế Toán để Kế Toán ghi sổ (đang làm). Hàng hoá, đơn vị tính, mã khách đặt đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
 
 ## Tiết kiệm được bao nhiêu
 <!-- [2026-12-08 12:01 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 3: bảng thời gian trích opensilk-growth docs/POSITIONING.vi.md (timeTargets), số đo có ngày + nguồn -->
@@ -192,7 +192,7 @@ Màn: `#/inbox` · `#/contacts` · `#/contacts/01JDAC00000000000000000001` (Cont
 **Bằng Docker** — web + api + Postgres (cạnh ketoan / okt-* trên cùng máy):
 
 ```bash
-cp .env.example .env            # đặt JWT_SECRET (bắt buộc — nền chặn khoá mặc định)
+cp .env.example .env            # đặt JWT_SECRET và CAKE_SECRET_KEY (bắt buộc; mỗi khoá: openssl rand -hex 32). Máy kết nối Zalo / Facebook tự chạy cùng
 docker compose up -d --build    # db · db-migrate (lõi open-core @bizcity/platform + open-cake, gieo dữ liệu GIẢ LẬP) · api · web
 # http://127.0.0.1:8110/?api=mix#/catalog   Hàng hoá chạy máy chủ thật, màn khác còn giả lập
 # http://127.0.0.1:8110/#/inbox             toàn bộ giả lập (như trước)

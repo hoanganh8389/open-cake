@@ -4,7 +4,9 @@
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ của Hộp thư, khung chat, bảng chọn ô soạn, Danh bạ, Contact 360.
 export const inbox = {
   list: {
-    filters: { all: 'Tất cả', unread: 'Chưa đọc', unanswered: 'Chờ trả lời' },
+    filters: { all: 'Tất cả', mine: 'Của tôi', unread: 'Chưa đọc', unanswered: 'Chờ trả lời' },
+    // [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304
+    waiting: (m: number) => (m < 60 ? `chờ ${m} phút` : m < 1440 ? `chờ ${Math.floor(m / 60)} giờ` : `chờ ${Math.floor(m / 1440)} ngày`),
     searchIn: (where: string | null) => `Tìm trong ${where ?? 'mọi tài khoản kênh'} — phím /`,
     searchAria: 'Tìm hội thoại theo tên khách', // tests/ui/hop-thu-phim.mjs dò đúng chữ này
     allAccounts: 'Xem mọi tài khoản',
@@ -37,6 +39,22 @@ export const inbox = {
     reply: 'Trả lời',
     send: 'Gửi',
     via: 'Gửi qua',
+    // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+    mode: { reply: 'Trả lời khách', note: 'Ghi chú nội bộ' },
+    noteLine: (who: string, at: string) => `Ghi chú nội bộ · ${who} · ${at}`,
+    noteMentioned: (names: string) => `Đã nhắc: ${names}`,
+    notePlaceholder: 'Chỉ người trong nhóm thấy. Không chép số thẻ hay mật khẩu của khách.',
+    noteAria: 'Soạn ghi chú nội bộ', noteSave: 'Lưu ghi chú', mention: 'Nhắc:',
+    offline: 'Đang giữ nháp trên máy. Không xếp hàng gửi ngầm.', // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
+
+  },
+  // [2027-01-01 11:10 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204
+  files: {
+    kind: { image: 'Hình ảnh', file: 'Tệp', video: 'Video', audio: 'Ghi âm', sticker: 'Nhãn dán' },
+    loading: 'Đang tải tệp…', failed: 'Không tải được tệp từ kênh', retry: 'Tải lại',
+    download: (name: string) => `Tải ${name}`,
+    attach: 'Đính kèm tệp', noAttach: 'Tài khoản này chưa gửi được ảnh / tệp',
+    channelDown: 'Tài khoản này đang ngắt. Ghi chú, việc và đơn vẫn làm được.', toChannels: 'Mở Kênh để đăng nhập lại', uploading: 'Đang tải lên…', remove: (name: string) => `Gỡ ${name}`,
   },
   composer: {
     quickEmpty: 'Chưa có tin nhắn nhanh',
@@ -75,6 +93,35 @@ export const inbox = {
     sendGuard: 'Hàng chờ gửi và hạn mức:',
     sendGuardLater: '(có ở PHASE-011 Send Guard)',
   },
+  // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309: thẻ gợi ý lưu thông tin từ tin và mục "Thông tin đã lưu".
+  facts: {
+    suggestTitle: 'Lưu thông tin từ tin này?',
+    kind: { phone: 'Số điện thoại', email: 'Email', address: 'Địa chỉ', birthday: 'Ngày sinh (năm-tháng-ngày)', name: 'Tên thật', size: 'Cỡ', need: 'Nhu cầu', gender: 'Giới tính' },
+    key: {
+      'cake.contact.address': 'Địa chỉ', 'cake.contact.birthday': 'Ngày sinh', 'cake.contact.real_name': 'Tên thật', 'cake.contact.size': 'Cỡ',
+      'cake.contact.need': 'Nhu cầu', 'cake.contact.gender': 'Giới tính', 'cake.contact.recipient': 'Người nhận hộ',
+    } as Record<string, string>,
+    roleSelf: 'Số của khách', roleRecipient: 'Số người nhận hàng', roleSelfAddress: 'Địa chỉ của khách', roleRecipientAddress: 'Địa chỉ người nhận hàng',
+    save: 'Lưu', skip: 'Bỏ qua', saving: 'Đang lưu…',
+    conflict: (kind: 'phone' | 'email', name: string) => `${kind === 'phone' ? 'Số này' : 'Email này'} đang thuộc khách "${name}", nên chưa lưu vào khách này.`,
+    compare: 'Xem hai khách này', close: 'Đóng',
+    cardTitle: 'Thông tin đã lưu',
+    empty: 'Chưa lưu gì về khách này.',
+    add: 'Thêm thông tin',
+    addTitle: (name: string) => `Thêm thông tin cho ${name}`,
+    addSub: 'Giá trị cũ không mất — xem ở "Lịch sử".',
+    field: 'Loại', value: 'Giá trị',
+    forRecipient: 'Của người nhận hàng (không phải của khách)',
+    remove: 'Bỏ',
+    history: (n: number) => `Lịch sử (${n})`,
+    closedAt: (at: string) => `hết hiệu lực ${at}`,
+    fromMessage: (at: string) => `từ tin nhắn · lưu ${at}`,
+    typed: (at: string) => `nhập tay · ${at}`,
+    jump: 'Nhảy về tin',
+    confirm: 'Xác nhận đúng',
+    confirmTitle: 'Tôi đã kiểm và số / email này đúng là của khách',
+    phoneValue: (phone: string | undefined, address: string | undefined) => [phone, address].filter(Boolean).join(' · '),
+  },
   c360: {
     proof: { human: 'Tôi xác nhận là cùng một người', phone: 'Trùng số điện thoại đã xác minh', email: 'Trùng email đã xác minh' },
     dir: { in: '← vào', out: '→ ra', none: '•' },
@@ -87,6 +134,7 @@ export const inbox = {
     mergedAway: 'Đã ghép vào khách khác',
     times: (n: number) => `${n} lần`,
     message: 'Nhắn tin',
+    noConversation: 'Khách này chưa có hội thoại nào trong phạm vi của bạn.', // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
     mergedPre: 'Đã ghép',
     mergedPost: (until: string) => `vào khách này. Tách lại được tới ${until}.`,
     unmerge: 'Tách lại',
