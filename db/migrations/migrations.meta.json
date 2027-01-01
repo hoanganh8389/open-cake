@@ -72,6 +72,18 @@
       "since": "0.2.0",
       "reversible": false,
       "sha256": "cf3d493615fdc04d13c08d3510273418dced452b9b79e7eb1e08f22b8e324f36"
+    },
+    {
+      "file": "0150_sales_orders.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "7ac9cb199a927d2f8f8a694950cbd9ca37ce62552fe50ea8cd9e858393c0188e"
+    },
+    {
+      "file": "0151_sales_quotes.sql",
+      "since": "0.1.0",
+      "reversible": false,
+      "sha256": "0d12fef21913314e1c68f91783f9029ee418e25c92c1eed8683e69a3caeb3310"
     }
   ]
 }
