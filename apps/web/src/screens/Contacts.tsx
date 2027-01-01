@@ -5,8 +5,9 @@
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
 import { contactList } from '@open-cake/contracts';
 import { useQueryAction } from '@open-cake/action-client';
-import { ChannelAvatar, Chip, Face, Ic, Pager, Search, StatusBar, Tabs, Tag, TAG_LOOK } from '@open-cake/ui-kit';
+import { ChannelAvatar, Chip, Face, Ic, Pager, Search, StatusBar, Tabs, Tag } from '@open-cake/ui-kit';
 import { QueryView } from '../app/QueryView.js';
+import { useLabels } from '../app/labels.js'; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318
 import { ContactsChannelTools } from './contacts-channel.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ddmm, ddmmyyyy } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
@@ -28,6 +29,7 @@ export function Contacts() {
   const sort = (query.get('sort') ?? 'last') as 'last' | 'name';
   const list = useQueryAction(contactList, { page, pageSize: 50, tag, gender, q: q || undefined, sort });
   const total = list.meta?.total ?? 0;
+  const labels = useLabels().names; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318
   const pages = Math.max(1, Math.ceil(total / 50));
   return (
     <div className="page flush">
@@ -35,7 +37,7 @@ export function Contacts() {
         <Tabs items={TABS.map((x) => ({ ...x, count: x.id === 'contacts' ? total : null }))} value="contacts" onChange={(id) => id !== 'contacts' && go('soon', { what: id })} />
       </div>
       <div className="row wrap" style={{ padding: '16px 32px' }}>
-        {Object.keys(TAG_LOOK).map((x) => <Chip key={x} on={tag === x} onClick={() => setQuery({ tag: tag === x ? null : x, page: null })}><Ic.tag />{x}</Chip>)}
+        {labels.map((x) => <Chip key={x} on={tag === x} onClick={() => setQuery({ tag: tag === x ? null : x, page: null })}><Ic.tag />{x}</Chip>)}
         {[t.inbox.contacts.female, t.inbox.contacts.male].map((g) => <Chip key={g} on={gender === g} onClick={() => setQuery({ gender: gender === g ? null : g, page: null })}>{g}</Chip>)}
         <Chip on={sort === 'name'} onClick={() => setQuery({ sort: sort === 'name' ? null : 'name' })}>{t.inbox.contacts.sortName}</Chip>
         <Search placeholder={t.inbox.contacts.searchPh} sm style={{ width: 360 }} value={q} onChange={(v) => setQuery({ q: v, page: null })} />

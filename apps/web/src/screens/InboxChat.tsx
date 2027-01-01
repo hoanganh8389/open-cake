@@ -8,8 +8,9 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { commentReply, conversationTag, conversationNotes, messageList, messageSend, orderRequestList, type Conversation, type Message, type Note, type OrderRequest } from '@open-cake/contracts';
 import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/action-client';
-import { ChannelAvatar, Btn, Chip, ChannelBadge, Ic, Tag, TAG_LOOK, cx } from '@open-cake/ui-kit';
+import { ChannelAvatar, Btn, Chip, ChannelBadge, Ic, Tag, cx } from '@open-cake/ui-kit';
 import { field, type Kept, type Keep } from './kept.js';
+import { useLabels } from '../app/labels.js'; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318
 import { NoteComposer, NoteLine } from './Notes.js'; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
 import { FactSuggest, useFactSuggestion } from './FactSuggest.js'; // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
@@ -23,7 +24,6 @@ import { OrderSysLine } from './orders/parts.js';
 import { needPermission, useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
 
-const LABELS = Object.keys(TAG_LOOK);
 type Row = { at: string; m?: Message; n?: Note; o?: OrderRequest; e?: OrderRequest['events'][number] };
 /** Tin + bước đơn theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
 const interleave = (ms: Message[], os: OrderRequest[], notes: Note[]): Row[] => {
@@ -93,6 +93,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const sheet = query.get('sheet') === 'order';
   const setSheet = (open: boolean) => setQuery({ sheet: open ? 'order' : null });
   const online = useOnline();
+  const labels = [...new Set([...useLabels().names, ...conv.tags])]; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318: nhãn đang gắn luôn hiện để gỡ được
   // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: hai chế độ của ô soạn; nháp ghi chú giữ riêng, không bao giờ đi đường gửi.
   const [mode, setMode] = field<'reply' | 'note'>(kept, keep, 'mode', 'reply');
   const notes = useQueryAction(conversationNotes, { conversationId: conv.conversationId });
@@ -143,7 +144,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
         </QueryView>
       </div>
       <div className="dlabels">
-        {LABELS.map((n) => {
+        {labels.map((n) => {
           const on = conv.tags.includes(n);
           return <span key={n} title={why} style={canWrite ? undefined : { cursor: 'not-allowed', opacity: 0.6 }} onClick={() => canWrite && tag.mutate({ conversationId: conv.conversationId, add: on ? [] : [n], remove: on ? [n] : [] })}><Tag name={n} size="lg" on={on} check={on} /></span>;
         })}
