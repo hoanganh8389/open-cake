@@ -32,3 +32,4 @@ Nơi ghi các lần rà soát định kỳ của repo: sau mỗi vài phase, sau
 
 | Ngày | Phạm vi | Kết luận |
 |---|---|---|
+| 2027-01-01 | [Hồi cứu tri thức PR #75](REVIEW-2027-01-01-hoi-cuu-pr75.md) | ĐẠT có điều kiện |
