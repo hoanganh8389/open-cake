@@ -54,7 +54,8 @@ type Link = { connectorUrl: string | null; keyPrefix: string | null; hasSecret: 
 const link = (s: Store): Link => ((s as Store & { channelLink?: Link }).channelLink ??= { connectorUrl: 'http://cake-connector:3901', keyPrefix: 'ckn.1.gia-lap…', hasSecret: true, lastOkAt: null, lastError: null, issued: null });
 
 export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = {
-  'cake.channel.list': (s) => s.accounts,
+  // S020-210: giả lập khai khả năng như máy chủ — Zalo cá nhân gửi được ảnh / tệp, kênh khác chỉ chữ
+  'cake.channel.list': (s) => s.accounts.map((a) => ({ capabilities: { operations: { 'message.send': { limits: { attachments: a.channel === 'zalo_personal' ? ['image', 'file'] : [] } } } }, ...a })),
   // [2026-11-24 09:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5 — thành viên tài khoản kênh trên nhân viên mẫu GIẢ LẬP.
   'cake.channel.members': (s, i) => (s.members[i.channelAccountId] ?? []).map((id) => people(s).find((x) => x.userId === id)!),
   'cake.channel.members-set': (s, i) => {

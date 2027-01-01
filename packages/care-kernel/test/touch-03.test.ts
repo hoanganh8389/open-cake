@@ -51,3 +51,15 @@ describe('tệp của tin đến', () => {
     expect(stored().attachments).toEqual([]);
   });
 });
+
+// [2027-01-01 11:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: trạng thái tài khoản theo giờ quan sát; báo cũ đến sau không đè.
+describe('account.status', () => {
+  it('áp trạng thái mới, bỏ báo cũ', async () => {
+    const repo = new MemoryRepo({ accounts: structuredClone(ACCOUNTS) });
+    const deps = { repo, ...testClockAndIds() };
+    const at = (status: string, observedAt: string, n: number) => ({ ...base(), type: 'account.status', sender: null, docKey: `facebook_page|1234567890|_|s${n}`, content: { type: 'none', text: null, attachments: [] }, account: { status, observedAt } });
+    expect((await submitTouchIn(deps, at('auth_required', '2026-11-24T08:00:00Z', 1))).accountChanged).toMatchObject({ from: 'connected', to: 'auth_required' });
+    expect((await submitTouchIn(deps, at('connected', '2026-11-24T07:00:00Z', 2))).accountChanged).toBeUndefined();
+    expect(repo.data.accounts[0]!.status).toBe('auth_required');
+  });
+});

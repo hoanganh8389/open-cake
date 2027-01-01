@@ -7,6 +7,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { ok } from '@bizcity/platform/core/http';
+import { sendNotification } from '@bizcity/platform/core/notify';
 import { db } from '@bizcity/platform/db/client';
 import { submitTouchIn } from '@open-cake/care-kernel';
 import { cakeError, failure, fromKernel, newUlid } from '../runtime.js';
@@ -60,7 +61,10 @@ export function registerIngress(app: FastifyInstance, opts: { now?: () => number
         try {
           const res = await submitTouchIn({ repo: new PgCareRepo(tenantId, db), now: () => new Date().toISOString(), newId: () => newUlid() }, req.body);
           cakeMetrics.touches.inc({ result: res.status }); // [2026-11-25 05:04 PM Johnny Chu - Chu Hoàng Anh] PHASE-016 R-STD-OBS-1 — số đo chạm khách
-          if (res.status === 'accepted') await notifyChanged(db, tenantId, ['cake.conversation.manage', 'cake.message.send', 'cake.contact.read']); // [2026-11-25 10:02 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-9: tin vào ⇒ gợi ý (sau commit của kernel)
+          if (res.status === 'accepted') await notifyChanged(db, tenantId, ['cake.conversation.manage', 'cake.message.send', 'cake.contact.read', ...(res.accountChanged ? ['cake.channel.manage'] : [])]);
+          // [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: rời trạng thái đang nối ⇒ báo người lắp kênh (thông báo trong app của nền).
+          const ch = res.accountChanged;
+          if (ch && ch.from === 'connected') await db.transaction().execute((tx) => sendNotification(tx, tenantId, 'cake.channel', { to: { permission: 'cake:channels-lap' }, title: `Tài khoản ${ch.label} đã ngắt`.slice(0, 200), body: 'Mở Kênh để đăng nhập lại. Tin khách gửi trong lúc ngắt có thể chưa vào hộp thư.', link: '/channels' })); // [2026-11-25 10:02 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-9: tin vào ⇒ gợi ý (sau commit của kernel)
           return ok({ status: res.status, touchId: res.touchId === null ? null : String(res.touchId), contactId: res.contactId });
         } catch (e) { cakeMetrics.touches.inc({ result: 'rejected' }); throw fromKernel(e); }
       });

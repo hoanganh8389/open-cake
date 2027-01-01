@@ -17,7 +17,7 @@ const js = (v: unknown) => JSON.stringify(v);
 /* eslint-disable @typescript-eslint/no-explicit-any -- hàng thô từ CSDL, đổi sang hàng kernel ở các hàm to* dưới */
 const toContact = (r: any): ContactRow => ({ contactId: r.contact_id, kind: r.kind, displayName: r.display_name, status: r.status, mergedInto: r.merged_into, createdAt: iso(r.created_at), nameSource: r.name_source ?? 'channel' });
 const toIdentity = (r: any): IdentityRow => ({ identityId: r.identity_id, contactId: r.contact_id, channel: r.channel, scope: r.scope, externalId: r.external_id, displayName: r.display_name, confidence: r.confidence, proof: r.proof ?? null, validFrom: iso(r.valid_from), validTo: isoN(r.valid_to), avatarRef: r.avatar_ref ?? null });
-const toAccount = (r: any): AccountRow => ({ channelAccountId: r.channel_account_id, channel: r.channel, kind: r.kind, externalAccountId: r.external_account_id, label: r.label, status: r.status });
+const toAccount = (r: any): AccountRow => ({ channelAccountId: r.channel_account_id, channel: r.channel, kind: r.kind, externalAccountId: r.external_account_id, label: r.label, status: r.status, observedAt: isoN(r.status_observed_at ?? null), statusReason: r.status_reason ?? null, capabilities: r.capabilities });
 const toConv = (r: any): ConversationRow => ({ conversationId: r.conversation_id, channelAccountId: r.channel_account_id, externalThreadId: r.external_thread_id, contactId: r.contact_id, kind: r.kind, anchor: r.anchor ?? null, lastAt: isoN(r.last_at), lastDirection: r.last_direction, windowUntil: isoN(r.window_until), assigneeUserId: r.assignee_user_id, title: r.title ?? null, avatarRef: r.avatar_ref ?? null, memberCount: r.member_count ?? null });
 const toEvent = (r: any): EventRow => ({ eventId: r.event_id, source: r.source, docKey: r.doc_key, version: r.version, type: r.type, payload: r.payload, receivedAt: iso(r.received_at), actor: r.actor });
 export const toLedger = (r: any): LedgerRow => ({ touchId: Number(r.touch_id), eventId: r.event_id, contactId: r.contact_id, conversationId: r.conversation_id, channelAccountId: r.channel_account_id, channel: r.channel, kind: r.kind, direction: r.direction, qty: r.qty, isReversal: r.is_reversal, reversesId: r.reverses_id === null ? null : Number(r.reverses_id), dims: r.dims ?? {}, at: iso(r.at) });
@@ -113,6 +113,11 @@ export class PgCareRepo implements CareRepo {
   async findAccount(externalAccountId: string, kind: AccountRow['kind']) {
     const r = await this.t(this.c.selectFrom('channel_accounts').selectAll()).where('external_account_id', '=', externalAccountId).where('kind', '=', kind).executeTakeFirst();
     return r ? toAccount(r) : undefined;
+  }
+  async updateAccountStatus(id: string, s: { status: string; reason: string | null; observedAt: string; capabilities?: unknown }) {
+    const r = await this.t(this.c.updateTable('channel_accounts').set({ status: s.status, status_reason: s.reason, status_observed_at: s.observedAt, ...(s.capabilities ? { capabilities: js(s.capabilities) } : {}) }))
+      .where('channel_account_id', '=', id).where((eb) => eb.or([eb('status_observed_at', 'is', null), eb('status_observed_at', '<', new Date(s.observedAt))])).executeTakeFirst();
+    return Number(r.numUpdatedRows) > 0;
   }
   async getConversation(id: string) {
     const r = await this.t(this.c.selectFrom('conversations').selectAll()).where('conversation_id', '=', id).executeTakeFirst();

@@ -3,8 +3,8 @@
 // [2027-01-01 11:10 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204: đính kèm ở ô soạn — tải lên trước (cake.file.upload), hiện thẻ chờ gửi, gỡ được.
 //   Danh sách chờ gửi giữ theo (hội thoại, khách) như chữ đang gõ (S020-427).
 import { useRef } from 'react';
-import { fileUpload } from '@open-cake/contracts';
-import { useAction } from '@open-cake/action-client';
+import { channelList, fileUpload } from '@open-cake/contracts';
+import { useAction, useQueryAction } from '@open-cake/action-client';
 import { Btn, Ic } from '@open-cake/ui-kit';
 import { ActionErrorNote } from '../app/QueryView.js';
 import { bytes } from '../app/format.js';
@@ -13,6 +13,15 @@ import { t } from '../i18n/index.js';
 
 export type Pending = { type: 'image' | 'file'; ref: string; name: string; size: number };
 const L = t.inbox.files;
+
+// [2027-01-01 11:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209/210: tài khoản đang ngắt thì không gửi (chữ đang gõ giữ nguyên); không gửi được tệp thì mờ nút kèm lý do.
+export function useChannelAbility(channelAccountId: string) {
+  const a = (useQueryAction(channelList, {}).data ?? []).find((x) => x.channelAccountId === channelAccountId);
+  const down = !!a && a.status !== 'connected';
+  // chưa biết (đang tải) ⇒ không chặn ở màn; máy chủ vẫn chặn
+  const noAttach = !!a?.capabilities && !a.capabilities.operations['message.send']?.limits?.attachments?.length;
+  return { down, noAttach: noAttach ? L.noAttach : undefined };
+}
 
 export function useComposerFiles(kept: Kept, keep: Keep) {
   const [files, setFiles] = field<Pending[]>(kept, keep, 'files', []);

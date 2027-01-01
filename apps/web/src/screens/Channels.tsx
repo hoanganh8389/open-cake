@@ -9,7 +9,10 @@ import { AccountAvatar, Badge, Btn, Card, ChannelBadge, Ic } from '@open-cake/ui
 import { ActionErrorNote, QueryView } from '../app/QueryView.js';
 import { when } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
+import { useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
+import { FbStep } from './channel-setup/FbStep.js';
+import { QrStep } from './channel-setup/QrStep.js';
 import { ChannelSetup } from './channel-setup/SetupSteps.js'; // [2026-11-26 10:13 PM Johnny Chu - Chu Hoàng Anh] KN K7 — 4 bước thay sheet cũ
 
 const L = t.catalog.channels;
@@ -22,6 +25,18 @@ export function Channels() {
   const { query, setQuery } = useRoute();
   const list = useQueryAction(channelList, {});
   const test = useAction(channelTest);
+  const canSetup = useCan('cake:channels-lap');
+  // [2027-01-01 11:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209/210: đăng nhập lại một tài khoản đang ngắt (địa chỉ ?relogin=<mã>).
+  const again = (list.data ?? []).find((a) => a.channelAccountId === query.get('relogin'));
+  if (again && canSetup) {
+    const Step = again.channel === 'facebook_personal' ? FbStep : QrStep;
+    return (
+      <div className="page">
+        <div className="row mb24"><h1 className="h1">{L.relogin}</h1><span className="muted">{again.label}</span><span className="grow" /><Btn out onClick={() => setQuery({ relogin: null })}>{L.back}</Btn></div>
+        <Step again={{ channelAccountId: again.channelAccountId, label: again.label }} onDone={() => setQuery({ relogin: null })} />
+      </div>
+    );
+  }
   if (query.get('connect') === '1') return <ChannelSetup />;
   return (
     <div className="page">
@@ -39,6 +54,8 @@ export function Channels() {
                   <div className="grow"><div className="h3">{a.label}</div><div className="row gap8 mt8"><ChannelBadge channel={a.channel} /><Badge tone={tone}>{label}</Badge></div>
                     <div className="xs subtle mt8">{a.testedAt ? L.testedAt(when(a.testedAt)) : L.notTested}</div></div>
                 </div>
+                {a.status !== 'connected' && a.statusReason && <div className="note warn sm mt8">{a.statusReason}</div>}
+                {a.status !== 'connected' && canSetup && (a.channel === 'zalo_personal' || a.channel === 'facebook_personal') && <Btn pri block className="mt16" onClick={() => setQuery({ relogin: a.channelAccountId })}>{L.relogin}</Btn>}
                 <div className="row mt16">
                   <Btn pri block onClick={() => go('inbox', { account: a.channelAccountId })}>{L.openInbox}</Btn>
                   <Btn out block disabled={test.isPending} onClick={() => test.mutate({ channelAccountId: a.channelAccountId })}>{L.test}</Btn>

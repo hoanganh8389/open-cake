@@ -9,12 +9,13 @@ import { useAction } from '@open-cake/action-client';
 import { Badge, Btn, Ic } from '@open-cake/ui-kit';
 import { ActionErrorNote } from '../../app/QueryView.js';
 import { t } from '../../i18n/index.js';
-import type { Connected } from './QrStep.js';
+import type { Again, Connected } from './QrStep.js';
 
 const L = t.setup.steps;
 
-export function FbStep({ onDone }: { onDone: (a: Connected) => void }) {
-  const [label, setLabel] = useState('');
+// [2027-01-01 11:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209/210: đăng nhập lại đúng tài khoản đã có.
+export function FbStep({ onDone, again }: { onDone: (a: Connected) => void; again?: Again }) {
+  const [label, setLabel] = useState(again?.label ?? '');
   const [id, setId] = useState('');
   const [pw, setPw] = useState('');
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -35,7 +36,7 @@ export function FbStep({ onDone }: { onDone: (a: Connected) => void }) {
   const go = () => {
     const begin = (flow: string) => run({ flowId: flow, action: 'start', identifier: id.trim(), password: pw });
     if (flowId) return begin(flowId);
-    start.mutate({ channel: 'facebook_personal', label: label.trim() }, { onSuccess: (s) => begin(s.flowId) });
+    start.mutate({ channel: 'facebook_personal', label: label.trim(), ...(again ? { channelAccountId: again.channelAccountId } : {}) }, { onSuccess: (s) => begin(s.flowId) });
   };
   const st = view?.status ?? 'idle';
   const off = (err as { message?: string } | null)?.message?.includes('FB_PERSONAL_ENABLED');
@@ -47,7 +48,7 @@ export function FbStep({ onDone }: { onDone: (a: Connected) => void }) {
       {(!view || st === 'error' || st === 'checkpoint') && (
         <>
           <label className="sm" htmlFor="fb-label"><b>{L.fbLabel}</b></label>
-          <input id="fb-label" className="input" value={label} placeholder={L.fbLabelPh} disabled={!!flowId} onChange={(e) => setLabel(e.target.value)} />
+          <input id="fb-label" className="input" value={label} placeholder={L.fbLabelPh} disabled={!!flowId || !!again} onChange={(e) => setLabel(e.target.value)} />
           <label className="sm" htmlFor="fb-id"><b>{L.fbId}</b></label>
           <input id="fb-id" className="input" autoComplete="off" value={id} onChange={(e) => setId(e.target.value)} />
           <label className="sm" htmlFor="fb-pw"><b>{L.fbPw}</b></label>

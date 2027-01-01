@@ -17,6 +17,7 @@ export const catalog = {
     notTested: 'Chưa gửi thử — chưa tính là đã kết nối',
     openInbox: 'Mở hộp thư',
     test: 'Gửi thử',
+    relogin: 'Đăng nhập lại', back: 'Quay lại',
   },
   records: {
     pii: ' · dữ liệu cá nhân',

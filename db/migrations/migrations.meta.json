@@ -84,6 +84,12 @@
       "since": "0.2.0",
       "reversible": false,
       "sha256": "784803ebba08d9478e7d2ec72b34021e2c086aaa9c1648bab202237e74a517cd"
+    },
+    {
+      "file": "0132_channel_account_status.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "8049ddb4119fa8e75cc46ae501702886308f0572b0a79de3a1a0328ecf1adce1"
     }
   ]
 }

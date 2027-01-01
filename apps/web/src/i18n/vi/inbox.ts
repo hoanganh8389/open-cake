@@ -43,7 +43,8 @@ export const inbox = {
     kind: { image: 'Hình ảnh', file: 'Tệp', video: 'Video', audio: 'Ghi âm', sticker: 'Nhãn dán' },
     loading: 'Đang tải tệp…', failed: 'Không tải được tệp từ kênh', retry: 'Tải lại',
     download: (name: string) => `Tải ${name}`,
-    attach: 'Đính kèm tệp', uploading: 'Đang tải lên…', remove: (name: string) => `Gỡ ${name}`,
+    attach: 'Đính kèm tệp', noAttach: 'Tài khoản này chưa gửi được ảnh / tệp',
+    channelDown: 'Tài khoản này đang ngắt. Ghi chú, việc và đơn vẫn làm được.', toChannels: 'Mở Kênh để đăng nhập lại', uploading: 'Đang tải lên…', remove: (name: string) => `Gỡ ${name}`,
   },
   composer: {
     quickEmpty: 'Chưa có tin nhắn nhanh',

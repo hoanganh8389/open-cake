@@ -11,7 +11,7 @@ import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/ac
 import { ChannelAvatar, Btn, ChannelBadge, Ic, Tag, TAG_LOOK, cx } from '@open-cake/ui-kit';
 import { field, type Kept, type Keep } from './kept.js';
 import { MessageFiles } from './message-files.js'; // [2027-01-01 11:10 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204
-import { AttachButton, ComposerTray, useComposerFiles } from './composer-files.js';
+import { AttachButton, ComposerTray, useChannelAbility, useComposerFiles } from './composer-files.js';
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
 import { bytes, hhmm } from '../app/format.js';
@@ -83,6 +83,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const [cart, setCart] = field<CartLine[]>(kept, keep, 'cart', []); // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427
   const [sheet, setSheet] = useState(false);
   const attach = useComposerFiles(kept, keep);
+  const ability = useChannelAbility(conv.channelAccountId); // S020-209/210
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
   const insert = (s: string) => { setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${s}` : s)); setPanel(null); };
   const toggle = (k: 'quick' | 'price') => setPanel(panel === k ? null : k);
@@ -102,6 +103,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
     const atts = isComment ? [] : attach.files;
+    if (ability.down) return; // tài khoản ngắt: giữ nháp, không xếp hàng gửi ngầm
     if (!body && !atts.length) return;
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
     setSending(true);
@@ -137,16 +139,17 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
       <div style={{ padding: '0 16px' }}><ActionErrorNote error={send.error ?? reply.error ?? tag.error} /></div>
       {panel === 'quick' && <QuickReplies onPick={insert} />}
       {panel === 'price' && <PricePicker onPick={insert} onAdd={canOrder ? addToCart : undefined} />}
+      {ability.down && <div className="note warn sm" style={{ margin: '0 16px 8px' }}>{t.inbox.files.channelDown} {canWrite && <button type="button" className="link" onClick={() => go('channels')}>{t.inbox.files.toChannels}</button>}</div>}
       <ComposerTray f={attach} />
       <div className="dinput" style={{ gap: 8 }}>
         <Btn ghost icon title={t.inbox.chat.quickReplies} aria-label={t.inbox.chat.quickReplies} className={cx(panel === 'quick' && 'on')} onClick={() => toggle('quick')}><Ic.bolt /></Btn>
         <Btn ghost icon title={t.inbox.chat.sendPrice} aria-label={t.inbox.chat.sendPrice} className={cx(panel === 'price' && 'on')} onClick={() => toggle('price')}><Ic.tag /></Btn>
-        {!isComment && <AttachButton f={attach} disabled={!canWrite || busy} />}
+        {!isComment && <AttachButton f={attach} disabled={!canWrite || busy || ability.down || !!ability.noAttach} title={ability.noAttach} />}
         <textarea id="composer" className="input" style={{ flex: 1, minHeight: 44, resize: 'none', border: 0, fontSize: 16 }} value={text} disabled={busy}
           placeholder={isComment ? t.inbox.chat.phComment : t.inbox.chat.phMessage}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
-        {isComment && <Btn out sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
-        <Btn pri sm disabled={!canWrite || busy || attach.up.isPending || (!text.trim() && (isComment || !attach.files.length))} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
+        {isComment && <Btn out sm disabled={!canWrite || busy || ability.down || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
+        <Btn pri sm disabled={!canWrite || busy || ability.down || attach.up.isPending || (!text.trim() && (isComment || !attach.files.length))} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>
       {canOrder && <OrderSheet open={sheet} onClose={() => setSheet(false)} contactId={conv.contactId} conversationId={conv.conversationId} name={conv.title} cart={cart} setCart={setCart} kept={kept} keep={keep} />}

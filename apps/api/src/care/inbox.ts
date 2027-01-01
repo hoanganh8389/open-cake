@@ -3,6 +3,7 @@
 // [2026-11-24 08:34 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — 6 action ĐỌC của hộp thư / danh bạ / Contact 360 trên Postgres (bảng 0101 do care-kernel ghi qua PgCareRepo):
 //   kênh, hội thoại, tin, danh bạ, hồ sơ, dòng thời gian. Chỉ đọc — mọi ghi vào sổ đi MỘT CỬA submitTouchIn (ingress) hoặc lệnh kernel. Đếm / ghép theo lô, không truy vấn từng dòng.
 import { sql } from 'kysely';
+import { effectiveCapabilities } from './capabilities.js';
 import type { Attachment } from '@open-cake/contracts';
 import '../db-types.js';
 import { failure, paged, type Ctx, type Handler } from '../runtime.js';
@@ -60,7 +61,7 @@ export const inboxHandlers: Record<string, Handler> = {
     const unread = await unreadOf(ctx, convs.map((c) => c.conversation_id));
     return accs.map((a) => ({
       channelAccountId: a.channel_account_id, channel: a.channel, kind: a.kind, externalAccountId: a.external_account_id, label: a.label, ownerUserId: a.owner_user_id, status: a.status,
-      testedAt: isoN(a.tested_at), unread: convs.filter((c) => c.channel_account_id === a.channel_account_id).reduce((s, c) => s + (unread.get(c.conversation_id) ?? 0), 0),
+      testedAt: isoN(a.tested_at), capabilities: effectiveCapabilities(a), statusReason: a.status_reason ?? null, unread: convs.filter((c) => c.channel_account_id === a.channel_account_id).reduce((s, c) => s + (unread.get(c.conversation_id) ?? 0), 0),
     }));
   },
   'cake.conversation.list': async (ctx, i) => {

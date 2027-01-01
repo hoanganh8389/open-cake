@@ -83,7 +83,10 @@ export const channelLinkHandlers: Record<string, Handler> = {
   'cake.channel.connect-start': async ({ tx, tenantId }: Ctx, i) => {
     if (i.channel !== 'zalo_personal' && i.channel !== 'facebook_personal') throw failure('CONFLICT', 'Open CRM đang nối trực tiếp được Zalo cá nhân và Facebook cá nhân; Fanpage, Zalo OA và nhóm Facebook chưa có.', { reason: 'CAKE_CHANNEL_NOT_CONNECTED' });
     const fb = i.channel === 'facebook_personal';
-    const id = i.flowId ?? (await connectorCall<{ account: { id: string } }>(tx, tenantId, 'POST', '/accounts', { label: i.label, ...(fb ? { platform: 'facebook_personal' } : {}) })).account.id;
+    // [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: đăng nhập lại ⇒ dùng đúng phiên máy kết nối của tài khoản đó, không tạo số mới.
+    const again = i.channelAccountId ? await tx.selectFrom('channel_accounts').select(['cell_ref', 'channel']).where('tenant_id', '=', tenantId).where('channel_account_id', '=', i.channelAccountId).executeTakeFirst() : undefined;
+    if (i.channelAccountId && (!again?.cell_ref || again.channel !== i.channel)) throw failure('NOT_FOUND', 'Không tìm thấy tài khoản kênh để đăng nhập lại.');
+    const id = again?.cell_ref ?? i.flowId ?? (await connectorCall<{ account: { id: string } }>(tx, tenantId, 'POST', '/accounts', { label: i.label, ...(fb ? { platform: 'facebook_personal' } : {}) })).account.id;
     if (fb) return { flowId: id, nextStep: 'approve_on_device' as const, qrRef: null }; // Facebook: nhập tài khoản ở giao diện, không QR
     const q = await connectorCall<QrView>(tx, tenantId, 'POST', `/accounts/${encodeURIComponent(id)}/qr`, {});
     return { flowId: id, nextStep: 'qr' as const, qrRef: q.qrDataUri ?? null };
@@ -98,8 +101,11 @@ export const channelLinkHandlers: Record<string, Handler> = {
     const channel = fb ? 'facebook_personal' : 'zalo_personal';
     const now = new Date();
     const prev = await tx.selectFrom('channel_accounts').select(['channel_account_id']).where('tenant_id', '=', tenantId).where('channel', '=', channel).where('external_account_id', '=', uid).executeTakeFirst();
+    // [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: phiên này đang là của một tài khoản khác ⇒ quét nhầm người; giữ nguyên tài khoản cũ.
+    const holder = await tx.selectFrom('channel_accounts').select(['external_account_id', 'label']).where('tenant_id', '=', tenantId).where('channel', '=', channel).where('cell_ref', '=', a.id).executeTakeFirst();
+    if (holder && holder.external_account_id !== uid) throw failure('CONFLICT', `Bạn vừa đăng nhập bằng một tài khoản khác. Đăng nhập lại đúng tài khoản "${holder.label}", hoặc dùng "Kết nối kênh" để thêm tài khoản mới.`, { reason: 'CAKE_CHANNEL_NOT_CONNECTED' });
     const id = prev?.channel_account_id ?? newUlid();
-    if (prev) await tx.updateTable('channel_accounts').set({ cell_ref: a.id, status: 'connected', connected_at: now, label: a.label }).where('tenant_id', '=', tenantId).where('channel_account_id', '=', id).execute();
+    if (prev) await tx.updateTable('channel_accounts').set({ cell_ref: a.id, status: 'connected', status_reason: null, status_observed_at: now, connected_at: now, label: a.label }).where('tenant_id', '=', tenantId).where('channel_account_id', '=', id).execute();
     else await tx.insertInto('channel_accounts').values({ channel_account_id: id, tenant_id: tenantId, channel, kind: 'personal', external_account_id: uid, label: a.label, owner_user_id: userId ?? null, cell_ref: a.id, status: 'connected', connected_at: now } as never).execute();
     await notifyChanged(tx, tenantId, ['cake.channel.manage']);
     return { channelAccountId: id, externalAccountId: uid, label: a.label, status: 'connected' as const };

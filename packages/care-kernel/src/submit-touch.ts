@@ -12,7 +12,9 @@ import { effectiveRows, refreshState } from './state.js';
 import type { ConversationRow, KernelDeps, LedgerRow, MessageRow } from './types.js';
 import { deliveryAdvances } from './send.js';
 
-export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'] };
+export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'];
+  /** account.status đổi được trạng thái đã lưu. */
+  accountChanged?: { channelAccountId: string; label: string; from: string; to: string } };
 
 const KIND: Record<string, string | null> = {
   'message.received': 'message', 'message.sent': 'message', 'delivery.updated': 'message',
@@ -58,6 +60,7 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
     if (t.type === 'profile.updated') return applyProfile(deps, t, event.eventId);
     if (t.type === 'thread.updated') return applyThreadInfo(deps, t);
     if (t.content.type === 'revoked') return applyRevoke(deps, t);
+    if (t.type === 'account.status' && t.account) return applyAccountStatus(deps, t);
 
     const kind = KIND[t.type] ?? null;
     if (!kind || !t.sender) return { status: 'accepted', touchId: null, contactId: null };
@@ -164,6 +167,16 @@ async function applyProfile(deps: KernelDeps, t: Touch, eventId: string): Promis
   await lockContacts(repo, [contactId!]);
   await syncProfile(deps, t, contactId!);
   return { status: 'accepted', touchId: null, contactId };
+}
+
+/** [2027-01-01 11:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-209: trạng thái thật của tài khoản do máy kết nối báo. */
+async function applyAccountStatus({ repo }: KernelDeps, t: Touch): Promise<SubmitResult> {
+  const none: SubmitResult = { status: 'accepted', touchId: null, contactId: null };
+  const a = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
+  if (!a || !t.account) return none;
+  const from = a.status;
+  const applied = await repo.updateAccountStatus(a.channelAccountId, { status: t.account.status, reason: t.account.reason ?? null, observedAt: t.account.observedAt, capabilities: t.account.capabilities });
+  return applied && from !== t.account.status ? { ...none, accountChanged: { channelAccountId: a.channelAccountId, label: a.label, from, to: t.account.status } } : none;
 }
 
 /** thread.updated — tên / ảnh / số thành viên nhóm. Hội thoại chưa có (nhóm chưa ai nhắn) ⇒ bỏ qua; tin nhóm sau mang thread.info. */
