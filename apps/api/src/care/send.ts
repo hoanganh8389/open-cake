@@ -116,7 +116,7 @@ export const sendHandlers: Record<string, Handler> = {
     const body = ChannelCommandSchema.parse({
       contract: 'bizcity_channel_command@1', operation: 'message.send', idempotencyKey: r.commandKey, channel: acc.channel,
       channelAccount: { cellRef: acc.cell_ref, externalAccountId: acc.external_account_id }, target: { externalThreadId: conv.external_thread_id, anchor: null },
-      content: { type: attachments.length ? (attachments[0]!.type === 'image' ? 'image' : 'file') : 'text', text: i.text || null, attachments },
+      content: { type: attachments.length ? (['image', 'video', 'audio'].find((k) => k === attachments[0]!.type) ?? 'file') as 'file' : 'text', text: i.text || null, attachments },
       options: { messageTag: null, quoteExternalMessageId: null }, requestedBy: { kind: 'user', id: ctx.userId ?? ctx.actor },
     });
     if (attachments.length) await tx.updateTable('messages').set({ attachments: JSON.stringify(attachments) }).where('tenant_id', '=', tenantId).where('message_id', '=', r.messageId).execute();

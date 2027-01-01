@@ -18,6 +18,7 @@ const KIND: Record<string, string | null> = {
   'message.received': 'message', 'message.sent': 'message', 'delivery.updated': 'message',
   'comment.received': 'comment', 'comment.replied': 'comment', 'reaction.added': 'reaction',
   'account.status': null, 'history.sync.completed': null, 'profile.updated': null, 'thread.updated': null,
+  'command.updated': null,
 };
 const PAGE_WINDOW_MS = 24 * 3600_000;
 
