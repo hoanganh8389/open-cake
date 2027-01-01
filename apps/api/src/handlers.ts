@@ -19,10 +19,11 @@ import { sendHandlers } from './care/send.js';
 import { channelOpHandlers } from './care/channel-ops.js';
 import { channelLinkHandlers } from './care/channel-link.js';
 import { fileHandlers } from './storage/routes.js';
+import { fileAccessHandlers } from './care/file-access.js';
 
 const HANDLERS: Record<string, Handler> = {
   ...catalogHandlers, ...inboxHandlers, ...careCommandHandlers, ...memberHandlers, ...staffHandlers, ...apiKeyHandlers, ...recordHandlers,
-  ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers,
+  ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers, ...fileAccessHandlers,
 };
 
 let built: ReadonlyMap<string, AnyActionDef> | undefined;

@@ -19,6 +19,7 @@ const conv = (s: Store, id: string) => {
   if (!c) throw new ApiError({ code: 'NOT_FOUND', message: 'Không tìm thấy hội thoại.', hint: 'Hội thoại có thể đã bị ghép sang khách khác.' });
   return c;
 };
+const UPLOADS = new Map<string, { url: string; name: string; contentType: string; size: number; kind: 'image' | 'file' }>();
 const FLOWS = new Map<string, { label: string; polls: number; fbUid?: string }>();
 const flow = (id: string) => {
   const f = FLOWS.get(id);
@@ -151,8 +152,17 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     const image = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
     if (['exe', 'bat', 'cmd', 'js', 'msi', 'sh'].includes(ext)) throw new ApiError({ code: 'VALIDATION_ERROR', message: 'Loại tệp không được gửi (tệp chạy được).', field: 'file' });
     if (size > (image ? 10 : 25) * 1024 * 1024) throw new ApiError({ code: 'VALIDATION_ERROR', message: `Vượt giới hạn ${image ? 10 : 25} MB.`, field: 'file' });
-    return { fileId: demo.fid('M', ++s.seq), area: i.area, kind: image ? 'image' : 'file', contentType: image ? 'image/jpeg' : 'application/octet-stream', size, name: i.name, sha256: '0'.repeat(64), createdAt: iso(s.now()), deduped: false };
+    const fileId = demo.fid('M', ++s.seq), contentType = image ? `image/${ext === 'png' || ext === 'webp' ? ext : 'jpeg'}` : 'application/octet-stream';
+    // S020-204: giữ nội dung trong bộ nhớ để màn xem / tải lại được (data: URL)
+    UPLOADS.set(fileId, { url: `data:${contentType};base64,${btoa(Array.from(i.data as Uint8Array, (b) => String.fromCharCode(b)).join(''))}`, name: i.name, contentType, size, kind: image ? 'image' : 'file' });
+    return { fileId, area: i.area, kind: image ? 'image' : 'file', contentType, size, name: i.name, sha256: '0'.repeat(64), createdAt: iso(s.now()), deduped: false };
   },
+  'cake.file.link': (_s, i) => {
+    const f = UPLOADS.get(i.fileId);
+    if (!f) throw new ApiError({ code: 'NOT_FOUND', message: 'Không có tệp này.' });
+    return f;
+  },
+  'cake.file.retry': () => ({ ok: true }),
   'cake.channel-link.test': (s) => Object.assign(link(s), { lastOkAt: iso(s.now()), lastError: null }),
   'cake.directory.sync': (s) => ({ commandKey: `cake:0:directory_sync:${++s.seq}`, state: 'accepted' }),
   'cake.contact.find': (s) => ({ commandKey: `cake:0:contact_find:${++s.seq}`, state: 'accepted' }),

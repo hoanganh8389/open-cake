@@ -23,6 +23,12 @@ export function buildRequest(spec: ActionSpec, input: Record<string, unknown>) {
     const q = qs.toString();
     return { method, url: q ? `${path}?${q}` : path, body: undefined };
   }
+  // [2027-01-01 11:04 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204: thân nhị phân (cake.file.upload) — tham số còn lại đi ở query; trước đây bị ép thành JSON nên tải lên qua máy chủ thật hỏng.
+  const binary = Object.entries(left).find(([, v]) => v instanceof Uint8Array);
+  if (binary) {
+    delete left[binary[0]];
+    return { method, url: `${path}?${new URLSearchParams(left as Record<string, string>)}`, body: binary[1] as Uint8Array };
+  }
   return { method, url: path, body: JSON.stringify(left) };
 }
 
@@ -34,11 +40,11 @@ export function createHttpClient(opts: { baseUrl?: string; getToken?: () => stri
       const parsed = spec.input.parse(input) as Record<string, unknown>;
       const req = buildRequest(spec, parsed);
       const headers: Record<string, string> = { accept: 'application/json' };
-      if (req.body) headers['content-type'] = 'application/json';
+      if (req.body) headers['content-type'] = typeof req.body === 'string' ? 'application/json' : 'application/octet-stream';
       if (spec.kind === 'command') headers['idempotency-key'] = callOpts?.idempotencyKey ?? newIdempotencyKey();
       const token = opts.getToken?.();
       if (token) headers.authorization = `Bearer ${token}`;
-      const res = await f(`${opts.baseUrl ?? ''}${req.url}`, { method: req.method, headers, body: req.body, signal: callOpts?.signal });
+      const res = await f(`${opts.baseUrl ?? ''}${req.url}`, { method: req.method, headers, body: req.body as BodyInit | undefined, signal: callOpts?.signal });
       const json: unknown = await res.json().catch(() => null);
       const fail = ApiFailureSchema.safeParse(json);
       if (fail.success) {

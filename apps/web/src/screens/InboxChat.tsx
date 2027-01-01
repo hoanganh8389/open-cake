@@ -10,6 +10,8 @@ import { commentReply, conversationTag, messageList, messageSend, orderRequestLi
 import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/action-client';
 import { ChannelAvatar, Btn, ChannelBadge, Ic, Tag, TAG_LOOK, cx } from '@open-cake/ui-kit';
 import { field, type Kept, type Keep } from './kept.js';
+import { MessageFiles } from './message-files.js'; // [2027-01-01 11:10 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204
+import { AttachButton, ComposerTray, useComposerFiles } from './composer-files.js';
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
 import { bytes, hhmm } from '../app/format.js';
@@ -46,19 +48,14 @@ function withMentions(text: string, ms: Message['mentions']) {
 }
 
 function Bubble({ m, name, group, onResend }: { m: Message; name: string; group?: boolean; onResend?: (m: Message) => void }) {
-  const img = m.attachments.find((a) => a.type === 'image');
-  const file = m.attachments.find((a) => a.type === 'file');
   return (
     <div className={cx('dmsg', m.direction === 'out' && 'out')}>
       {m.direction === 'in' && <ChannelAvatar src={m.sender?.avatarRef} name={m.sender?.name ?? name} size={40} />}
       <div>
       {group && m.direction === 'in' && m.sender && <div className="snd">{m.sender.name}</div>}
-      {m.revokedAt ? <div className="bb revoked">{t.inbox.chat.revoked}<span className="ts">{hhmm(m.at)}</span></div> : img ? (
-        <div className="img"><div className="pic" style={{ height: 160, display: 'grid', placeItems: 'center' }}><Ic.image style={{ width: 64, height: 64, opacity: 0.4 }} /></div>
-          <div className="cap">{img.name ?? t.inbox.chat.image}</div><span className="tp">{hhmm(m.at)}</span></div>
-      ) : (
+      {m.revokedAt ? <div className="bb revoked">{t.inbox.chat.revoked}<span className="ts">{hhmm(m.at)}</span></div> : (
         <div className="bb">
-          {file ? <div className="file"><span className="pdf">PDF</span><div style={{ flex: 1 }}><b>{file.name}</b><div className="muted" style={{ fontSize: 15 }}>{bytes(file.size)} {t.inbox.chat.tapToDownload}</div></div><Ic.download style={{ width: 22, height: 22 }} /></div> : <>{m.quote && <div className="quote"><b>{t.inbox.chat.quoteLabel}</b><div>{m.quote.text}</div></div>}{withMentions(m.text, m.mentions)}</>}
+          {m.quote && <div className="quote"><b>{t.inbox.chat.quoteLabel}</b><div>{m.quote.text}</div></div>}<MessageFiles m={m} />{withMentions(m.text, m.mentions)}
           <span className="ts">{hhmm(m.at)}{m.direction === 'out' && m.delivery && m.delivery !== 'sent' ? ` · ${t.inbox.chat.delivery[m.delivery] ?? m.delivery}` : ''}
             {onResend && m.direction === 'out' && (m.delivery === 'failed' || m.delivery === 'unknown') && <> · <button type="button" className="link" onClick={() => onResend(m)}>{t.inbox.chat.resend}</button></>}</span>
           {m.reaction && <span className="re" style={m.direction === 'out' ? { left: 8 } : { right: 16 }}>{m.reaction}</span>}
@@ -85,6 +82,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const orders = useQueryAction(orderRequestList, { conversationId: conv.conversationId });
   const [cart, setCart] = field<CartLine[]>(kept, keep, 'cart', []); // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427
   const [sheet, setSheet] = useState(false);
+  const attach = useComposerFiles(kept, keep);
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
   const insert = (s: string) => { setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${s}` : s)); setPanel(null); };
   const toggle = (k: 'quick' | 'price') => setPanel(panel === k ? null : k);
@@ -103,12 +101,13 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
-    if (!body) return;
+    const atts = isComment ? [] : attach.files;
+    if (!body && !atts.length) return;
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
     setSending(true);
     const call = isComment ? reply.mutateAsync({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body })
-      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: [] });
-    call.then(() => setText(''), () => {}).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
+      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: atts });
+    call.then(() => { setText(''); if (atts.length) attach.clear(); }, () => {}).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
   };
   const busy = sending || send.isPending || reply.isPending;
   return (
@@ -138,14 +137,16 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
       <div style={{ padding: '0 16px' }}><ActionErrorNote error={send.error ?? reply.error ?? tag.error} /></div>
       {panel === 'quick' && <QuickReplies onPick={insert} />}
       {panel === 'price' && <PricePicker onPick={insert} onAdd={canOrder ? addToCart : undefined} />}
+      <ComposerTray f={attach} />
       <div className="dinput" style={{ gap: 8 }}>
         <Btn ghost icon title={t.inbox.chat.quickReplies} aria-label={t.inbox.chat.quickReplies} className={cx(panel === 'quick' && 'on')} onClick={() => toggle('quick')}><Ic.bolt /></Btn>
         <Btn ghost icon title={t.inbox.chat.sendPrice} aria-label={t.inbox.chat.sendPrice} className={cx(panel === 'price' && 'on')} onClick={() => toggle('price')}><Ic.tag /></Btn>
+        {!isComment && <AttachButton f={attach} disabled={!canWrite || busy} />}
         <textarea id="composer" className="input" style={{ flex: 1, minHeight: 44, resize: 'none', border: 0, fontSize: 16 }} value={text} disabled={busy}
           placeholder={isComment ? t.inbox.chat.phComment : t.inbox.chat.phMessage}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
         {isComment && <Btn out sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
-        <Btn pri sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
+        <Btn pri sm disabled={!canWrite || busy || attach.up.isPending || (!text.trim() && (isComment || !attach.files.length))} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>
       {canOrder && <OrderSheet open={sheet} onClose={() => setSheet(false)} contactId={conv.contactId} conversationId={conv.conversationId} name={conv.title} cart={cart} setCart={setCart} kept={kept} keep={keep} />}

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // [2027-01-01 10:58 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202/203: tệp của tin đến được ghi, tải về kho, URL nguồn không ra khỏi máy chủ; nguồn nội bộ bị chặn.
 import { createServer, type Server } from 'node:http';
+import { createHmac } from 'node:crypto';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -32,6 +33,7 @@ describe('tải tệp từ nguồn không tin được', () => {
 });
 
 describe.skipIf(!url)('tệp của tin đến trên Postgres', () => {
+  const SSO = 'wp-sso-bi-mat-kiem-thu-0123456789abcdef';
   let app: FastifyInstance;
   let c: ActionClient;
   let cdn: Server;
@@ -43,6 +45,7 @@ describe.skipIf(!url)('tệp của tin đến trên Postgres', () => {
 
   beforeAll(async () => {
     process.env.CAKE_DEV_AUTH = '1';
+    process.env.WP_SSO_SECRET = SSO;
     process.env.CAKE_SECRET_KEY = 'khoa-ma-hoa-thu-0123456789abcdef0123';
     process.env.DATA_DIR = await mkdtemp(path.join(tmpdir(), 'cake-att-'));
     cdn = createServer((req, res) => {
@@ -81,5 +84,34 @@ describe.skipIf(!url)('tệp của tin đến trên Postgres', () => {
     expect(bad).toMatchObject({ ref: '', state: 'failed' });
     expect(seen.every((h) => h === `Bearer ${LINK.key}`)).toBe(true);
     expect(await run()).toBe(0);
+
+    // [2027-01-01 11:15 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204: đường dẫn xem theo phạm vi hội thoại; tải lại; tải lên nhị phân qua HTTP.
+    const { fileLinkGet, fileRetry, fileUpload } = await import('@open-cake/contracts');
+    const fileId = img!.ref.slice(5);
+    const link = (await c.call(fileLinkGet, { fileId })).data;
+    expect(link).toMatchObject({ url: expect.stringMatching(/^\/files\/v1\//), contentType: 'image/png' });
+    expect((await app.inject({ method: 'GET', url: link.url })).rawPayload.equals(PNG)).toBe(true);
+
+    const b64 = (x: Buffer | string) => Buffer.from(x).toString('base64url');
+    const body64 = b64(JSON.stringify({ email: 'cham-soc@hoamai.vn', tenant: 'hoa-mai', iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 120 }));
+    const sso = () => app.inject({ method: 'POST', url: '/api/v1/auth/wp-sso', payload: { ticket: `${body64}.${b64(createHmac('sha256', SSO).update(body64).digest())}` } });
+    await sso();
+    const { db } = await import('@bizcity/platform/db/client');
+    const { sql } = await import('kysely');
+    await sql`UPDATE users SET role = 'agent' WHERE email = 'cham-soc@hoamai.vn'`.execute(db);
+    const login = await sso();
+    const agent = await clientFor(app, login.json().data.token as string);
+    await expect(agent.call(fileLinkGet, { fileId })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect((await app.inject({ method: 'GET', url: `/api/v1/files/${fileId}`, headers: { authorization: `Bearer ${login.json().data.token}` } })).statusCode).toBe(404);
+
+    const up = (await c.call(fileUpload, { area: 'chat', name: 'gui.png', data: new Uint8Array(Buffer.concat([PNG, Buffer.from('x')])) })).data;
+    expect(up).toMatchObject({ contentType: 'image/png', size: PNG.length + 1 });
+    expect((await c.call(fileLinkGet, { fileId: up.fileId })).data.name).toBe('gui.png');
+
+    const msgId = (await c.call(messageList, { conversationId: conv.conversationId, limit: 10 })).data[0]!.messageId;
+    await c.call(fileRetry, { messageId: msgId, index: 1 });
+    expect((await atts())[1]).toMatchObject({ state: 'pending' });
+    expect(await run()).toBe(1);
+    expect((await atts())[1]).toMatchObject({ state: 'failed' });
   });
 });

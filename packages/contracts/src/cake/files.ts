@@ -33,4 +33,19 @@ export const fileUpload = defineActionSpec({
   expose: { rest: 'POST /api/v1/files', ui: true },
 });
 
+// [2027-01-01 11:04 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-204: xem / tải một tệp chat (đường dẫn có hạn, theo đúng phạm vi hội thoại); tải lại tệp đến bị hỏng.
+export const fileLinkGet = defineActionSpec({
+  id: 'cake.file.link', capability: 'cake.conversation.manage', title: 'Đường dẫn xem tệp', kind: 'query',
+  input: z.object({ fileId: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/) }),
+  output: z.object({ url: z.string(), name: z.string(), contentType: z.string(), size: z.number().int().min(0), kind: z.enum(['image', 'file']) }),
+  permission: 'cake:inbox-xem', risk: 'read', expose: { rest: 'GET /api/v1/files/:fileId/link', ui: true },
+});
+export const fileRetry = defineActionSpec({
+  id: 'cake.file.retry', capability: 'cake.conversation.manage', title: 'Tải lại tệp của tin đến', kind: 'command',
+  input: z.object({ messageId: z.string(), index: z.number().int().min(0).max(100) }),
+  output: z.object({ ok: z.literal(true) }),
+  permission: 'cake:inbox-lap', risk: 'low', idempotent: true, expose: { rest: 'POST /api/v1/messages/:messageId/attachments/retry', ui: true },
+});
+
 export const FILE_ACTIONS = [fileUpload] as const;
+export const FILE_ACCESS_ACTIONS = [fileLinkGet, fileRetry] as const;

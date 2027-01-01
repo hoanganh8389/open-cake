@@ -48,6 +48,8 @@
     "cake.conversation.list",
     "cake.conversation.tag",
     "cake.directory.sync",
+    "cake.file.link",
+    "cake.file.retry",
     "cake.file.upload",
     "cake.message.list",
     "cake.message.react",
