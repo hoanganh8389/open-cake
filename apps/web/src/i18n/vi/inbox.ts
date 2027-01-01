@@ -4,7 +4,9 @@
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ của Hộp thư, khung chat, bảng chọn ô soạn, Danh bạ, Contact 360.
 export const inbox = {
   list: {
-    filters: { all: 'Tất cả', unread: 'Chưa đọc', unanswered: 'Chờ trả lời' },
+    filters: { all: 'Tất cả', mine: 'Của tôi', unread: 'Chưa đọc', unanswered: 'Chờ trả lời' },
+    // [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304
+    waiting: (m: number) => (m < 60 ? `chờ ${m} phút` : m < 1440 ? `chờ ${Math.floor(m / 60)} giờ` : `chờ ${Math.floor(m / 1440)} ngày`),
     searchIn: (where: string | null) => `Tìm trong ${where ?? 'mọi tài khoản kênh'} — phím /`,
     searchAria: 'Tìm hội thoại theo tên khách', // tests/ui/hop-thu-phim.mjs dò đúng chữ này
     allAccounts: 'Xem mọi tài khoản',

@@ -14,8 +14,9 @@ import { InboxChat } from './InboxChat.js';
 import type { Kept, Keep } from './kept.js';
 import { t } from '../i18n/index.js';
 
-// 3 tab như ảnh duyệt; 'Của tôi' vẫn có qua URL (?filter=mine) và sẽ vào menu ⋮ khi có phiên người dùng (PHASE-004).
-const FILTERS = [['all', t.inbox.list.filters.all], ['unread', t.inbox.list.filters.unread], ['unanswered', t.inbox.list.filters.unanswered]] as const;
+// [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: thêm tab "Của tôi"; "Chờ trả lời" máy chủ xếp người chờ lâu nhất trước.
+const FILTERS = [['all', t.inbox.list.filters.all], ['mine', t.inbox.list.filters.mine], ['unread', t.inbox.list.filters.unread], ['unanswered', t.inbox.list.filters.unanswered]] as const;
+const minutesSince = (at: string) => Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 60_000));
 
 function InfoPanel({ contactId }: { contactId: string }) {
   const c = useQueryAction(contactGet, { contactId });
@@ -98,6 +99,7 @@ export function Inbox() {
                   </div>
                   <div className="b">
                     <div className="r1">{c.pinned && <span style={{ color: 'var(--destructive)' }}>📍</span>}<span className="nm">{c.title}</span><span className="tm">{hhmm(c.lastAt)}</span></div>
+                    {filter === 'unanswered' && c.waitingSince && <div className="xs subtle">{t.inbox.list.waiting(minutesSince(c.waitingSince))}</div>}
                     <div className="r2"><span className="pv">{c.kind === 'comment_thread' && '💬 '}{c.lastText}</span>{c.unread ? <span className="un">{c.unread}</span> : c.lastDirection === 'out' ? <Ic.back className="rp" /> : null}</div>
                     {c.tags.length > 0 && <div className="tags">{c.tags.map((x) => <Tag key={x} name={x} />)}</div>}
                   </div>

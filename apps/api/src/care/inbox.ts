@@ -2,7 +2,8 @@
 // @bizcity-layer api
 // [2026-11-24 08:34 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — 6 action ĐỌC của hộp thư / danh bạ / Contact 360 trên Postgres (bảng 0101 do care-kernel ghi qua PgCareRepo):
 //   kênh, hội thoại, tin, danh bạ, hồ sơ, dòng thời gian. Chỉ đọc — mọi ghi vào sổ đi MỘT CỬA submitTouchIn (ingress) hoặc lệnh kernel. Đếm / ghép theo lô, không truy vấn từng dòng.
-import { sql } from 'kysely';
+import { sql, type RawBuilder } from 'kysely';
+import { foldVi, phoneDigits } from '@open-cake/contracts';
 import '../db-types.js';
 import { failure, paged, type Ctx, type Handler } from '../runtime.js';
 import { assertConversationVisible, scopeSql, visibleAccounts } from './scope.js';
@@ -21,6 +22,14 @@ function decCursor(raw: string | undefined): [string, string] | null {
 const isoN = (d: Date | string | null) => (d === null ? null : iso(d));
 const META = { gender: 'cake.contact.gender', birthday: 'cake.contact.birthday', realName: 'cake.contact.real_name' } as const;
 const KIND_LABEL: Record<string, string> = { message: 'Tin nhắn', comment: 'Bình luận', reaction: 'Bày tỏ cảm xúc', tag: 'Gắn nhãn', merge: 'Ghép khách', note: 'Ghi chú' };
+
+/** [2027-01-01 10:49 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: tên không dấu, hoặc số điện thoại đang hiệu lực (gõ +84 / có dấu cách vẫn ra). % và _ trong câu tìm là chữ thường. */
+function nameOrPhone(q: string, tenantId: number | string, name: RawBuilder<unknown>, contactId: RawBuilder<unknown>) {
+  const like = `%${foldVi(q.trim()).replace(/[\\%_]/g, '\\$&')}%`;
+  const digits = phoneDigits(q);
+  const phone = digits ? sql` OR EXISTS (SELECT 1 FROM contact_identities p WHERE p.tenant_id = ${tenantId} AND p.contact_id = ${contactId} AND p.channel = 'phone' AND p.valid_to IS NULL AND p.external_id LIKE ${`%${digits}%`})` : sql``;
+  return sql<boolean>`(public.cake_fold(${name}) LIKE ${like}${phone})`;
+}
 
 /** Trạng thái (dẫn xuất) của nhiều khách một lượt — khách chưa có dòng nào thì trạng thái rỗng. */
 async function statesOf({ tx, tenantId }: Ctx, ids: string[]) {
@@ -60,17 +69,25 @@ export const inboxHandlers: Record<string, Handler> = {
     }));
   },
   'cake.conversation.list': async (ctx, i) => {
+    // [2027-01-01 10:49 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: mọi bộ lọc nằm trong SQL TRƯỚC khi cắt trang; "chờ trả lời" xếp người chờ lâu nhất lên đầu.
+    const lastOut = sql`COALESCE((SELECT max(o.at) FROM messages o WHERE o.tenant_id = v.tenant_id AND o.conversation_id = v.conversation_id AND o.direction = 'out'), '-infinity')`;
+    const waiting = sql<Date>`COALESCE((SELECT min(w.at) FROM messages w WHERE w.tenant_id = v.tenant_id AND w.conversation_id = v.conversation_id AND w.direction = 'in' AND w.at > ${lastOut}), v.last_at)`;
+    const oldestFirst = i.filter === 'unanswered';
     let q = ctx.tx.selectFrom('conversations as v').innerJoin('contacts as c', 'c.contact_id', 'v.contact_id').where('v.tenant_id', '=', ctx.tenantId).where('v.last_at', 'is not', null);
     const scope = scopeSql(ctx); // [2026-11-24 09:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5
     if (scope) q = q.where(scope);
     if (i.channelAccountId) q = q.where('v.channel_account_id', '=', i.channelAccountId);
-    if (i.q) q = q.where('c.display_name', 'ilike', `%${i.q}%`);
+    if (i.contactId) q = q.where('v.contact_id', '=', i.contactId);
+    if (i.conversationId) q = q.where('v.conversation_id', '=', i.conversationId);
+    if (i.q) q = q.where(nameOrPhone(i.q, ctx.tenantId, sql`c.display_name || ' ' || COALESCE(v.title, '')`, sql`v.contact_id`));
+    if (i.filter === 'unread') q = q.where(sql<boolean>`EXISTS (SELECT 1 FROM messages m WHERE m.tenant_id = v.tenant_id AND m.conversation_id = v.conversation_id AND m.direction = 'in' AND m.at > ${lastOut})`);
     if (i.filter === 'unanswered') q = q.where('v.last_direction', '=', 'in');
     if (i.filter === 'mine') q = q.where('v.assignee_user_id', '=', ctx.userId ?? '-');
     if (i.tag) q = q.where(sql<boolean>`EXISTS (SELECT 1 FROM contact_state s WHERE s.tenant_id = v.tenant_id AND s.contact_id = v.contact_id AND ${i.tag} = ANY(s.tags))`); // [2026-11-25 10:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-10: lọc nhãn trong SQL để trang đủ dòng
     const after = decCursor(i.cursor);
-    if (after) q = q.where(sql<boolean>`(v.last_at, v.conversation_id) < (${after[0]}::timestamptz, ${after[1]})`); // [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — "của tôi" = người đăng nhập
-    const rows = await q.selectAll('v').select('c.display_name').select(sql<string | null>`(SELECT ci.avatar_ref FROM contact_identities ci WHERE ci.tenant_id = c.tenant_id AND ci.contact_id = c.contact_id AND ci.valid_to IS NULL AND ci.avatar_ref IS NOT NULL ORDER BY ci.valid_from LIMIT 1)`.as('contact_avatar')).orderBy('v.last_at', 'desc').orderBy('v.conversation_id', 'desc').limit(i.limit).execute();
+    if (after) q = q.where(oldestFirst ? sql<boolean>`(${waiting}, v.conversation_id) > (${after[0]}::timestamptz, ${after[1]})` : sql<boolean>`(v.last_at, v.conversation_id) < (${after[0]}::timestamptz, ${after[1]})`); // [2026-11-24 09:07 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 — "của tôi" = người đăng nhập
+    const rows = await q.selectAll('v').select('c.display_name').select(sql<string | null>`(SELECT ci.avatar_ref FROM contact_identities ci WHERE ci.tenant_id = c.tenant_id AND ci.contact_id = c.contact_id AND ci.valid_to IS NULL AND ci.avatar_ref IS NOT NULL ORDER BY ci.valid_from LIMIT 1)`.as('contact_avatar')).select(waiting.as('waiting_at'))
+      .orderBy(oldestFirst ? waiting : sql`v.last_at`, oldestFirst ? 'asc' : 'desc').orderBy('v.conversation_id', oldestFirst ? 'asc' : 'desc').limit(i.limit).execute();
     const tail = rows.length === i.limit ? rows[rows.length - 1]! : null;
     const ids = rows.map((r) => r.conversation_id);
     const [unread, state, last] = await Promise.all([
@@ -83,9 +100,8 @@ export const inboxHandlers: Record<string, Handler> = {
         conversationId: r.conversation_id, channelAccountId: r.channel_account_id, externalThreadId: r.external_thread_id, contactId: r.contact_id, kind: r.kind, anchor: r.anchor ?? null,
         // [2026-11-26 08:33 PM Johnny Chu - Chu Hoàng Anh] KN K2b-2 — nhóm: tên + ảnh nhóm theo kênh; 1-1: tên khách + ảnh đại diện
         title: r.kind === 'group_thread' && r.title ? r.title : r.display_name, avatarRef: r.kind === 'group_thread' ? r.avatar_ref : r.contact_avatar, memberCount: r.member_count, lastText: lastText.get(r.conversation_id) ?? '', lastAt: iso(r.last_at!), lastDirection: r.last_direction ?? 'in', unread: unread.get(r.conversation_id) ?? 0,
-        tags: state(r.contact_id).tags, assigneeUserId: r.assignee_user_id, windowUntil: isoN(r.window_until), pinned: false,
-      }))
-      .filter((c) => i.filter !== 'unread' || c.unread > 0), { nextCursor: tail ? encCursor(tail.last_at!, tail.conversation_id) : null }); // 'chưa đọc' lọc sau ⇒ trang có thể ngắn hơn limit, con trỏ vẫn đúng
+        tags: state(r.contact_id).tags, assigneeUserId: r.assignee_user_id, windowUntil: isoN(r.window_until), pinned: false, waitingSince: r.last_direction === 'in' ? iso(r.waiting_at) : null,
+      })), { nextCursor: tail ? encCursor(oldestFirst ? tail.waiting_at : tail.last_at!, tail.conversation_id) : null });
   },
   'cake.message.list': async (ctx, i) => {
     await assertConversationVisible(ctx, i.conversationId); // [2026-11-24 09:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5
@@ -104,7 +120,7 @@ export const inboxHandlers: Record<string, Handler> = {
   },
   'cake.contact.list': async (ctx, i) => {
     let q = ctx.tx.selectFrom('contacts as c').leftJoin('contact_state as s', 's.contact_id', 'c.contact_id').where('c.tenant_id', '=', ctx.tenantId).where('c.status', '=', 'active');
-    if (i.q) q = q.where((e) => e.or([e('c.display_name', 'ilike', `%${i.q}%`), e.exists(e.selectFrom('contact_identities as p').select('p.identity_id').whereRef('p.contact_id', '=', 'c.contact_id').where('p.channel', '=', 'phone').where('p.external_id', 'like', `%${i.q}%`))]));
+    if (i.q) q = q.where(nameOrPhone(i.q, ctx.tenantId, sql`c.display_name`, sql`c.contact_id`)); // [2027-01-01 10:49 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304
     if (i.tag) q = q.where(sql<boolean>`${i.tag} = ANY(s.tags)`);
     if (i.gender) q = q.where((e) => e.exists(e.selectFrom('entity_meta as g').select('g.key').whereRef('g.entity_id', '=', 'c.contact_id').where('g.key', '=', META.gender).where(sql`g.value #>> '{}'`, '=', i.gender)));
     if (i.birthday) q = q.where((e) => e.exists(e.selectFrom('entity_meta as b').select('b.key').whereRef('b.entity_id', '=', 'c.contact_id').where('b.key', '=', META.birthday)

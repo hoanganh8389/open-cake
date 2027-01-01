@@ -64,6 +64,8 @@ export const ConversationSchema = z.object({
   assigneeUserId: z.string().nullable(),
   windowUntil: iso.nullable(), // Page: hết 24 h thì chặn gửi
   pinned: z.boolean(),
+  // [2027-01-01 10:49 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: khách đang chờ trả lời từ lúc nào (tin vào đầu tiên sau câu trả lời cuối); null = không chờ.
+  waitingSince: iso.nullable().optional(),
   // [2026-11-26 08:33 PM Johnny Chu - Chu Hoàng Anh] KN K2b-2 — ảnh (khách: ảnh đại diện theo kênh; nhóm: ảnh nhóm) + số thành viên nhóm. Tuỳ chọn.
   avatarRef: z.string().nullable().optional(),
   memberCount: z.number().int().min(0).nullable().optional(),

@@ -28,3 +28,4 @@ export * from './catalog/actions.js';
 export * from './catalog.js';
 export * from './cake/legacy-action-ids.js'; // [2026-11-29 10:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — tên action cũ ⇒ mới
 export * from './cake/find-facts.js';
+export * from './cake/search.js';

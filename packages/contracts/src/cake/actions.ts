@@ -54,7 +54,9 @@ export const channelMembersSet = defineActionSpec({
 // ── Hộp thư ─────────────────────────────────────────────────────────────
 export const conversationList = defineActionSpec({
   id: 'cake.conversation.list', capability: 'cake.conversation.manage', title: 'Danh sách hội thoại', kind: 'query',
-  input: z.object({ channelAccountId: ChannelAccountIdSchema.optional(), filter: z.enum(['all', 'unread', 'mine', 'unanswered']).default('all'), tag: z.string().optional(), q: z.string().max(100).optional(), ...cursor }),
+  input: z.object({ channelAccountId: ChannelAccountIdSchema.optional(), filter: z.enum(['all', 'unread', 'mine', 'unanswered']).default('all'), tag: z.string().optional(), q: z.string().max(100).optional(),
+    // [2027-01-01 10:49 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: một hội thoại / các hội thoại của một khách (mở đúng hội thoại trên URL và nút "Nhắn tin").
+    contactId: ContactIdSchema.optional(), conversationId: ConversationIdSchema.optional(), ...cursor }),
   output: z.array(ConversationSchema), permission: 'cake:inbox-xem', risk: 'read', expose: { rest: 'GET /api/v1/conversations', mcp: 'read', ui: true },
 });
 export const messageList = defineActionSpec({

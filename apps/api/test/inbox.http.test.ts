@@ -103,6 +103,31 @@ describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', (
     expect(rows.map((r) => [r.key, r.value, r.sourceRef])).toEqual([['cake.contact.address', '12 Láng Hạ, Đống Đa', `message:${vy.conversationId}:${msg.messageId}`]]);
   });
 
+  // [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: tìm không dấu / theo số; chờ lâu nhất trước, đi hết bằng con trỏ; lọc trước khi cắt trang.
+  it('danh sách hội thoại: tìm không dấu và theo số, chờ lâu nhất trước, con trỏ khớp', async () => {
+    const { conversationList, contactList } = await C();
+    const list = async (input: Record<string, unknown>) => c.call(conversationList, { filter: 'all', limit: 50, ...input });
+    expect((await list({ q: 'le thao vy' })).data.map((v) => v.title)).toEqual(['Lê Thảo Vy']);
+    expect((await list({ q: '0912 000' })).data.map((v) => v.title)).toEqual(['Lê Thảo Vy']); // số lưu ở ca trên
+    expect((await list({ q: '+84912000111' })).data.map((v) => v.title)).toEqual(['Lê Thảo Vy']);
+    expect((await list({ q: '%' })).data).toEqual([]);
+    expect((await c.call(contactList, { q: 'thu huong', sort: 'last', page: 1, pageSize: 50 })).data.map((r) => r.contact.displayName)).toEqual(['Nguyễn Thu Hương']);
+    const all = (await list({ filter: 'unanswered' })).data;
+    const times = all.map((v) => v.waitingSince!);
+    expect(times).toEqual([...times].sort());
+    const paged: string[] = [];
+    for (let cursor: string | undefined, n = 0; n < 20; n++) {
+      const r = await list({ filter: 'unanswered', limit: 1, ...(cursor ? { cursor } : {}) });
+      paged.push(...r.data.map((v) => v.conversationId));
+      cursor = (r.meta as { nextCursor: string | null }).nextCursor ?? undefined;
+      if (!cursor) break;
+    }
+    expect(paged).toEqual(all.map((v) => v.conversationId));
+    const unread = (await list({ filter: 'unread' })).data;
+    expect((await list({ filter: 'unread', limit: 1 })).data).toHaveLength(Math.min(1, unread.length));
+    expect((await list({ conversationId: all[0]!.conversationId })).data).toHaveLength(1);
+  });
+
   // [2026-11-24 08:49 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — 4 lệnh ghi không cần Cell qua HTTP, đi qua sổ.
   it('gắn nhãn, giao việc, ghép (cần bằng chứng) và tách khách qua API', { timeout: 30_000 }, async () => {
     const { conversationList, conversationTag, conversationAssign, contactList, contactMerge, contactUnmerge, contactGet } = await C();
