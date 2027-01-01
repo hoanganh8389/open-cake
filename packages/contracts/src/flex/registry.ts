@@ -79,7 +79,7 @@ export const CAKE_META_KEYS: MetaKeySpec[] = [
 /** record_type khởi đầu (architecture/15 §3) — thay các bảng nhỏ của bản WP. */
 export const CAKE_RECORD_TYPES: RecordTypeSpec[] = [
   { key: 'cake.quick_reply', label: 'Tin nhắn nhanh', version: 1, titleField: 'title', listColumns: ['title', 'shortcut'], permissions: perm('quick-reply'), links: { contact: false, document: false },
-    fields: [{ key: 'title', label: 'Tên', type: 'string', required: true, pii: false, max: 80 }, { key: 'shortcut', label: 'Phím tắt', type: 'string', required: false, pii: false, max: 20 }, { key: 'body', label: 'Nội dung', type: 'text', required: true, pii: false, max: 2000 }] },
+    fields: [{ key: 'title', label: 'Tên', type: 'string', required: true, pii: false, max: 80 }, { key: 'shortcut', label: 'Phím tắt', type: 'string', required: false, pii: false, max: 20 }, { key: 'body', label: 'Nội dung (biến: {ten_khach} {ten_nhan_vien} {so_don} {tong_tien})', type: 'text', required: true, pii: false, max: 2000 } /* [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-315 */] },
   { key: 'cake.label', label: 'Nhãn', version: 1, titleField: 'name', listColumns: ['name', 'tone'], permissions: perm('label'), links: { contact: false, document: false },
     fields: [{ key: 'name', label: 'Tên nhãn', type: 'string', required: true, pii: false, max: 40 }, { key: 'tone', label: 'Màu', type: 'enum', options: ['pri', 'ok', 'warn', 'out', 'none'], required: true, pii: false }] },
   { key: 'cake.saved_bank', label: 'Tài khoản ngân hàng', version: 1, titleField: 'bank', listColumns: ['bank', 'holder'], permissions: perm('saved-bank'), links: { contact: false, document: false },

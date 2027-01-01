@@ -24,8 +24,12 @@ import { OrderSysLine } from './orders/parts.js';
 import { SalesCard } from './orders/SalesCard.js';
 import { needPermission, useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
+// [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314 / S020-315: phần làm chung nằm ở screens/team/.
+import { fillTemplate, TEMPLATE_VARS, unresolvedVars } from '@open-cake/contracts';
+import { AssignButton } from './team/assign.js';
+import { usePresence, useSeenBaseline, useTemplateValues } from './team/compose.js';
+import { useSlash } from './team/slash.js';
 
-const LABELS = Object.keys(TAG_LOOK);
 type Row = { at: string; m?: Message; n?: Note; o?: OrderRequest; e?: OrderRequest['events'][number]; so?: SalesOrder };
 /** Tin + bước đơn + ghi chú theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
 const interleave = (ms: Message[], os: OrderRequest[], sales: SalesOrder[], notes: Note[]): Row[] => {
@@ -78,7 +82,7 @@ function Bubble({ m, name, group, onResend }: { m: Message; name: string; group?
   );
 }
 
-export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void; kept: Kept; keep: Keep }) {
+export function InboxChat({ conv, via, info, onToggleInfo, onBack, kept, keep }: { onBack: () => void; conv: Conversation; via: { label: string; channel: string }; info: boolean; onToggleInfo: () => void; kept: Kept; keep: Keep }) {
   // [2026-11-25 10:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-10: trang tin MỚI NHẤT trước (50 tin), cuộn lên đầu tải tin cũ hơn; hiển thị cũ → mới.
   const msgs = useInfiniteQueryAction(messageList, { conversationId: conv.conversationId, limit: 50 });
   const shown = msgs.data ? [...msgs.pages].reverse().flat() : undefined;
@@ -103,7 +107,14 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const [mode, setMode] = field<'reply' | 'note'>(kept, keep, 'mode', 'reply');
   const notes = useQueryAction(conversationNotes, { conversationId: conv.conversationId });
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
-  const insert = (s: string) => { setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${s}` : s)); setPanel(null); };
+  // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-315: tin mẫu chèn vào (bảng chọn hoặc "/mã") được điền biến; chỗ thiếu giữ nguyên trong ngoặc và khoá nút Gửi.
+  const values = useTemplateValues(conv, orders.data ?? []);
+  const insert = (s: string) => { const x = fillTemplate(s, values).text; setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${x}` : x)); setPanel(null); presence.touch(x); };
+  const missing = unresolvedVars(text);
+  const slash = useSlash(text, setText, values);
+  // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-314
+  const presence = usePresence(conv.conversationId);
+  const { seen: seenId, onSendError } = useSeenBaseline(kept, keep, text, shown?.at(-1)?.messageId, async () => (await msgs.refetch()).data?.pages[0]?.data.at(-1)?.messageId);
   const toggle = (k: 'quick' | 'price') => setPanel(panel === k ? null : k);
   const ref = useRef<HTMLDivElement>(null);
   // chèn tin cũ ở đầu ⇒ giữ nguyên chỗ đang đọc; trang mới nhất đổi (tin mới, mở hội thoại) ⇒ xuống cuối.
@@ -129,26 +140,30 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
-    if (!body || !online) return; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: mất mạng thì không xếp hàng gửi
+    if (!body || !online || missing.length) return; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: mất mạng thì không xếp hàng gửi
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
     setSending(true);
+    presence.touch('');
     const call = isComment ? reply.mutateAsync({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body })
-      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: [] });
-    call.then(() => setText(''), () => {}).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
+      : send.mutateAsync({ conversationId: conv.conversationId, text: body, attachments: [], seenMessageId: seenId });
+    call.then(() => setText(''), onSendError).finally(() => setSending(false)); // lỗi hiện ở ActionErrorNote (send.error / reply.error)
   };
   const busy = sending || send.isPending || reply.isPending;
   return (
     <section className="dchat">
       <div className="hd">
+        <button type="button" className="ri phone-only" title={t.team.back} aria-label={t.team.back} onClick={onBack}><Ic.back /></button>
         <ChannelAvatar src={conv.avatarRef} name={conv.title} size={56} group={conv.kind === 'group_thread'} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="nm">{conv.title}</div>
           {conv.kind === 'group_thread' && conv.memberCount != null && <div className="xs subtle">{t.inbox.chat.members(conv.memberCount)}</div>}
+          {presence.others.length > 0 && <div className="xs typing" role="status">{t.team.typing(presence.others.join(', '))}</div>}
           <div className="tags">{conv.tags.map((x) => <Tag key={x} name={x} size="md" />)}{isComment && <span className="badge">{t.inbox.chat.commentOnPost(conv.anchor?.postId)}</span>}</div>
         </div>
-        {canOrder && <Btn out sm onClick={() => setSheet(true)}><Ic.store />{t.orders.cart(cart.length)}</Btn>}
-        <button type="button" className="ri" title={t.inbox.chat.open360} aria-label={t.inbox.chat.open360} onClick={() => go(`contacts/${conv.contactId}`)}><Ic.user /></button>
-        <button type="button" className="ri" title={t.inbox.chat.threadInfo} aria-label={t.inbox.chat.threadInfo} onClick={onToggleInfo}><Panel className={info ? 'on' : undefined} /></button>
+        <AssignButton conv={conv} />
+        {canOrder && <Btn out sm data-cmd="order" onClick={() => setSheet(true)}><Ic.store />{t.orders.cart(cart.length)}</Btn>}
+        <button type="button" className="ri" data-cmd="open360" title={t.inbox.chat.open360} aria-label={t.inbox.chat.open360} onClick={() => go(`contacts/${conv.contactId}`)}><Ic.user /></button>
+        <button type="button" className="ri" data-cmd="info" title={t.inbox.chat.threadInfo} aria-label={t.inbox.chat.threadInfo} onClick={onToggleInfo}><Panel className={info ? 'on' : undefined} /></button>
       </div>
       <div className="msgs" ref={ref}>
         <QueryView q={{ ...msgs, data: shown }} empty={{ title: t.inbox.chat.emptyTitle, desc: t.inbox.chat.emptyDesc }}>
@@ -170,16 +185,18 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
         {(['reply', 'note'] as const).map((k) => <Chip key={k} on={mode === k} onClick={() => setMode(k)}>{t.inbox.chat.mode[k]}</Chip>)}
       </div>
       {mode === 'note' ? <NoteComposer conversationId={conv.conversationId} people={notes.data?.people ?? []} kept={kept} keep={keep} disabled={!canWrite || !online} why={why} /> : <>
+      {missing.length > 0 && <div className="note warn sm" role="status" style={{ margin: '0 16px 8px' }}>{t.team.template.missing(missing.map((v) => `${TEMPLATE_VARS[v]} {${v}}`).join(', '))}</div>}
+      {slash.menu}
       {panel === 'quick' && <QuickReplies onPick={insert} />}
       {panel === 'price' && <PricePicker onPick={insert} onAdd={canOrder ? addToCart : undefined} />}
       <div className="dinput" style={{ gap: 8 }}>
-        <Btn ghost icon title={t.inbox.chat.quickReplies} aria-label={t.inbox.chat.quickReplies} className={cx(panel === 'quick' && 'on')} onClick={() => toggle('quick')}><Ic.bolt /></Btn>
-        <Btn ghost icon title={t.inbox.chat.sendPrice} aria-label={t.inbox.chat.sendPrice} className={cx(panel === 'price' && 'on')} onClick={() => toggle('price')}><Ic.tag /></Btn>
+        <Btn ghost icon data-cmd="quick" title={t.inbox.chat.quickReplies} aria-label={t.inbox.chat.quickReplies} className={cx(panel === 'quick' && 'on')} onClick={() => toggle('quick')}><Ic.bolt /></Btn>
+        <Btn ghost icon data-cmd="price" title={t.inbox.chat.sendPrice} aria-label={t.inbox.chat.sendPrice} className={cx(panel === 'price' && 'on')} onClick={() => toggle('price')}><Ic.tag /></Btn>
         <textarea id="composer" className="input" style={{ flex: 1, minHeight: 44, resize: 'none', border: 0, fontSize: 16 }} value={text} disabled={busy}
           placeholder={isComment ? t.inbox.chat.phComment : t.inbox.chat.phMessage}
-          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
-        {isComment && <Btn out sm disabled={!canWrite || !online || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
-        <Btn pri sm disabled={!canWrite || !online || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
+          onChange={(e) => { setText(e.target.value); presence.touch(e.target.value); }} onKeyDown={(e) => { if (slash.onKeyDown(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
+        {isComment && <Btn out sm disabled={!canWrite || !online || busy || !text.trim() || missing.length > 0} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
+        <Btn pri sm disabled={!canWrite || !online || busy || !text.trim() || missing.length > 0} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
       </>}
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>

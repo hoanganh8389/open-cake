@@ -66,10 +66,12 @@ export const messageList = defineActionSpec({
 });
 export const messageSend = defineActionSpec({
   id: 'cake.message.send', capability: 'cake.message.send', title: 'Gửi tin', kind: 'command',
-  input: z.object({ conversationId: ConversationIdSchema, text: z.string().max(5000).default(''), attachments: z.array(AttachmentSchema).max(10).default([]) })
+  input: z.object({ conversationId: ConversationIdSchema, text: z.string().max(5000).default(''), attachments: z.array(AttachmentSchema).max(10).default([]),
+    // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-314: tin mới nhất người gửi đã xem khi bắt đầu soạn; sau đó đã có người khác trả lời ⇒ CAKE_REPLY_COLLISION. Không gửi (khoá API) ⇒ không kiểm.
+    seenMessageId: z.string().max(64).optional() })
     .refine((v) => v.text.trim() !== '' || v.attachments.length > 0, { message: 'tin rỗng' }),
   output: MessageSchema, permission: 'cake:inbox-lap', risk: 'medium', idempotent: true,
-  emits: ['bizcity.cake.message.requested'], reasons: ['CAKE_WINDOW_CLOSED', 'CAKE_SEND_CAP_REACHED', 'CAKE_SEND_CAP_MISSING', 'CAKE_CHANNEL_NOT_CONNECTED'],
+  emits: ['bizcity.cake.message.requested'], reasons: ['CAKE_WINDOW_CLOSED', 'CAKE_SEND_CAP_REACHED', 'CAKE_SEND_CAP_MISSING', 'CAKE_CHANNEL_NOT_CONNECTED', 'CAKE_REPLY_COLLISION', 'CAKE_TEMPLATE_MISSING'],
   expose: { rest: 'POST /api/v1/messages', mcp: 'propose', ui: true },
 });
 export const messageDraft = defineActionSpec({
@@ -88,6 +90,7 @@ export const conversationAssign = defineActionSpec({
   id: 'cake.conversation.assign', capability: 'cake.conversation.manage', title: 'Giao hội thoại', kind: 'command',
   input: z.object({ conversationId: ConversationIdSchema, userId: z.string().nullable() }), output: ok,
   permission: 'cake:inbox-lap', risk: 'low', idempotent: true, emits: ['bizcity.cake.touch.recorded'],
+  reasons: ['CAKE_ASSIGNEE_INACTIVE', 'CAKE_ASSIGNEE_NO_ACCESS'], // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312
   expose: { rest: 'POST /api/v1/conversations/:conversationId/assign', mcp: 'propose', ui: true },
 });
 export const conversationTag = defineActionSpec({

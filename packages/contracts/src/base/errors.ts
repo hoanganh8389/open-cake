@@ -33,6 +33,11 @@ export const CAKE_REASONS = {
   CAKE_SEND_CAP_REACHED: { code: 'RATE_LIMITED', message: 'Tài khoản kênh đã chạm trần gửi trong giờ.', hint: 'Chờ sang giờ kế tiếp hoặc nâng trần ở Cài đặt › Trần gửi.' },
   CAKE_SEND_CAP_MISSING: { code: 'CONFLICT', message: 'Chưa đặt trần gửi cho tài khoản kênh này.', hint: 'Đặt trần ở Cài đặt › Trần gửi trước khi gửi.' },
   CAKE_CHANNEL_NOT_CONNECTED: { code: 'CONFLICT', message: 'Tài khoản kênh chưa kết nối.', hint: 'Mở Kênh và kết nối lại tài khoản.' },
+  // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314 / S020-315.
+  CAKE_ASSIGNEE_INACTIVE: { code: 'CONFLICT', message: 'Người này đã ngưng làm việc, không nhận được hội thoại.', hint: 'Chọn người đang hoạt động.' },
+  CAKE_ASSIGNEE_NO_ACCESS: { code: 'CONFLICT', message: 'Người này không thấy được tài khoản kênh của hội thoại.', hint: 'Giao tài khoản kênh cho họ ở Cài đặt › Nhân viên, hoặc chọn người khác.' },
+  CAKE_REPLY_COLLISION: { code: 'CONFLICT', message: 'Đã có người khác trả lời khách này trong lúc bạn soạn.', hint: 'Đọc tin vừa hiện, sửa lại nếu cần rồi bấm Gửi. Chữ đang soạn vẫn còn.' },
+  CAKE_TEMPLATE_MISSING: { code: 'VALIDATION_ERROR', message: 'Tin mẫu còn chỗ chưa điền.', hint: 'Thay chữ trong ngoặc nhọn rồi gửi.' },
   CAKE_IDENTITY_CONFLICT: { code: 'CONFLICT', message: 'Danh tính này đang thuộc một khách khác.', hint: 'Dùng Ghép nếu chắc là cùng một người.' },
   CAKE_MERGE_NO_PROOF: { code: 'VALIDATION_ERROR', message: 'Ghép hai khách cần bằng chứng (số điện thoại, email, mã số thuế hoặc người xác nhận).', hint: 'Không ghép chỉ vì trùng tên.' },
   // [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: khai số / email / MST mà hệ thống không thấy trùng.
