@@ -17,14 +17,14 @@
         "permission",
         "inherit"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "reported",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-cake",
-      "commit": "7680e58313862ac7ea5b341f96320cd1d054b13e",
+      "commit": "9bdd6d36861cc6c12b34749ebd3dd3d013d52420",
       "path": "docs/silk/trust.action-authorization.silk.md",
       "kind": "trust",
       "property_refs": [
@@ -34,6 +34,58 @@
         "requires": [],
         "extends": [],
         "related": [],
+        "supersedes": [],
+        "derived_from": [
+          "hoanganh8389/open-silk:trust.authorization"
+        ],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [
+          "trust.chat-file-access"
+        ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "trust.chat-file-access",
+      "title": "Tệp trong hội thoại chỉ mở được bởi người xem được hội thoại đó",
+      "intent": "Ảnh và tệp khách gửi được giữ lại an toàn và chỉ người có quyền xem hội thoại chứa nó mới mở được.",
+      "keywords": [
+        "SI-02",
+        "tệp đính kèm",
+        "ảnh chat",
+        "quyền xem tệp",
+        "phạm vi hội thoại",
+        "đường dẫn ký",
+        "tải tệp từ kênh",
+        "attachment",
+        "S020-203",
+        "S020-204"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "implemented",
+      "verification": "reported",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-cake",
+      "commit": "9bdd6d36861cc6c12b34749ebd3dd3d013d52420",
+      "path": "docs/silk/trust.chat-file-access.silk.md",
+      "kind": "trust",
+      "property_refs": [
+        "SI-02"
+      ],
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "trust.action-authorization"
+        ],
         "supersedes": [],
         "derived_from": [
           "hoanganh8389/open-silk:trust.authorization"

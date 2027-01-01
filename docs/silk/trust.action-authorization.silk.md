@@ -6,11 +6,11 @@ id: trust.action-authorization
 title: Action của open-cake thiếu quyền thì bị từ chối, không đổi dữ liệu
 intent: Mọi action có quyền của open-cake từ chối người gọi thiếu quyền hoặc gọi qua trợ lý tới action không mở, và không để lại hiệu ứng.
 keywords: [SI-02, phân quyền, quyền, từ chối, FORBIDDEN, trợ lý, authorization, permission, inherit]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-cake
-commit: 7680e58313862ac7ea5b341f96320cd1d054b13e
-updated: 2026-12-17
+commit: 9bdd6d36861cc6c12b34749ebd3dd3d013d52420
+updated: 2027-01-01
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -42,21 +42,31 @@ open-cake kế thừa bất biến SI-02 của lõi: action không được cấ
 | R02 | Gọi qua trợ lý tới action không mở cho MCP thì bị FORBIDDEN, kể cả khi đủ quyền | invariant | `apps/api/test/stab-inherit-si02.test.ts#expose` |
 | R03 | App chỉ được chặn chặt hơn lõi ở các action đã liệt kê kèm lý do (hiện không có) | invariant | `apps/api/test/stab-inherit-si02.test.ts#APP_EXTRA_GATES` |
 | R04 | Cổng của app chạy trên lõi ghim, và bỏ kiểm quyền trong lõi thì cổng phải đỏ | invariant | `tools/stab-inherit.mjs#fake-regression` |
+| R05 | Mọi action mở qua REST: chưa đăng nhập thì 401, đã đăng nhập mà không có quyền nào thì 403. Danh sách sinh từ hợp đồng nên action mới tự vào phép thử | invariant | `apps/api/test/tenant-sweep.http.test.ts#REST` |
 
 ## Phạm vi áp dụng
 
 - Mọi action có quyền ≠ `public` mà open-cake đăng ký khi dựng app thử, trên đơn vị dev hoa-mai, CSDL riêng (freshDb).
-- Lõi: @bizcity/platform 0.9.4 (ghim trong package.json).
+- Lõi: @bizcity/platform 0.9.18 (ghim trong package.json).
 
 ## Cảnh báo
 
+- Chưa có lượt chạy R01–R05 nào được lưu trên lõi 0.9.18; bằng chứng đã có là của lõi 0.9.4.
 - Bằng chứng ở mức LOCAL_REPORTED, chưa ký. Dùng lại đã kiểm chứng (CR4) còn chờ thư viện ký kèm đồng ý (Q-SILK-3).
 
 ## Tests
 
 - `apps/api/test/stab-inherit-si02.test.ts`: positive/control và systematic, seed qua `STAB_SEED`.
 - `tools/stab-inherit.mjs --fake-regression`: ca âm (hồi quy lõi giả).
+- `apps/api/test/tenant-sweep.http.test.ts`, ca "không đăng nhập ⇒ 401; đăng nhập không quyền ⇒ 403 ở mọi action": R05. Cần PostgreSQL; lượt hồi cứu không chạy.
 
 ## Nguồn
 
 `docs/trust/STAB-INHERIT.md`
+
+## Lịch sử
+
+<!-- [2027-01-01 05:41 PM Johnny Chu - Chu Hoàng Anh] OSFL-B — thêm R05 từ PR #75, ghim lại lõi 0.9.18 -->
+
+- 0.2.0 (2027-01-01): thêm R05 (quét mọi action REST), hồi cứu từ PR #75.
+- 0.1.0 (2026-12-17): bản đầu.
