@@ -5,7 +5,7 @@
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-5 — cột phải có hai tab: Dòng thời gian · Đơn (mockup-don-360); tab ở URL (?tab=orders, R-WEB-2).
 import { useEffect, useState } from 'react';
-import { contactGet, contactIdentityConfirm, contactMerge, contactSuggestions, contactTimeline, contactUnmerge, orderRequestList, type Identity } from '@open-cake/contracts';
+import { contactGet, contactIdentityConfirm, conversationList, contactMerge, contactSuggestions, contactTimeline, contactUnmerge, orderRequestList, type Identity } from '@open-cake/contracts';
 import { useAction, useQueryAction } from '@open-cake/action-client';
 import { Badge, Btn, Card, ChannelBadge, CHANNEL_LABEL, Face, Ic, Sheet, Tabs, Tag, cx } from '@open-cake/ui-kit';
 import { ActionErrorNote, QueryView } from '../app/QueryView.js';
@@ -46,6 +46,9 @@ export function Contact360({ contactId }: { contactId: string }) {
   const c = useQueryAction(contactGet, { contactId });
   const tl = useQueryAction(contactTimeline, { contactId, limit: 200 });
   const sug = useQueryAction(contactSuggestions, { contactId });
+  // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: "Nhắn tin" mở đúng hội thoại mới nhất của khách (1-1 trước nhóm).
+  const chats = useQueryAction(conversationList, { contactId, filter: 'all', limit: 20 });
+  const chat = chats.data?.find((x) => x.kind !== 'group_thread') ?? chats.data?.[0];
   const canOrders = useCan('cake:don-xem');
   const orders = useQueryAction(orderRequestList, { contactId }, { enabled: canOrders });
   const { query, setQuery } = useRoute();
@@ -85,7 +88,7 @@ export function Contact360({ contactId }: { contactId: string }) {
                   {Object.entries(d.state.channels).map(([ch, n]) => <span key={ch} className="row gap8"><ChannelBadge channel={ch} /><span className="xs subtle">{t.inbox.c360.times(n)}</span></span>)}
                 </div>
               </div>
-              <Btn pri onClick={() => go('inbox')}><Ic.chat />{t.inbox.c360.message}</Btn>
+              <Btn pri disabled={!chat} title={chats.isLoading || chat ? undefined : t.inbox.c360.noConversation} onClick={() => chat && go('inbox', { conv: chat.conversationId })}><Ic.chat />{t.inbox.c360.message}</Btn>
             </div>
             {merged && (
               <div className="note ok mb16 row gap8" role="status">

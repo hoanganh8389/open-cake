@@ -14,7 +14,8 @@ import { FactSuggest, useFactSuggestion } from './FactSuggest.js'; // [2027-01-0
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
 import { bytes, hhmm } from '../app/format.js';
-import { go } from '../app/route.js';
+import { go, useRoute } from '../app/route.js';
+import { useOnline } from '../app/online.js'; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
 import { PricePicker, QuickReplies } from './composer-panels.js';
 import { OrderSheet, type CartLine } from './orders/OrderSheet.js';
 import { OrderSysLine } from './orders/parts.js';
@@ -85,7 +86,11 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const canOrder = useCan('cake:don-lap');
   const orders = useQueryAction(orderRequestList, { conversationId: conv.conversationId });
   const [cart, setCart] = field<CartLine[]>(kept, keep, 'cart', []); // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427
-  const [sheet, setSheet] = useState(false);
+  // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: sheet đơn nằm trên URL (?sheet=order) — F5 về đúng chỗ.
+  const { query, setQuery } = useRoute();
+  const sheet = query.get('sheet') === 'order';
+  const setSheet = (open: boolean) => setQuery({ sheet: open ? 'order' : null });
+  const online = useOnline();
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
   const insert = (s: string) => { setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${s}` : s)); setPanel(null); };
   const toggle = (k: 'quick' | 'price') => setPanel(panel === k ? null : k);
@@ -106,7 +111,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
-    if (!body) return;
+    if (!body || !online) return; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: mất mạng thì không xếp hàng gửi
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
     setSending(true);
     const call = isComment ? reply.mutateAsync({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body })
@@ -129,7 +134,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
       </div>
       <div className="msgs" ref={ref}>
         <QueryView q={{ ...msgs, data: shown }} empty={{ title: t.inbox.chat.emptyTitle, desc: t.inbox.chat.emptyDesc }}>
-          {(ms) => <><LoadMore q={msgs} label={t.inbox.chat.loadOlder} />{interleave(ms, orders.data ?? []).map((r) => (r.m ? <Fragment key={r.m.messageId}><Bubble m={r.m} name={conv.title} group={conv.kind === 'group_thread'} onResend={(x) => send.mutate({ conversationId: conv.conversationId, text: x.text, attachments: x.attachments })} />{suggestion?.messageId === r.m.messageId && <FactSuggest key={r.m.messageId} conv={conv} s={suggestion} />}</Fragment> : <OrderSysLine key={`${r.o!.orderRequestId}-${r.e!.type}-${r.at}`} o={r.o!} e={r.e!} />))}</>}
+          {(ms) => <><LoadMore q={msgs} label={t.inbox.chat.loadOlder} />{interleave(ms, orders.data ?? []).map((r) => (r.m ? <Fragment key={r.m.messageId}><Bubble m={r.m} name={conv.title} group={conv.kind === 'group_thread'} onResend={online ? (x) => send.mutate({ conversationId: conv.conversationId, text: x.text, attachments: x.attachments }) : undefined} />{suggestion?.messageId === r.m.messageId && <FactSuggest key={r.m.messageId} conv={conv} s={suggestion} />}</Fragment> : <OrderSysLine key={`${r.o!.orderRequestId}-${r.e!.type}-${r.at}`} o={r.o!} e={r.e!} />))}</>}
         </QueryView>
       </div>
       <div className="dlabels">
@@ -139,6 +144,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
         })}
       </div>
       <div style={{ padding: '0 16px' }}><ActionErrorNote error={send.error ?? reply.error ?? tag.error} /></div>
+      {!online && <div className="note warn sm" role="status" style={{ margin: '0 16px' }}>{t.inbox.chat.offline}</div>}
       {panel === 'quick' && <QuickReplies onPick={insert} />}
       {panel === 'price' && <PricePicker onPick={insert} onAdd={canOrder ? addToCart : undefined} />}
       <div className="dinput" style={{ gap: 8 }}>
@@ -147,8 +153,8 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
         <textarea id="composer" className="input" style={{ flex: 1, minHeight: 44, resize: 'none', border: 0, fontSize: 16 }} value={text} disabled={busy}
           placeholder={isComment ? t.inbox.chat.phComment : t.inbox.chat.phMessage}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
-        {isComment && <Btn out sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
-        <Btn pri sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
+        {isComment && <Btn out sm disabled={!canWrite || !online || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
+        <Btn pri sm disabled={!canWrite || !online || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>
       {canOrder && <OrderSheet open={sheet} onClose={() => setSheet(false)} contactId={conv.contactId} conversationId={conv.conversationId} name={conv.title} cart={cart} setCart={setCart} kept={kept} keep={keep} />}

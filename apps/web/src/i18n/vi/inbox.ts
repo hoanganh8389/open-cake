@@ -39,6 +39,8 @@ export const inbox = {
     reply: 'Trả lời',
     send: 'Gửi',
     via: 'Gửi qua',
+    offline: 'Đang giữ nháp trên máy. Không xếp hàng gửi ngầm.', // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
+
   },
   composer: {
     quickEmpty: 'Chưa có tin nhắn nhanh',
@@ -118,6 +120,7 @@ export const inbox = {
     mergedAway: 'Đã ghép vào khách khác',
     times: (n: number) => `${n} lần`,
     message: 'Nhắn tin',
+    noConversation: 'Khách này chưa có hội thoại nào trong phạm vi của bạn.', // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
     mergedPre: 'Đã ghép',
     mergedPost: (until: string) => `vào khách này. Tách lại được tới ${until}.`,
     unmerge: 'Tách lại',
