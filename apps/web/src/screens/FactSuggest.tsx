@@ -73,7 +73,7 @@ export function FactSuggest({ conv, s }: { conv: Conversation; s: Suggestion }) 
         {rows.some((f) => f.kind === 'phone' || f.kind === 'address') && (
           <div className="row wrap gap16 mt8 sm">
             {(['self', 'recipient'] as const).map((r) => (
-              <label key={r} className="row gap8"><input type="radio" name={`role-${s.messageId}`} checked={role === r} onChange={() => setRole(r)} />{r === 'self' ? t.inbox.facts.roleSelf : t.inbox.facts.roleRecipient}</label>
+              <label key={r} className="row gap8"><input type="radio" name={`role-${s.messageId}`} checked={role === r} onChange={() => setRole(r)} />{t.inbox.facts[rows.some((f) => f.kind === 'phone') ? (r === 'self' ? 'roleSelf' : 'roleRecipient') : (r === 'self' ? 'roleSelfAddress' : 'roleRecipientAddress')]}</label>
             ))}
           </div>
         )}

@@ -34,7 +34,7 @@ function addressIn(text: string): string | null {
     const led = LEAD.test(s);
     s = s.replace(LEAD, '').replace(PHONE, ' ').replace(EMAIL, ' ')
       .replace(/(?<!\p{L})(?:sđt|sdt|số điện thoại|điện thoại|đt)(?!\p{L})\s*[:\-]?/giu, ' ')
-      .replace(TAIL, '').replace(/\s+/g, ' ').replace(/^[\s,:\-]+|[\s,:\-]+$/g, '');
+      .replace(TAIL, '').replace(/\s+/g, ' ').replace(/^[\s,:\-–—]+|[\s,:\-–—]+$/g, ''); // [2027-01-01 11:15 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309: bỏ cả gạch dài thừa cuối địa chỉ
     if (s.length < 6 || s.length > 200 || /(?:ở đâu|không|ko|chưa|nào)$/iu.test(s)) continue;
     const markers = [...s.matchAll(MARKER)];
     const proper = markers.some((m) => /^\s*(?:\p{Lu}|\d)/u.test(s.slice(m.index + m[0].length)));

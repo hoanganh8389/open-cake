@@ -112,6 +112,13 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   }, [msgs.pages]);
   // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309: gợi ý lưu thông tin dưới tin của khách (không có ở nhóm).
   const suggestion = useFactSuggestion(conv, shown, kept, keep);
+  // [2027-01-01 11:18 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: thêm ghi chú thì cuộn xuống cho thấy.
+  const noteCount = notes.data?.notes.length;
+  const notesSeen = useRef<number>();
+  useLayoutEffect(() => {
+    if (notesSeen.current !== undefined && (noteCount ?? 0) > notesSeen.current && ref.current) ref.current.scrollTop = ref.current.scrollHeight;
+    notesSeen.current = noteCount;
+  }, [noteCount]);
   const isComment = conv.kind === 'comment_thread';
   const canWrite = useCan('cake:inbox-lap'); // R-WEB-7: gắn nhãn, gửi, trả lời
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');

@@ -16,6 +16,7 @@ describe('findFacts', () => {
     ['email chị là Lan.Test@example.com.', { email: 'lan.test@example.com' }],
     ['sinh nhật em 5/3/1995 ạ', { birthday: '1995-03-05' }],
     ['chị mặc size m', { size: 'M' }],
+    ['địa chỉ 3 ngõ 4 phố Huế, Hà Nội — ', { address: '3 ngõ 4 phố Huế, Hà Nội' }],
   ])('nhận: %s', (text, want) => expect(of(text)).toEqual(want));
 
   it.each([

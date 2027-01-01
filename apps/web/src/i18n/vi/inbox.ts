@@ -93,7 +93,7 @@ export const inbox = {
       'cake.contact.address': 'Địa chỉ', 'cake.contact.birthday': 'Ngày sinh', 'cake.contact.real_name': 'Tên thật', 'cake.contact.size': 'Cỡ',
       'cake.contact.need': 'Nhu cầu', 'cake.contact.gender': 'Giới tính', 'cake.contact.recipient': 'Người nhận hộ',
     } as Record<string, string>,
-    roleSelf: 'Số của khách', roleRecipient: 'Số người nhận hàng',
+    roleSelf: 'Số của khách', roleRecipient: 'Số người nhận hàng', roleSelfAddress: 'Địa chỉ của khách', roleRecipientAddress: 'Địa chỉ người nhận hàng',
     save: 'Lưu', skip: 'Bỏ qua', saving: 'Đang lưu…',
     conflict: (kind: 'phone' | 'email', name: string) => `${kind === 'phone' ? 'Số này' : 'Email này'} đang thuộc khách "${name}", nên chưa lưu vào khách này.`,
     compare: 'Xem hai khách này', close: 'Đóng',
