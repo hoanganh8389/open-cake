@@ -86,12 +86,25 @@ export async function prune(dir: string, keep: number): Promise<string[]> {
 
 type FileRow = { driver: 'local' | 's3'; storage_key: string; sha256: string; size_bytes: string; content_type: string };
 
+// [2027-01-01 10:56 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: CLI nối CSDL bằng pg trần. Chủ CSDL không phải siêu người dùng (PostgreSQL thuê ngoài) chịu RLS đóng ⇒ đọc / ghi thiếu đơn vị ra 0 dòng
+//   mà không báo lỗi (bản sao thiếu tệp). Đi từng đơn vị; câu truy vấn vẫn PHẢI lọc tenant_id (siêu người dùng bỏ qua RLS ⇒ không lọc là lặp dòng).
+export async function eachTenant(c: pg.Client, fn: (tenantId: string) => Promise<void>): Promise<void> {
+  const { rows } = await c.query<{ id: string }>('SELECT id::text AS id FROM tenants ORDER BY id');
+  for (const { id } of rows) {
+    await c.query(`SELECT set_config('bizcity.tenant_id', $1, false)`, [id]);
+    await fn(id);
+  }
+  await c.query(`SELECT set_config('bizcity.tenant_id', '', false)`);
+}
+
 /** Chép mọi tệp bảng `files` nhắc tới (kể cả đã gỡ) vào files/; tệp đã có và đúng cỡ thì thôi. Thiếu / sai băm ⇒ ghi vào `missing`. */
 export async function backupFiles(dir: string, databaseUrl: string): Promise<Pick<SetManifest, 'files' | 'missing'>> {
   const c = new pg.Client({ connectionString: databaseUrl });
   await c.connect();
-  let rows: FileRow[];
-  try { rows = (await c.query<FileRow>('SELECT driver, storage_key, sha256, size_bytes::text, content_type FROM files ORDER BY file_id')).rows; } finally { await c.end(); }
+  const rows: FileRow[] = [];
+  try {
+    await eachTenant(c, async (t) => { rows.push(...(await c.query<FileRow>('SELECT driver, storage_key, sha256, size_bytes::text, content_type FROM files WHERE tenant_id = $1 ORDER BY file_id', [t])).rows); });
+  } finally { await c.end(); }
   const files: FileEntry[] = [], missing: SetManifest['missing'] = [];
   for (const r of rows) {
     const entry = { key: r.storage_key, driver: r.driver, sha256: r.sha256, size: Number(r.size_bytes), contentType: r.content_type };
