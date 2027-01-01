@@ -11,6 +11,7 @@ import { ActionProvider, createHttpClient, createMixClient, createMockClient, li
 import { State } from '@open-cake/ui-kit';
 import '@open-cake/ui-kit/tokens.css';
 import '@open-cake/ui-kit/chat.css';
+import '@open-cake/ui-kit/phone.css'; // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-316
 import { Shell } from './app/Shell.js';
 import { ErrorBoundary, setErrorReporter } from './app/ErrorBoundary.js';
 import { useLiveUpdates } from './app/live.js';

@@ -13,6 +13,9 @@ import { go, useRoute } from '../app/route.js';
 import { InboxChat } from './InboxChat.js';
 import type { Kept, Keep } from './kept.js';
 import { t } from '../i18n/index.js';
+// [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-316 / S020-317
+import { usePhone } from './team/phone.js';
+import { CommandPalette } from './team/palette.js';
 
 // 3 tab như ảnh duyệt; 'Của tôi' vẫn có qua URL (?filter=mine) và sẽ vào menu ⋮ khi có phiên người dùng (PHASE-004).
 const FILTERS = [['all', t.inbox.list.filters.all], ['unread', t.inbox.list.filters.unread], ['unanswered', t.inbox.list.filters.unanswered]] as const;
@@ -44,7 +47,10 @@ export function Inbox() {
   const { query, setQuery } = useRoute();
   const account = query.get('account') ?? undefined;
   const filter = (query.get('filter') ?? 'all') as 'all' | 'unread' | 'unanswered' | 'mine';
-  const [info, setInfo] = useState(false);
+  // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-316: tầng hồ sơ nằm trên URL (?info=1) ⇒ F5 và nút Back của điện thoại về đúng tầng. Điện thoại: chưa chọn hội thoại thì ở tầng danh sách.
+  const info = query.get('info') === '1';
+  const setInfo = (on: boolean) => setQuery({ info: on ? 1 : null });
+  const phone = usePhone();
   const accounts = useQueryAction(channelList, {});
   // [2026-11-25 10:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-10: con trỏ 50 hội thoại / trang, cuộn tới cuối tải tiếp.
   // [2026-11-25 10:41 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-15: ô tìm thật (q trên URL, chờ 300 ms) — phím / để vào.
@@ -55,7 +61,7 @@ export function Inbox() {
   const convs = list.data ?? [];
   // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: chưa chọn hội thoại trên URL thì giữ hội thoại đang mở; tin mới đẩy khách khác lên đầu không đổi khung đang gõ.
   const opened = useRef<string>();
-  const cur = convs.find((c) => c.conversationId === query.get('conv')) ?? convs.find((c) => c.conversationId === opened.current) ?? convs[0];
+  const cur = convs.find((c) => c.conversationId === query.get('conv')) ?? (phone && !query.get('conv') ? undefined : convs.find((c) => c.conversationId === opened.current) ?? convs[0]);
   opened.current = cur?.conversationId;
   // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: chữ đang gõ, giỏ và nháp đơn giữ RIÊNG theo (hội thoại, khách); khoá này cũng là key của khung chat ⇒ đổi khách là khung mới.
   const [kept, setKept] = useState<Record<string, Kept>>({});
@@ -67,6 +73,8 @@ export function Inbox() {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
       if (typing) { if (e.key === 'Escape') (e.target as HTMLElement).blur(); return; }
+      // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-317: đang ở trong bảng nổi, hoặc Enter trên một nút ⇒ phím là của chỗ đó.
+      if (e.target instanceof HTMLElement && (e.target.closest('.sheet-bg') || (e.key === 'Enter' && e.target.closest('button')))) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === '/') { e.preventDefault(); search.current?.focus(); return; }
       if (e.key === 'Enter' && cur) { e.preventDefault(); document.getElementById('composer')?.focus(); return; }
@@ -81,7 +89,7 @@ export function Inbox() {
   }, [convs, cur, setQuery]);
   return (
     <div className="page flush">
-      <div className={cx('dinbox', info && 'info')}>
+      <div className={cx('dinbox', info && 'info', cur && 'open')}>
         <section className="dlist">
           <div className="top"><label className="sbox"><Ic.search /><input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.inbox.list.searchIn(acc ? acc.label : null)} aria-label={t.inbox.list.searchAria} /></label>
             {account && <button type="button" className="plus" title={t.inbox.list.allAccounts} onClick={() => setQuery({ account: null, conv: null })}><Ic.x style={{ width: 22, height: 22 }} /></button>}</div>
@@ -91,7 +99,7 @@ export function Inbox() {
           <div className="items">
             <QueryView q={list} empty={{ title: t.inbox.list.emptyTitle, desc: filter === 'all' ? t.inbox.list.emptyAll : t.inbox.list.emptyFiltered }}>
               {(cs) => <>{cs.map((c) => (
-                <div key={c.conversationId} id={`conv-${c.conversationId}`} role="option" aria-selected={cur?.conversationId === c.conversationId} className={cx('ditem', cur?.conversationId === c.conversationId && 'on')} onClick={() => setQuery({ conv: c.conversationId })}>
+                <div key={c.conversationId} id={`conv-${c.conversationId}`} role="option" aria-selected={cur?.conversationId === c.conversationId} className={cx('ditem', cur?.conversationId === c.conversationId && 'on')} onClick={() => setQuery({ conv: c.conversationId, info: null })}>
                   <div style={{ position: 'relative' }}>
                     <ChannelAvatar src={c.avatarRef} name={c.title} size={56} group={c.kind === 'group_thread'} />
                     <ChannelDot channel={(accounts.data ?? []).find((a) => a.channelAccountId === c.channelAccountId)?.channel} />
@@ -106,9 +114,11 @@ export function Inbox() {
             </QueryView>
           </div>
         </section>
-        {cur ? <InboxChat key={chatKey} kept={kept[chatKey] ?? {}} keep={keep} conv={cur} via={{ label: acc?.label ?? '', channel: acc?.channel ?? '' }} info={info} onToggleInfo={() => setInfo(!info)} /> : <section className="dchat" />}
+        {cur ? <InboxChat key={chatKey} kept={kept[chatKey] ?? {}} keep={keep} conv={cur} via={{ label: acc?.label ?? '', channel: acc?.channel ?? '' }} info={info} onToggleInfo={() => setInfo(!info)} onBack={() => setQuery({ conv: null, info: null })} /> : <section className="dchat" />}
+        {info && cur && phone && <button type="button" className="dback" onClick={() => setInfo(false)}><Ic.back />{t.team.backToChat}</button>}
         {info && cur && <InfoPanel contactId={cur.contactId} />}
       </div>
+      <CommandPalette />
     </div>
   );
 }
