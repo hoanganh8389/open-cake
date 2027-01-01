@@ -6,6 +6,7 @@
     "conformance:read",
     "conformance:run",
     "devtools:read",
+    "devtools:write",
     "documents:bypass-date-lock",
     "documents:edit-all",
     "documents:read",

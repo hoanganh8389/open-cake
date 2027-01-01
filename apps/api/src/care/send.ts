@@ -8,7 +8,8 @@
 // [2027-01-01 02:04 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT — đích lệnh DUY NHẤT là máy kết nối của đơn vị (ADR-0005, bỏ Hub); một đơn vị chưa có máy kết nối không làm dừng vòng gửi lại của đơn vị khác.
 import { sql } from 'kysely';
 import { db, type Db } from '@bizcity/platform/db/client';
-import { withRequestContext } from '@bizcity/platform/core/request-context';
+import { withTenant } from '../with-tenant.js';
+import { dueChannelCommands } from '../moi-don-vi.js';
 import { requestSend, type KernelDeps } from '@open-cake/care-kernel';
 import { ChannelCommandSchema, type ChannelCommand } from '@open-cake/contracts';
 import { cakeError, failure, newUlid, type Ctx, type Handler } from '../runtime.js';
@@ -81,9 +82,10 @@ export async function dispatch(tx: Db, r: CmdRow): Promise<'accepted' | 'rejecte
 
 /** Gửi lại các lệnh queued đến hạn (mọi đơn vị; mỗi lệnh trong ngữ cảnh đơn vị của nó, khoá dòng để hai bản API không gửi trùng lượt). */
 export async function retryChannelCommands(limit = 50): Promise<number> {
-  const due = await db.selectFrom('channel_commands').select(['tenant_id', 'command_key']).where('state', '=', 'queued').where('next_at', '<=', new Date()).limit(limit).execute();
+  // [2027-01-01 10:44 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: tìm việc của mọi đơn vị qua phạm vi hệ thống (RLS đóng); mỗi lệnh chạy trong đơn vị của nó.
+  const due = await dueChannelCommands(limit);
   for (const d of due) {
-    await withRequestContext({ requestId: `cmd-${d.command_key}`, correlationId: d.command_key, tenantId: d.tenant_id }, () => db.transaction().execute(async (tx) => {
+    await withTenant(d.tenant_id, () => db.transaction().execute(async (tx) => {
       const r = await tx.selectFrom('channel_commands').select(['tenant_id', 'command_key', 'message_id', 'body', 'attempts', 'created_at']).where('tenant_id', '=', d.tenant_id).where('command_key', '=', d.command_key)
         .where('state', '=', 'queued').forUpdate().skipLocked().executeTakeFirst();
       if (r && (await dispatch(tx, r as CmdRow)) !== 'queued') await notifyChanged(tx, d.tenant_id, CAPS);

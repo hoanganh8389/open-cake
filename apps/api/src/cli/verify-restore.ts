@@ -5,19 +5,24 @@
 import path from 'node:path';
 import pg from 'pg';
 import { ensureRuntimeRole } from '@bizcity/platform/db/runtime-role';
-import { checkSetContent, connectorDir, keyProblem, readSet, sqliteOk, type SetManifest } from './backup-set.js';
+import { checkSetContent, connectorDir, eachTenant, keyProblem, readSet, sqliteOk, type SetManifest } from './backup-set.js';
 
 export type Verdict = { id: string; status: 'PASS' | 'FAIL' | 'SKIP'; note: string };
 const v = (id: string, ok: boolean, note: string): Verdict => ({ id, status: ok ? 'PASS' : 'FAIL', note });
 
 async function businessChecks(c: pg.Client): Promise<{ out: Verdict[]; tenants: string[] }> {
   const tenants = (await c.query<{ id: string }>('SELECT id::text AS id FROM tenants ORDER BY id')).rows.map((r) => r.id);
-  const n = async (table: 'contacts' | 'touch_ledger') => Number((await c.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${table}`)).rows[0]!.n);
-  const [contacts, ledger] = [await n('contacts'), await n('touch_ledger')];
+  // [2027-01-01 10:56 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: đếm và chẩn đoán trong từng đơn vị (RLS đóng khi thiếu đơn vị).
+  let contacts = 0, ledger = 0;
+  await eachTenant(c, async (t) => {
+    const n = async (table: 'contacts' | 'touch_ledger') => Number((await c.query<{ n: string }>(`SELECT count(*)::text AS n FROM ${table} WHERE tenant_id = $1`, [t])).rows[0]!.n);
+    contacts += await n('contacts'); ledger += await n('touch_ledger');
+  });
   const out = [v('DATA', tenants.length > 0 && contacts > 0 && ledger > 0, `đơn vị ${tenants.length}, khách ${contacts}, dòng sổ ${ledger} (đều phải > 0; số dòng khớp mốc do lõi đối soát)`)];
   const { diagnoseCare } = await import('../care/diagnose.js');
+  const { withTenant } = await import('../with-tenant.js');
   const failed: string[] = [];
-  for (const t of tenants) for (const k of (await diagnoseCare(t)).checks) {
+  for (const t of tenants) for (const k of (await withTenant(t, () => diagnoseCare(t))).checks) {
     if (!k.ok && k.id.startsWith('SC-CAKE-')) failed.push(`${k.id} đơn vị ${t}: ${k.count} phát hiện`);
   }
   out.push(v('SC-CAKE-2..5', tenants.length > 0 && !failed.length, failed.join('; ') || `đạt cho ${tenants.length} đơn vị`));
@@ -50,7 +55,7 @@ async function sealedKeys(c: pg.Client, m: SetManifest): Promise<Verdict[]> {
   const rows: { s: string }[] = [];
   for (const table of ['channel_links']) {
     if (!(await c.query<{ t: string | null }>('SELECT to_regclass($1)::text AS t', [table])).rows[0]!.t) continue;
-    rows.push(...(await c.query<{ s: string }>(`SELECT unnest(ARRAY[key_sealed, secret_sealed]) AS s FROM ${table}`)).rows.filter((r) => r.s));
+    await eachTenant(c, async (t) => { rows.push(...(await c.query<{ s: string }>(`SELECT unnest(ARRAY[key_sealed, secret_sealed]) AS s FROM ${table} WHERE tenant_id = $1`, [t])).rows.filter((r) => r.s)); });
   }
   let broken = 0;
   for (const r of rows) try { open(r.s); } catch { broken++; }

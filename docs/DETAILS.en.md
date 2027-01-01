@@ -57,7 +57,7 @@ flowchart TD
 
 *Target architecture:* a customer messages the business; staff review the customer's profile and contact history and create an order; documents are submitted to Open Kế toán and reconciled per day before accounting posts. Customer-care staff aim to see fulfillment status, purchase history and outstanding receivables within their permissions, without re-entering data between apps. **Open Cake never posts to the accounting ledger; Open Kế toán is the sole posting authority.**
 
-**Project status:** the [CHANGELOG](../CHANGELOG.md) records Open Backend 0.9.7, a CRM API, permissions, customer-touch log, catalog, inbox and the order-request flow. The [roadmap](phases/README.md) records partial integration for Zalo via Cell/Hub and an order path to accounting that does not exist yet (the Open POS path was removed on 2027-01-01); Facebook, MCP, broadcast and ecosystem-wide synchronization remain on the roadmap. Open Invoice and Store Day in the diagram represent the target integration, not accepted end-to-end workflows. The parallel WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) plugin has separate licensing terms.
+**Project status:** the [CHANGELOG](../CHANGELOG.md) records Open Backend 0.9.18 <!-- [2027-01-01 11:16 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105 -->, a CRM API, permissions, customer-touch log, catalog, inbox and the order-request flow. The [roadmap](phases/README.md) records partial integration for Zalo via Cell/Hub and an order path to accounting that does not exist yet (the Open POS path was removed on 2027-01-01); Facebook, MCP, broadcast and ecosystem-wide synchronization remain on the roadmap. Open Invoice and Store Day in the diagram represent the target integration, not accepted end-to-end workflows. The parallel WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) plugin has separate licensing terms.
 
 **Where to start:**
 
@@ -86,7 +86,7 @@ AI can build a CRM very fast. The hard part is identifying the same customer acr
 
 In a CRM the usual pain is scattered customer data, and money recorded somewhere that is not a ledger. open-cake splits the work like this:
 
-- **Technical side** comes from the Open Backend core (Open Backend 0.9.7): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
+- **Technical side** comes from the Open Backend core (Open Backend 0.9.18): sign-in, roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection, evidence for every write, core upgrades through releases.
 - **Business side:** open-cake **never writes to the accounting ledger itself**. Quotes, opportunities and order requests are Cake documents; sales orders will later be submitted to Open-Kế Toán, which posts them (in progress). Items, units and customer codes follow Open-Kế Toán's shapes from day one, so connecting accounting later does not mean redoing tables.
 
 ## How much time you save

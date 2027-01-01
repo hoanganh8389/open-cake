@@ -15,6 +15,8 @@ describe.skipIf(!url)('kiểm sau khôi phục (cần Postgres)', () => {
   let end: () => Promise<void>;
   let verify: () => Promise<Record<string, string>>;
   let quarantine: (u: string) => Promise<number>;
+  /** Đăng nhập không phải siêu người dùng (như chủ CSDL ở PostgreSQL thuê ngoài): RLS đóng áp lên nó. */
+  let plainUrl = '';
 
   beforeAll(async () => {
     process.env.CAKE_SECRET_KEY = KEY;
@@ -31,7 +33,11 @@ describe.skipIf(!url)('kiểm sau khôi phục (cần Postgres)', () => {
     const { verifyRestored } = await import('../src/cli/verify-restore.js');
     verify = async () => Object.fromEntries((await verifyRestored(dbUrl, dump)).map((v) => [v.id, v.status]));
     ({ quarantineQueued: quarantine } = await import('../src/cli/backup.js'));
-  }, 90_000);
+    await q(`DO $$ BEGIN IF to_regrole('cake_chu_thue_kiem') IS NULL THEN CREATE ROLE cake_chu_thue_kiem LOGIN PASSWORD 'kiem'; END IF; END $$`);
+    await q('GRANT cake_app_kiem TO cake_chu_thue_kiem');
+    const u = new URL(dbUrl); u.username = 'cake_chu_thue_kiem'; u.password = 'kiem';
+    plainUrl = u.toString();
+  }, 240_000);
   afterAll(async () => { await end?.(); await (await import('@bizcity/server')).closeDatabase(); if (dir) rmSync(dir, { recursive: true, force: true }); });
 
   it('dữ liệu lành ⇒ không FAIL; làm hỏng một dòng ⇒ SC-CAKE đỏ; sai khoá ⇒ KEY đỏ', async () => {
@@ -47,11 +53,20 @@ describe.skipIf(!url)('kiểm sau khôi phục (cần Postgres)', () => {
     process.env.CAKE_SECRET_KEY = KEY;
   });
 
+  it('sao lưu tệp dưới đăng nhập chịu RLS vẫn thấy tệp của đơn vị', async () => {
+    await q(`INSERT INTO files (file_id, tenant_id, area, storage_key, driver, sha256, size_bytes, kind, content_type, original_name, created_by)
+      SELECT '01JDAB0000000000000000F001', id, 'chat', 'cake/sites/_default/chat/1/2027/01/khong-co.pdf', 'local', repeat('a', 64), 1, 'file', 'application/pdf', 'a.pdf', 't' FROM tenants WHERE code = 'hoa-mai'`);
+    const { backupFiles } = await import('../src/cli/backup-set.js');
+    const r = await backupFiles(dir, plainUrl);
+    expect(r.files.length + r.missing.length).toBe(1);
+    await q(`DELETE FROM files WHERE file_id = '01JDAB0000000000000000F001'`);
+  });
+
   it('lệnh đang chờ trong bản sao ⇒ bỏ cuộc, tin thành "chưa rõ đã gửi"', async () => {
     await q(`INSERT INTO channel_commands (tenant_id, command_key, operation, channel_account_id, message_id, body, created_by)
       SELECT tenant_id, 'cake:1:send:1', 'message.send', (SELECT min(channel_account_id) FROM channel_accounts), message_id, '{}', 't' FROM messages WHERE direction = 'out' ORDER BY message_id LIMIT 1`);
     await q(`UPDATE messages SET delivery = 'accepted' WHERE message_id IN (SELECT message_id FROM channel_commands)`);
-    expect(await quarantine(dbUrl)).toBe(1);
+    expect(await quarantine(plainUrl)).toBe(1); // thiếu đơn vị ⇒ 0 dòng, không lỗi: phải đi từng đơn vị
     expect(await q('SELECT q.state, m.delivery FROM channel_commands q JOIN messages m USING (message_id)')).toEqual([{ state: 'given_up', delivery: 'unknown' }]);
   });
 });

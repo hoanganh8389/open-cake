@@ -57,7 +57,7 @@ flowchart TD
 
 *Kiến trúc đích:* từ một khách nhắn tin, nhân viên tra hồ sơ và lịch sử chăm sóc, lập đơn; chứng từ được nộp sang Open Kế toán và đối soát theo ngày trước khi ghi sổ. Nhân viên chăm sóc khách hàng hướng tới xem được trạng thái đơn, lịch sử mua và công nợ theo quyền, không phải nhập lại số liệu từ nhiều phần mềm. **Open Cake không tự ghi sổ kế toán; Open Kế toán là nơi ghi sổ duy nhất.**
 
-**Tình trạng dự án:** theo [CHANGELOG](../CHANGELOG.md), Open Cake đã dùng lõi Open Backend 0.9.7, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](phases/README.md), Zalo qua Cell/Hub và đường nộp đơn sang kế toán chưa có (đường qua Open POS đã gỡ ngày 2027-01-01); Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
+**Tình trạng dự án:** theo [CHANGELOG](../CHANGELOG.md), Open Cake đã dùng lõi Open Backend 0.9.18 <!-- [2027-01-01 11:16 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105 -->, có máy chủ CRM, quyền, sổ chạm khách, danh mục, hộp thư và luồng yêu cầu đặt hàng. Theo [ROADMAP](phases/README.md), Zalo qua Cell/Hub và đường nộp đơn sang kế toán chưa có (đường qua Open POS đã gỡ ngày 2027-01-01); Facebook, MCP, gửi hàng loạt và đồng bộ xuyên ứng dụng còn theo lộ trình. Open Invoice và Store Day trong sơ đồ là định hướng liên thông, chưa phải luồng nghiệm thu hoàn tất. Phiên bản plugin WordPress [Open CRM](https://github.com/hoanganh8389/open-crm) là sản phẩm song song có điều kiện cấp phép riêng.
 
 **Mở gì trước theo việc cần làm:**
 
@@ -87,7 +87,7 @@ AI có thể dựng một CRM rất nhanh. Cái khó là nhiều kênh vẫn nh�
 
 Với CRM, nỗi đau hay gặp nhất là dữ liệu khách rời rạc và tiền bị ghi ở chỗ không phải sổ. open-cake chia việc như sau:
 
-- **Trục kỹ thuật** lấy từ lõi Open Backend (Open Backend 0.9.7): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
+- **Trục kỹ thuật** lấy từ lõi Open Backend (Open Backend 0.9.18): đăng nhập, vai và quyền, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp, bằng chứng mỗi lần ghi, nâng cấp lõi qua bản phát hành.
 - **Trục nghiệp vụ:** open-cake **không tự ghi sổ kế toán**. Báo giá, cơ hội, yêu cầu đặt hàng là chứng từ của Cake; đơn bán sau này nộp sang Open-Kế Toán để Kế Toán ghi sổ (đang làm). Hàng hoá, đơn vị tính, mã khách đặt đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
 
 ## Tiết kiệm được bao nhiêu

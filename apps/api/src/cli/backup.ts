@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { checkBackup, closeDatabase, createBackup, restoreInstance, verifyBackup } from '@bizcity/server';
 import { driverOf } from '../storage/index.js';
-import { backupFiles, checkSetContent, connectorDir, discardSet, fingerprint, keyProblem, listSets, PREFIX, prune, readSet, secretFromEnv, SET_FORMAT, setFile, sha256Of, snapshotConnector, storedFile, type SetManifest } from './backup-set.js';
+import { backupFiles, checkSetContent, connectorDir, discardSet, eachTenant, fingerprint, keyProblem, listSets, PREFIX, prune, readSet, secretFromEnv, SET_FORMAT, setFile, sha256Of, snapshotConnector, storedFile, type SetManifest } from './backup-set.js';
 
 const HOUR = 3_600_000;
 const num = (s: string | undefined, d: number) => (s && Number.isFinite(Number(s)) && Number(s) > 0 ? Number(s) : d);
@@ -117,10 +117,14 @@ export async function quarantineQueued(url: string): Promise<number> {
   await c.connect();
   try {
     await c.query('BEGIN');
-    await c.query(`UPDATE messages m SET delivery = 'unknown' FROM channel_commands q WHERE q.state = 'queued' AND q.tenant_id = m.tenant_id AND q.message_id = m.message_id AND m.delivery = 'accepted'`);
-    const r = await c.query(`UPDATE channel_commands SET state = 'given_up', last_error = 'khôi phục từ bản sao lưu: chưa rõ đã gửi', done_at = now() WHERE state = 'queued'`);
+    let n = 0;
+    // [2027-01-01 10:56 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: từng đơn vị (RLS đóng khi thiếu đơn vị).
+    await eachTenant(c, async (t) => {
+      await c.query(`UPDATE messages m SET delivery = 'unknown' FROM channel_commands q WHERE m.tenant_id = $1 AND q.state = 'queued' AND q.tenant_id = m.tenant_id AND q.message_id = m.message_id AND m.delivery = 'accepted'`, [t]);
+      n += (await c.query(`UPDATE channel_commands SET state = 'given_up', last_error = 'khôi phục từ bản sao lưu: chưa rõ đã gửi', done_at = now() WHERE tenant_id = $1 AND state = 'queued'`, [t])).rowCount ?? 0;
+    });
     await c.query('COMMIT');
-    return r.rowCount ?? 0;
+    return n;
   } finally { await c.end(); }
 }
 
