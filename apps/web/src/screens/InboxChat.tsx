@@ -5,11 +5,12 @@
 // [2026-11-24 05:44 PM Johnny Chu - Chu Hoàng Anh] PHASE-017 S017-7 — thêm nút Gửi giá; Tin nhắn nhanh + Gửi giá tách ra composer-panels.tsx (một khuôn bảng chọn).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/5/8 — nút Đơn nháp + sheet Yêu cầu đặt hàng; bước của đơn hiện thành dòng hệ thống xen giữa tin (mockup-don-trong-chat), không gửi khách.
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { commentReply, conversationTag, messageList, messageSend, orderRequestList, type Conversation, type Message, type OrderRequest } from '@open-cake/contracts';
 import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/action-client';
 import { ChannelAvatar, Btn, ChannelBadge, Ic, Tag, TAG_LOOK, cx } from '@open-cake/ui-kit';
 import { field, type Kept, type Keep } from './kept.js';
+import { FactSuggest, useFactSuggestion } from './FactSuggest.js'; // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
 import { bytes, hhmm } from '../app/format.js';
@@ -98,6 +99,8 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
     else el.scrollTop = el.scrollHeight;
     seen.current = { pages: msgs.pages.length, h: el.scrollHeight };
   }, [msgs.pages]);
+  // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309: gợi ý lưu thông tin dưới tin của khách (không có ở nhóm).
+  const suggestion = useFactSuggestion(conv, shown, kept, keep);
   const isComment = conv.kind === 'comment_thread';
   const canWrite = useCan('cake:inbox-lap'); // R-WEB-7: gắn nhãn, gửi, trả lời
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');
@@ -126,7 +129,7 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
       </div>
       <div className="msgs" ref={ref}>
         <QueryView q={{ ...msgs, data: shown }} empty={{ title: t.inbox.chat.emptyTitle, desc: t.inbox.chat.emptyDesc }}>
-          {(ms) => <><LoadMore q={msgs} label={t.inbox.chat.loadOlder} />{interleave(ms, orders.data ?? []).map((r) => (r.m ? <Bubble key={r.m.messageId} m={r.m} name={conv.title} group={conv.kind === 'group_thread'} onResend={(x) => send.mutate({ conversationId: conv.conversationId, text: x.text, attachments: x.attachments })} /> : <OrderSysLine key={`${r.o!.orderRequestId}-${r.e!.type}-${r.at}`} o={r.o!} e={r.e!} />))}</>}
+          {(ms) => <><LoadMore q={msgs} label={t.inbox.chat.loadOlder} />{interleave(ms, orders.data ?? []).map((r) => (r.m ? <Fragment key={r.m.messageId}><Bubble m={r.m} name={conv.title} group={conv.kind === 'group_thread'} onResend={(x) => send.mutate({ conversationId: conv.conversationId, text: x.text, attachments: x.attachments })} />{suggestion?.messageId === r.m.messageId && <FactSuggest key={r.m.messageId} conv={conv} s={suggestion} />}</Fragment> : <OrderSysLine key={`${r.o!.orderRequestId}-${r.e!.type}-${r.at}`} o={r.o!} e={r.e!} />))}</>}
         </QueryView>
       </div>
       <div className="dlabels">
