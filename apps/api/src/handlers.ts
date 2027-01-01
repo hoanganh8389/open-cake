@@ -19,10 +19,11 @@ import { sendHandlers } from './care/send.js';
 import { channelOpHandlers } from './care/channel-ops.js';
 import { channelLinkHandlers } from './care/channel-link.js';
 import { fileHandlers } from './storage/routes.js';
+import { salesHandlers } from './sales/index.js'; // [2027-01-01 10:36 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-413…419
 
 const HANDLERS: Record<string, Handler> = {
   ...catalogHandlers, ...inboxHandlers, ...careCommandHandlers, ...memberHandlers, ...staffHandlers, ...apiKeyHandlers, ...recordHandlers,
-  ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers,
+  ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers, ...salesHandlers,
 };
 
 let built: ReadonlyMap<string, AnyActionDef> | undefined;

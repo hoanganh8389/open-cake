@@ -113,3 +113,25 @@ export interface ChannelCommandsTable {
   state: ColumnType<string, string | undefined, string>; attempts: ColumnType<number, number | undefined, number>; next_at: ColumnType<Date, Date | string | undefined, Date | string>;
   last_error: string | null; created_by: string; created_at: ColumnType<Date, Date | string | undefined, never>; done_at: TsNull;
 }
+
+// [2027-01-01 10:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-411: 0150 + 0151 đơn bán, phiếu thu, phiếu trả, báo giá.
+export interface SalesOrdersTable {
+  tenant_id: string; order_id: string; contact_id: string; conversation_id: string | null; status: ColumnType<string, string | undefined, string>;
+  version: ColumnType<number, number | undefined, number>; rev: ColumnType<number, number | undefined, number>; branch_code: string | null; channel_code: string | null;
+  customer: J; ship_to: ColumnType<unknown, string | null, string | null>; fulfilment: string; payment: string; carrier: string | null; tracking_code: string | null;
+  ship_fee: Num; note: ColumnType<string, string | undefined, string>; total: Num; net_total: Num; tax_total: Num; fulfilled_by: ColumnType<string, string | undefined, string>;
+  source_quote_id: string | null; source_request_id: string | null; sold_at: TsNull; created_by: string; created_at: Ts; updated_at: Ts;
+}
+export interface SalesOrderLinesTable { tenant_id: string; order_id: string; line_key: string; position: number; item_id: string; sku: string; name: string; unit: string; unit_qty: Num; unit_ratio: Num; qty_base: Num; unit_price: Num; discount: Num; gross: Num; tax_code: string; net: Num; tax: Num }
+export interface SalesReceiptsTable { tenant_id: string; receipt_id: string; order_id: string; contact_id: string; method: string; collected_via: string; amount: Num; received_at: Ts; business_date: ColumnType<string | Date, string, string>; reference: string | null; note: ColumnType<string, string | undefined, string>; received_by: string; voided_at: TsNull; void_reason: string | null }
+export interface SalesPaymentClaimsTable { tenant_id: string; claim_id: string; order_id: string; amount: Num; note: ColumnType<string, string | undefined, string>; receipt_id: string | null; created_by: string; created_at: Ts }
+export interface SalesReturnsTable { tenant_id: string; return_id: string; order_id: string; contact_id: string; cause: string; reason: string; refund_method: string; refund_amount: Num; business_date: ColumnType<string | Date, string, string>; created_by: string; created_at: Ts }
+export interface SalesReturnLinesTable { tenant_id: string; return_id: string; line_key: string; qty: Num; gross: Num }
+export interface SalesQuotesTable { tenant_id: string; quote_id: string; contact_id: string; conversation_id: string | null; status: ColumnType<string, string | undefined, string>; valid_until: ColumnType<string | Date, string, string>; rev: ColumnType<number, number | undefined, number>; lines: J; total: Num; note: ColumnType<string, string | undefined, string>; order_id: string | null; created_by: string; created_at: Ts; updated_at: Ts }
+
+declare module '@bizcity/platform/db/types' {
+  interface AppDatabase {
+    sales_orders: SalesOrdersTable; sales_order_lines: SalesOrderLinesTable; sales_receipts: SalesReceiptsTable; sales_payment_claims: SalesPaymentClaimsTable;
+    sales_returns: SalesReturnsTable; sales_return_lines: SalesReturnLinesTable; sales_quotes: SalesQuotesTable;
+  }
+}
