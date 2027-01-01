@@ -1,0 +1,8 @@
+{
+  "business_paths": [
+    "apps/api/src/care/**",
+    "apps/api/src/orders/**",
+    "apps/api/src/auth/**",
+    "packages/care-kernel/src/**"
+  ]
+}
