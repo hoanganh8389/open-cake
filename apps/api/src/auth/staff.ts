@@ -124,6 +124,15 @@ async function setAccounts(ctx: Ctx, userId: string, ids: string[]) {
   return removed;
 }
 
+/** [2027-01-01 11:00 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: nhân viên đang hoạt động kèm quyền hiệu lực (vai nền hoặc vai riêng) và tài khoản kênh — để biết ai xem được một hội thoại. */
+export async function usersWith(ctx: Ctx): Promise<{ userId: string; name: string; accounts: string[]; perms: Set<string> }[]> {
+  const [rows, custom] = [await staffRows(ctx), await tenantRoles(ctx)];
+  return rows.filter((u) => u.is_active).map((u) => {
+    const role = custom.find((r) => r.code === u.custom);
+    return { userId: u.id, name: u.full_name, accounts: u.accounts, perms: (role ? customPerms(role) : rolePermissions(u.role)) as Set<string> };
+  });
+}
+
 // ── Vai ─────────────────────────────────────────────────────────────────
 function permissionList() {
   const m = cakePermissions();

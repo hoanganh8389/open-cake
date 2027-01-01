@@ -74,6 +74,18 @@
       "sha256": "cf3d493615fdc04d13c08d3510273418dced452b9b79e7eb1e08f22b8e324f36"
     },
     {
+      "file": "0140_contact_facts.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "7abbc59c0a06d0e60a715e53ea0c09ebb749f85bf9d48f1c0252daeaf5fbe05d"
+    },
+    {
+      "file": "0141_search_fold.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "9d3fb8b9b52f96220b3a6dacd13a93ac30aee7d766fd9258595a020189be415c"
+    },
+    {
       "file": "0150_sales_orders.sql",
       "since": "0.1.0",
       "reversible": false,

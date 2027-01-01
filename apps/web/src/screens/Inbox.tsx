@@ -3,7 +3,8 @@
 // [2026-11-24 04:00 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-4: Hộp thư 3 cột theo ảnh duyệt (inbox.png). Danh sách = cake.conversation.list theo tài khoản kênh
 //   trên URL (?account=&conv=&filter=); cột thông tin dẫn sang Contact 360 — một người, mọi kênh (trục contact_id).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { drafts } from '../app/drafts.js'; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
 import { channelList, contactGet, conversationList } from '@open-cake/contracts';
 import { useQueryAction, useInfiniteQueryAction } from '@open-cake/action-client';
 import { ChannelAvatar, Btn, ChannelBadge, ChannelDot, Face, Ic, Tag, cx } from '@open-cake/ui-kit';
@@ -11,11 +12,12 @@ import { QueryView, LoadMore } from '../app/QueryView.js';
 import { hhmm } from '../app/format.js';
 import { go, useRoute } from '../app/route.js';
 import { InboxChat } from './InboxChat.js';
-import type { Kept, Keep } from './kept.js';
+import type { Keep } from './kept.js';
 import { t } from '../i18n/index.js';
 
-// 3 tab như ảnh duyệt; 'Của tôi' vẫn có qua URL (?filter=mine) và sẽ vào menu ⋮ khi có phiên người dùng (PHASE-004).
-const FILTERS = [['all', t.inbox.list.filters.all], ['unread', t.inbox.list.filters.unread], ['unanswered', t.inbox.list.filters.unanswered]] as const;
+// [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: thêm tab "Của tôi"; "Chờ trả lời" máy chủ xếp người chờ lâu nhất trước.
+const FILTERS = [['all', t.inbox.list.filters.all], ['mine', t.inbox.list.filters.mine], ['unread', t.inbox.list.filters.unread], ['unanswered', t.inbox.list.filters.unanswered]] as const;
+const minutesSince = (at: string) => Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 60_000));
 
 function InfoPanel({ contactId }: { contactId: string }) {
   const c = useQueryAction(contactGet, { contactId });
@@ -44,7 +46,7 @@ export function Inbox() {
   const { query, setQuery } = useRoute();
   const account = query.get('account') ?? undefined;
   const filter = (query.get('filter') ?? 'all') as 'all' | 'unread' | 'unanswered' | 'mine';
-  const [info, setInfo] = useState(false);
+  const info = query.get('info') === '1'; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: cột thông tin nằm trên URL
   const accounts = useQueryAction(channelList, {});
   // [2026-11-25 10:35 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-10: con trỏ 50 hội thoại / trang, cuộn tới cuối tải tiếp.
   // [2026-11-25 10:41 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-15: ô tìm thật (q trên URL, chờ 300 ms) — phím / để vào.
@@ -55,12 +57,18 @@ export function Inbox() {
   const convs = list.data ?? [];
   // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: chưa chọn hội thoại trên URL thì giữ hội thoại đang mở; tin mới đẩy khách khác lên đầu không đổi khung đang gõ.
   const opened = useRef<string>();
-  const cur = convs.find((c) => c.conversationId === query.get('conv')) ?? convs.find((c) => c.conversationId === opened.current) ?? convs[0];
+  // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: hội thoại trên URL không nằm trong trang đầu ⇒ hỏi riêng nó; đang hỏi thì KHÔNG mở tạm khách khác (gõ nhầm người).
+  const wanted = query.get('conv');
+  const inList = convs.find((c) => c.conversationId === wanted);
+  const extra = useQueryAction(conversationList, { conversationId: wanted ?? undefined, filter: 'all', limit: 1 }, { enabled: !!wanted && !list.isLoading && !inList });
+  const asked = wanted ? inList ?? extra.data?.[0] : undefined;
+  const waitingFor = !!wanted && !asked && (list.isLoading || extra.isLoading);
+  const cur = asked ?? (waitingFor ? undefined : convs.find((c) => c.conversationId === opened.current) ?? convs[0]);
   opened.current = cur?.conversationId;
   // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: chữ đang gõ, giỏ và nháp đơn giữ RIÊNG theo (hội thoại, khách); khoá này cũng là key của khung chat ⇒ đổi khách là khung mới.
-  const [kept, setKept] = useState<Record<string, Kept>>({});
+  const kept = useSyncExternalStore(drafts.subscribe, drafts.snapshot); // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
   const chatKey = cur ? `${cur.conversationId}:${cur.contactId}` : '';
-  const keep: Keep = (name, next) => setKept((all) => ({ ...all, [chatKey]: { ...all[chatKey], [name]: next(all[chatKey]?.[name]) } }));
+  const keep: Keep = (name, next) => drafts.set(chatKey, name, next);
   const acc = (accounts.data ?? []).find((a) => a.channelAccountId === (cur?.channelAccountId ?? account));
   // [2026-11-25 10:41 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-15: ↑/↓ chọn hội thoại, Enter vào ô soạn, / vào ô tìm, Esc rời ô đang gõ. Không bắt phím khi đang gõ trong ô nhập.
   useEffect(() => {
@@ -91,13 +99,14 @@ export function Inbox() {
           <div className="items">
             <QueryView q={list} empty={{ title: t.inbox.list.emptyTitle, desc: filter === 'all' ? t.inbox.list.emptyAll : t.inbox.list.emptyFiltered }}>
               {(cs) => <>{cs.map((c) => (
-                <div key={c.conversationId} id={`conv-${c.conversationId}`} role="option" aria-selected={cur?.conversationId === c.conversationId} className={cx('ditem', cur?.conversationId === c.conversationId && 'on')} onClick={() => setQuery({ conv: c.conversationId })}>
+                <div key={c.conversationId} id={`conv-${c.conversationId}`} role="option" aria-selected={cur?.conversationId === c.conversationId} className={cx('ditem', cur?.conversationId === c.conversationId && 'on')} onClick={() => setQuery({ conv: c.conversationId, sheet: null })}>
                   <div style={{ position: 'relative' }}>
                     <ChannelAvatar src={c.avatarRef} name={c.title} size={56} group={c.kind === 'group_thread'} />
                     <ChannelDot channel={(accounts.data ?? []).find((a) => a.channelAccountId === c.channelAccountId)?.channel} />
                   </div>
                   <div className="b">
                     <div className="r1">{c.pinned && <span style={{ color: 'var(--destructive)' }}>📍</span>}<span className="nm">{c.title}</span><span className="tm">{hhmm(c.lastAt)}</span></div>
+                    {filter === 'unanswered' && c.waitingSince && <div className="xs subtle">{t.inbox.list.waiting(minutesSince(c.waitingSince))}</div>}
                     <div className="r2"><span className="pv">{c.kind === 'comment_thread' && '💬 '}{c.lastText}</span>{c.unread ? <span className="un">{c.unread}</span> : c.lastDirection === 'out' ? <Ic.back className="rp" /> : null}</div>
                     {c.tags.length > 0 && <div className="tags">{c.tags.map((x) => <Tag key={x} name={x} />)}</div>}
                   </div>
@@ -106,7 +115,7 @@ export function Inbox() {
             </QueryView>
           </div>
         </section>
-        {cur ? <InboxChat key={chatKey} kept={kept[chatKey] ?? {}} keep={keep} conv={cur} via={{ label: acc?.label ?? '', channel: acc?.channel ?? '' }} info={info} onToggleInfo={() => setInfo(!info)} /> : <section className="dchat" />}
+        {cur ? <InboxChat key={chatKey} kept={kept[chatKey] ?? {}} keep={keep} conv={cur} via={{ label: acc?.label ?? '', channel: acc?.channel ?? '' }} info={info} onToggleInfo={() => setQuery({ info: info ? null : 1 })} /> : <section className="dchat" />}
         {info && cur && <InfoPanel contactId={cur.contactId} />}
       </div>
     </div>

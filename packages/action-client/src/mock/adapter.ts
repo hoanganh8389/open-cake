@@ -13,10 +13,12 @@ import { apiKeyHandlers } from './handlers-apikeys.js'; // [2026-11-24 11:45 PM 
 import { orderHandlers } from './handlers-orders.js'; // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — luồng đơn
 import { salesOrderHandlers } from './handlers-sales.js'; // [2027-01-01 10:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-419
 import { salesMoneyHandlers } from './handlers-sales-money.js';
+import { noteHandlers } from './handlers-notes.js'; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+import { factHandlers } from './handlers-facts.js'; // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006
 import { createStore, isPaged, type Store } from './store.js';
 
 export type MockScenario = 'normal' | 'empty' | 'error' | 'denied' | 'slow';
-const HANDLERS = { ...inboxHandlers, ...contactHandlers, ...recordHandlers, ...catalogHandlers, ...staffHandlers, ...apiKeyHandlers, ...orderHandlers, ...salesOrderHandlers, ...salesMoneyHandlers };
+const HANDLERS = { ...inboxHandlers, ...contactHandlers, ...factHandlers, ...noteHandlers, ...recordHandlers, ...catalogHandlers, ...staffHandlers, ...apiKeyHandlers, ...orderHandlers, ...salesOrderHandlers, ...salesMoneyHandlers };
 
 /** Mọi action trong danh mục phải có handler giả lập (kiểm khi tạo client). */
 export const missingMockHandlers = () => Object.keys(appCatalog).filter((id) => !HANDLERS[id]);

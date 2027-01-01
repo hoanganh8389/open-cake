@@ -5,15 +5,19 @@
 // [2026-11-24 05:44 PM Johnny Chu - Chu Hoàng Anh] PHASE-017 S017-7 — thêm nút Gửi giá; Tin nhắn nhanh + Gửi giá tách ra composer-panels.tsx (một khuôn bảng chọn).
 // [2026-11-25 12:06 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-11: chữ hiển thị chuyển sang i18n/vi/inbox.ts.
 // [2026-11-25 07:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-1/5/8 — nút Đơn nháp + sheet Yêu cầu đặt hàng; bước của đơn hiện thành dòng hệ thống xen giữa tin (mockup-don-trong-chat), không gửi khách.
-import { useLayoutEffect, useRef, useState } from 'react';
-import { commentReply, conversationTag, messageList, messageSend, salesOrderList, orderRequestList, type Conversation, type Message, type OrderRequest, type SalesOrder } from '@open-cake/contracts';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
+import { commentReply, conversationTag, conversationNotes, messageList, messageSend, salesOrderList, orderRequestList, type Conversation, type Message, type Note, type OrderRequest, type SalesOrder } from '@open-cake/contracts';
 import { useAction, useInfiniteQueryAction, useQueryAction } from '@open-cake/action-client';
-import { ChannelAvatar, Btn, ChannelBadge, Ic, Tag, TAG_LOOK, cx } from '@open-cake/ui-kit';
+import { ChannelAvatar, Btn, Chip, ChannelBadge, Ic, Tag, cx } from '@open-cake/ui-kit';
 import { field, type Kept, type Keep } from './kept.js';
+import { useLabels } from '../app/labels.js'; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318
+import { NoteComposer, NoteLine } from './Notes.js'; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+import { FactSuggest, useFactSuggestion } from './FactSuggest.js'; // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309
 import { MessageActions } from './message-actions.js'; // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3
 import { ActionErrorNote, LoadMore, QueryView } from '../app/QueryView.js';
 import { bytes, hhmm } from '../app/format.js';
-import { go } from '../app/route.js';
+import { go, useRoute } from '../app/route.js';
+import { useOnline } from '../app/online.js'; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303
 import { PricePicker, QuickReplies } from './composer-panels.js';
 import { OrderSheet, type CartLine } from './orders/OrderSheet.js';
 import { OrderSysLine } from './orders/parts.js';
@@ -22,15 +26,16 @@ import { needPermission, useCan } from '../app/permissions.js';
 import { t } from '../i18n/index.js';
 
 const LABELS = Object.keys(TAG_LOOK);
-type Row = { at: string; m?: Message; o?: OrderRequest; e?: OrderRequest['events'][number]; so?: SalesOrder };
-/** Tin + bước đơn theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
-const interleave = (ms: Message[], os: OrderRequest[], sales: SalesOrder[]): Row[] => {
+type Row = { at: string; m?: Message; n?: Note; o?: OrderRequest; e?: OrderRequest['events'][number]; so?: SalesOrder };
+/** Tin + bước đơn + ghi chú theo thời gian; bước cũ hơn tin cũ nhất đang tải thì chờ cuộn lên mới hiện. */
+const interleave = (ms: Message[], os: OrderRequest[], sales: SalesOrder[], notes: Note[]): Row[] => {
   const ms0 = ms[0] ? Date.parse(ms[0].at) : 0; // so THỜI ĐIỂM, không so chuỗi (tin có thể ghi +07:00, sự kiện ghi Z)
   // [2027-01-01 02:33 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-401: dòng đóng yêu cầu chỉ hiện cho yêu cầu còn phải hỏi cửa hàng.
   const ev = os.flatMap((o) => o.events.filter((e) => Date.parse(e.at) >= ms0 && (e.type !== 'cake.legacy-closed' || o.status === 'pending')).map((e) => ({ at: e.at, o, e })));
   // [2027-01-01 11:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-326: thẻ đơn nằm đúng lúc lập; đơn còn dở thì luôn hiện dù cũ hơn trang tin đang tải.
   const cards = sales.filter((o) => Date.parse(o.createdAt) >= ms0 || ['draft', 'confirmed', 'shipping'].includes(o.status)).map((o) => ({ at: o.createdAt, so: o }));
-  return [...ms.map((m) => ({ at: m.at, m })), ...ev, ...cards].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const ns = notes.filter((n) => Date.parse(n.at) >= ms0).map((n) => ({ at: n.at, n })); // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+  return [...ms.map((m) => ({ at: m.at, m })), ...ev, ...cards, ...ns].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 };
 const Panel = (p: { className?: string }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M15 4v16" /></svg>;
 
@@ -88,7 +93,15 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
   const orders = useQueryAction(orderRequestList, { conversationId: conv.conversationId });
   const salesOrders = useQueryAction(salesOrderList, { conversationId: conv.conversationId });
   const [cart, setCart] = field<CartLine[]>(kept, keep, 'cart', []); // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427
-  const [sheet, setSheet] = useState(false);
+  // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: sheet đơn nằm trên URL (?sheet=order) — F5 về đúng chỗ.
+  const { query, setQuery } = useRoute();
+  const sheet = query.get('sheet') === 'order';
+  const setSheet = (open: boolean) => setQuery({ sheet: open ? 'order' : null });
+  const online = useOnline();
+  const labels = [...new Set([...useLabels().names, ...conv.tags])]; // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318: nhãn đang gắn luôn hiện để gỡ được
+  // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: hai chế độ của ô soạn; nháp ghi chú giữ riêng, không bao giờ đi đường gửi.
+  const [mode, setMode] = field<'reply' | 'note'>(kept, keep, 'mode', 'reply');
+  const notes = useQueryAction(conversationNotes, { conversationId: conv.conversationId });
   const addToCart = (l: Omit<CartLine, 'qty'>) => setCart((c) => (c.some((x) => x.itemId === l.itemId) ? c.map((x) => (x.itemId === l.itemId ? { ...x, qty: x.qty + 1 } : x)) : [...c, { ...l, qty: 1 }]));
   const insert = (s: string) => { setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${s}` : s)); setPanel(null); };
   const toggle = (k: 'quick' | 'price') => setPanel(panel === k ? null : k);
@@ -102,12 +115,21 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
     else el.scrollTop = el.scrollHeight;
     seen.current = { pages: msgs.pages.length, h: el.scrollHeight };
   }, [msgs.pages]);
+  // [2027-01-01 10:42 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-309: gợi ý lưu thông tin dưới tin của khách (không có ở nhóm).
+  const suggestion = useFactSuggestion(conv, shown, kept, keep);
+  // [2027-01-01 11:18 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: thêm ghi chú thì cuộn xuống cho thấy.
+  const noteCount = notes.data?.notes.length;
+  const notesSeen = useRef<number>();
+  useLayoutEffect(() => {
+    if (notesSeen.current !== undefined && (noteCount ?? 0) > notesSeen.current && ref.current) ref.current.scrollTop = ref.current.scrollHeight;
+    notesSeen.current = noteCount;
+  }, [noteCount]);
   const isComment = conv.kind === 'comment_thread';
   const canWrite = useCan('cake:inbox-lap'); // R-WEB-7: gắn nhãn, gửi, trả lời
   const why = canWrite ? undefined : needPermission('cake:inbox-lap');
   const submit = (mode?: 'public' | 'private') => {
     const body = text.trim();
-    if (!body) return;
+    if (!body || !online) return; // [2027-01-01 10:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-303: mất mạng thì không xếp hàng gửi
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-427: dùng mutateAsync — callback của mutate() không chạy khi khung đã đóng (đã sang khách khác), chữ đã gửi sẽ còn lại ⇒ gửi trùng.
     setSending(true);
     const call = isComment ? reply.mutateAsync({ conversationId: conv.conversationId, mode: mode ?? 'public', text: body })
@@ -130,18 +152,24 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
       </div>
       <div className="msgs" ref={ref}>
         <QueryView q={{ ...msgs, data: shown }} empty={{ title: t.inbox.chat.emptyTitle, desc: t.inbox.chat.emptyDesc }}>
-          {(ms) => <><LoadMore q={msgs} label={t.inbox.chat.loadOlder} />{interleave(ms, orders.data ?? [], salesOrders.data ?? []).map((r) => (r.m ? <Bubble key={r.m.messageId} m={r.m} name={conv.title} group={conv.kind === 'group_thread'} onResend={(x) => send.mutate({ conversationId: conv.conversationId, text: x.text, attachments: x.attachments })} />
+          {(ms) => <><LoadMore q={msgs} label={t.inbox.chat.loadOlder} />{interleave(ms, orders.data ?? [], salesOrders.data ?? [], notes.data?.notes ?? []).map((r) => (r.n ? <NoteLine key={`note-${r.at}`} n={r.n} /> : r.m ? <Fragment key={r.m.messageId}><Bubble m={r.m} name={conv.title} group={conv.kind === 'group_thread'} onResend={online ? (x) => send.mutate({ conversationId: conv.conversationId, text: x.text, attachments: x.attachments }) : undefined} />{suggestion?.messageId === r.m.messageId && <FactSuggest key={r.m.messageId} conv={conv} s={suggestion} />}</Fragment>
             : r.so ? <SalesCard key={r.so.orderId} order={r.so} onEdit={canOrder ? () => setSheet(true) : undefined} onInsert={insert} />
               : <OrderSysLine key={`${r.o!.orderRequestId}-${r.e!.type}-${r.at}`} o={r.o!} e={r.e!} />))}</>}
         </QueryView>
       </div>
       <div className="dlabels">
-        {LABELS.map((n) => {
+        {labels.map((n) => {
           const on = conv.tags.includes(n);
           return <span key={n} title={why} style={canWrite ? undefined : { cursor: 'not-allowed', opacity: 0.6 }} onClick={() => canWrite && tag.mutate({ conversationId: conv.conversationId, add: on ? [] : [n], remove: on ? [n] : [] })}><Tag name={n} size="lg" on={on} check={on} /></span>;
         })}
       </div>
       <div style={{ padding: '0 16px' }}><ActionErrorNote error={send.error ?? reply.error ?? tag.error} /></div>
+      {!online && <div className="note warn sm" role="status" style={{ margin: '0 16px' }}>{t.inbox.chat.offline}</div>}
+      {/* [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311 */}
+      <div className="row gap8" style={{ padding: '4px 16px 0' }}>
+        {(['reply', 'note'] as const).map((k) => <Chip key={k} on={mode === k} onClick={() => setMode(k)}>{t.inbox.chat.mode[k]}</Chip>)}
+      </div>
+      {mode === 'note' ? <NoteComposer conversationId={conv.conversationId} people={notes.data?.people ?? []} kept={kept} keep={keep} disabled={!canWrite || !online} why={why} /> : <>
       {panel === 'quick' && <QuickReplies onPick={insert} />}
       {panel === 'price' && <PricePicker onPick={insert} onAdd={canOrder ? addToCart : undefined} />}
       <div className="dinput" style={{ gap: 8 }}>
@@ -150,9 +178,10 @@ export function InboxChat({ conv, via, info, onToggleInfo, kept, keep }: { conv:
         <textarea id="composer" className="input" style={{ flex: 1, minHeight: 44, resize: 'none', border: 0, fontSize: 16 }} value={text} disabled={busy}
           placeholder={isComment ? t.inbox.chat.phComment : t.inbox.chat.phMessage}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }} aria-label={t.inbox.chat.composeAria} />
-        {isComment && <Btn out sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
-        <Btn pri sm disabled={!canWrite || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
+        {isComment && <Btn out sm disabled={!canWrite || !online || busy || !text.trim()} title={why} onClick={() => submit('private')}>{t.inbox.chat.replyPrivate}</Btn>}
+        <Btn pri sm disabled={!canWrite || !online || busy || !text.trim()} title={why} onClick={() => submit()}><Ic.send />{isComment ? t.inbox.chat.reply : t.inbox.chat.send}</Btn>
       </div>
+      </>}
       <div className="xs subtle row gap8" style={{ padding: '0 16px 8px' }}>{t.inbox.chat.via} <b>{via.label}</b><ChannelBadge channel={isComment ? 'facebook_comment' : via.channel} /></div>
       {canOrder && <OrderSheet open={sheet} onClose={() => setSheet(false)} contactId={conv.contactId} conversationId={conv.conversationId} name={conv.title} cart={cart} setCart={setCart} kept={kept} keep={keep} onInsert={insert} />}
     </section>

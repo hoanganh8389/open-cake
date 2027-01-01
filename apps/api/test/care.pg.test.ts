@@ -3,7 +3,7 @@
 //   một cửa, phát lại, phiên bản, quay lui, chỉ-thêm (trigger CSDL thật), ghép / tách, dựng lại trạng thái. Mỗi ca một đơn vị mới (không dựng lại CSDL).
 //   Chạy: TEST_DATABASE_URL=postgres://… npm test. Không có ⇒ bỏ qua.
 import { beforeAll, describe } from 'vitest';
-import { ACCOUNTS, defineKernelSuite, testClockAndIds } from '../../../packages/care-kernel/test/scenarios.js';
+import { ACCOUNTS, defineFactsSuite, defineKernelSuite, testClockAndIds } from '../../../packages/care-kernel/test/scenarios.js';
 import { freshDb } from './fresh-db.js';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -12,7 +12,7 @@ describe.skipIf(!url)('PgCareRepo', () => {
   let seq = 0;
   beforeAll(async () => { await freshDb(url!, 'care'); }, 60_000);
 
-  defineKernelSuite('PgCareRepo', async () => {
+  const make = async () => {
     const { db } = await import('@bizcity/platform/db/client');
     const { sql } = await import('kysely');
     const { PgCareRepo, toLedger } = await import('../src/care/pg-care-repo.js');
@@ -40,5 +40,7 @@ describe.skipIf(!url)('PgCareRepo', () => {
         markStaffName: async (id, name) => { await sql`UPDATE contacts SET display_name = ${name}, name_source = 'staff' WHERE contact_id = ${id}`.execute(db); }, // KN K2b
       }),
     };
-  }, { replays: 50, timeoutMs: 60_000 }); // CSDL trong Docker trên Windows: mỗi lần phát lại là một giao dịch nhiều câu
+  };
+  defineFactsSuite('PgCareRepo', make); // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006
+  defineKernelSuite('PgCareRepo', make, { replays: 50, timeoutMs: 60_000 }); // CSDL trong Docker trên Windows: mỗi lần phát lại là một giao dịch nhiều câu
 });

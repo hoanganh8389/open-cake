@@ -22,6 +22,7 @@ import { Channels } from './screens/Channels.js';
 import { Contact360 } from './screens/Contact360.js';
 import { Contacts } from './screens/Contacts.js';
 import { Dashboard } from './screens/Dashboard.js';
+import { LabelTones } from './app/labels.js';
 import { Inbox } from './screens/Inbox.js';
 import { NotYet, States } from './screens/Other.js';
 import { RecordTypeScreen } from './screens/RecordTypeScreen.js';
@@ -61,10 +62,11 @@ function App() {
   else if (screen === 'staff') view = <Staff />;
   else if (screen === 'records' && id) view = <RecordTypeScreen key={id} typeKey={id} />;
   else view = <NotYet id={screen === 'soon' ? query.get('what') ?? '' : screen} />;
+  // [2027-01-01 11:06 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-318: màu nhãn theo danh mục cho mọi màn.
   // [2026-11-25 09:57 AM Johnny Chu - Chu Hoàng Anh] PHASE-007 — R-WEB-8: biên lỗi mỗi màn (key theo vị trí ⇒ đổi màn là thử lại), biên ngoài cùng ở Shell.
   return (
     <ErrorBoundary where="shell">
-      <Shell screen={screen} account={query.get('account')}><ErrorBoundary key={path.join('/')} where={screen}>{view}</ErrorBoundary></Shell>
+      <Shell screen={screen} account={query.get('account')}><ErrorBoundary key={path.join('/')} where={screen}><LabelTones>{view}</LabelTones></ErrorBoundary></Shell>
     </ErrorBoundary>
   );
 }

@@ -3,6 +3,7 @@
 // [2026-11-24 03:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-2: handler giả lập cho kênh + hộp thư — làm đúng luật hợp đồng để giao diện gặp đúng lỗi
 //   sẽ gặp ở máy chủ thật (CAKE_CHANNEL_NOT_CONNECTED, CAKE_WINDOW_CLOSED); không thay được máy chủ, chỉ thay được dữ liệu.
 import * as demo from '@open-cake/contracts/demo';
+import { foldVi, phoneDigits } from '@open-cake/contracts';
 import { ApiError } from '../client.js';
 import { byTimeDesc, iso, nextId, paged, type Store } from './store.js';
 
@@ -51,6 +52,19 @@ function appendOut(s: Store, conversationId: string, text: string, attachments: 
 
 type Link = { connectorUrl: string | null; keyPrefix: string | null; hasSecret: boolean; lastOkAt: string | null; lastError: string | null; issued: null };
 const link = (s: Store): Link => ((s as Store & { channelLink?: Link }).channelLink ??= { connectorUrl: 'http://cake-connector:3901', keyPrefix: 'ckn.1.gia-lap…', hasSecret: true, lastOkAt: null, lastError: null, issued: null });
+
+/** [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304 */
+function waitingSince(s: Store, c: Store['conversations'][number]) {
+  if (c.lastDirection !== 'in') return null;
+  const ms = s.messages[c.conversationId] ?? [];
+  const lastOut = ms.map((m) => m.direction).lastIndexOf('out');
+  return ms.slice(lastOut + 1).find((m) => m.direction === 'in')?.at ?? c.lastAt;
+}
+export function matches(s: Store, name: string, contactId: string, q: string) {
+  const digits = phoneDigits(q);
+  return foldVi(name).includes(foldVi(q.trim()))
+    || (!!digits && s.identities.some((x) => x.contactId === contactId && x.channel === 'phone' && !x.validTo && x.externalId.includes(digits)));
+}
 
 export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = {
   'cake.channel.list': (s) => s.accounts,
@@ -109,9 +123,13 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (i.filter === 'mine') xs = xs.filter((c) => c.assigneeUserId === '7');
     if (i.filter === 'unanswered') xs = xs.filter((c) => c.lastDirection === 'in');
     if (i.tag) xs = xs.filter((c) => c.tags.includes(i.tag));
-    if (i.q) xs = xs.filter((c) => c.title.toLowerCase().includes(String(i.q).toLowerCase()));
-    xs = [...xs].sort((a, b) => Number(b.pinned) - Number(a.pinned) || byTimeDesc(a.lastAt, b.lastAt));
-    return sliceCursor(xs, i);
+    // [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: như máy chủ — tìm tên không dấu / số điện thoại; "chờ trả lời" xếp người chờ lâu nhất trước.
+    if (i.contactId) xs = xs.filter((c) => c.contactId === i.contactId);
+    if (i.conversationId) xs = xs.filter((c) => c.conversationId === i.conversationId);
+    if (i.q) xs = xs.filter((c) => matches(s, c.title, c.contactId, String(i.q)));
+    const rows = xs.map((c) => ({ ...c, waitingSince: waitingSince(s, c) }));
+    rows.sort(i.filter === 'unanswered' ? (a, b) => byTimeDesc(b.waitingSince, a.waitingSince) : (a, b) => Number(b.pinned) - Number(a.pinned) || byTimeDesc(a.lastAt, b.lastAt));
+    return sliceCursor(rows, i);
   },
   'cake.message.list': (s, i) => {
     const c = conv(s, i.conversationId);

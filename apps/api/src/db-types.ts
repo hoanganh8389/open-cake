@@ -43,6 +43,8 @@ export interface TouchLedgerTable {
   kind: string; direction: string; qty: number; is_reversal: boolean; reverses_id: string | null; dims: J; at: Ts;
 }
 export interface MessagesTable { message_id: string; tenant_id: string; touch_id: string; conversation_id: string; external_message_id: string; direction: string; body: string; attachments: ColumnType<unknown, string | undefined, string>; delivery: string | null; e2ee: ColumnType<boolean, boolean | undefined, boolean>; at: Ts; sent_by: ColumnType<string | null, string | null | undefined, string | null>; quote: ColumnType<unknown, string | null | undefined, string | null>; mentions: ColumnType<unknown, string | undefined, string>; revoked_at: TsNull }
+// [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006 — 0140.
+export interface ContactFactsTable { fact_id: ColumnType<string, never, never>; tenant_id: string; contact_id: string; key: string; value: ColumnType<unknown, string | null, string | null>; confidence: string; source: string; source_ref: string | null; event_id: string; valid_from: Ts; valid_to: TsNull; redacted_at: TsNull }
 export interface ContactStateTable { contact_id: string; tenant_id: string; tags: string[]; last_in_at: TsNull; last_out_at: TsNull; unanswered: boolean; channels: J; rev: number }
 
 // [2026-11-24 09:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-5 — 0104.
@@ -94,6 +96,7 @@ declare module '@bizcity/platform/db/types' {
     touch_event_versions: TouchEventVersionsTable;
     touch_ledger: TouchLedgerTable;
     messages: MessagesTable;
+    contact_facts: ContactFactsTable;
     contact_state: ContactStateTable;
     catalog_categories: CatalogCategoriesTable;
     catalog_items: CatalogItemsTable;

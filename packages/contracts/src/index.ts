@@ -13,6 +13,7 @@ export * from './cake/touch.js';
 export * from './cake/channel-command.js';
 export * from './cake/contact-contract.js';
 export * from './cake/actions.js';
+export * from './cake/facts.js'; // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006
 export * from './cake/orders.js'; // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010
 export * from './cake/partner.js';
 // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-410…419: đơn bán
@@ -32,3 +33,6 @@ export * from './catalog/entities.js';
 export * from './catalog/actions.js';
 export * from './catalog.js';
 export * from './cake/legacy-action-ids.js'; // [2026-11-29 10:48 PM Johnny Chu - Chu Hoàng Anh] PHASE-019 S019-3 B1 — tên action cũ ⇒ mới
+export * from './cake/find-facts.js';
+export * from './cake/search.js';
+export * from './cake/notes.js';

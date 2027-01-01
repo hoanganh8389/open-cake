@@ -88,6 +88,62 @@ describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', (
     expect(chans.find((x) => x.channel === 'zalo_personal')!.unread).toBe(2); // Anh Khoa 1 (sau tin ra) + Thảo Vy 1
   });
 
+  // [2027-01-01 10:36 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: lưu thông tin từ một tin qua HTTP; tin của hội thoại người khác bị chặn.
+  it('thông tin khách: lưu số từ tin nhắn, đọc lại được; tin không thuộc khách ⇒ bị chặn', async () => {
+    const { conversationList, messageList, contactFacts, contactFactSave, contactGet } = await C();
+    const convs = (await c.call(conversationList, { filter: 'all', limit: 50 })).data;
+    const vy = convs.find((v) => v.title === 'Lê Thảo Vy')!;
+    const khoa = convs.find((v) => v.title === 'Anh Khoa - sỉ HN')!;
+    const msg = (await c.call(messageList, { conversationId: vy.conversationId, limit: 50 })).data[0]!;
+    const facts = [{ kind: 'phone' as const, value: '0912 000 111', role: 'self' as const, remove: false }, { kind: 'address' as const, value: '12 Láng Hạ, Đống Đa', role: 'self' as const, remove: false }];
+    await expect(c.call(contactFactSave, { contactId: khoa.contactId, facts, conversationId: vy.conversationId, sourceMessageId: msg.messageId })).rejects.toBeTruthy();
+    const saved = (await c.call(contactFactSave, { contactId: vy.contactId, facts, conversationId: vy.conversationId, sourceMessageId: msg.messageId })).data;
+    expect(saved.conflicts).toEqual([]);
+    expect((await c.call(contactGet, { contactId: vy.contactId })).data.identities.some((i) => i.channel === 'phone' && i.externalId === '0912000111')).toBe(true);
+    const rows = (await c.call(contactFacts, { contactId: vy.contactId })).data;
+    expect(rows.map((r) => [r.key, r.value, r.sourceRef])).toEqual([['cake.contact.address', '12 Láng Hạ, Đống Đa', `message:${vy.conversationId}:${msg.messageId}`]]);
+  });
+
+  // [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304: tìm không dấu / theo số; chờ lâu nhất trước, đi hết bằng con trỏ; lọc trước khi cắt trang.
+  it('danh sách hội thoại: tìm không dấu và theo số, chờ lâu nhất trước, con trỏ khớp', async () => {
+    const { conversationList, contactList } = await C();
+    const list = async (input: Record<string, unknown>) => c.call(conversationList, { filter: 'all', limit: 50, ...input });
+    expect((await list({ q: 'le thao vy' })).data.map((v) => v.title)).toEqual(['Lê Thảo Vy']);
+    expect((await list({ q: '0912 000' })).data.map((v) => v.title)).toEqual(['Lê Thảo Vy']); // số lưu ở ca trên
+    expect((await list({ q: '+84912000111' })).data.map((v) => v.title)).toEqual(['Lê Thảo Vy']);
+    expect((await list({ q: '%' })).data).toEqual([]);
+    expect((await c.call(contactList, { q: 'thu huong', sort: 'last', page: 1, pageSize: 50 })).data.map((r) => r.contact.displayName)).toEqual(['Nguyễn Thu Hương']);
+    const all = (await list({ filter: 'unanswered' })).data;
+    const times = all.map((v) => v.waitingSince!);
+    expect(times).toEqual([...times].sort());
+    const paged: string[] = [];
+    for (let cursor: string | undefined, n = 0; n < 20; n++) {
+      const r = await list({ filter: 'unanswered', limit: 1, ...(cursor ? { cursor } : {}) });
+      paged.push(...r.data.map((v) => v.conversationId));
+      cursor = (r.meta as { nextCursor: string | null }).nextCursor ?? undefined;
+      if (!cursor) break;
+    }
+    expect(paged).toEqual(all.map((v) => v.conversationId));
+    const unread = (await list({ filter: 'unread' })).data;
+    expect((await list({ filter: 'unread', limit: 1 })).data).toHaveLength(Math.min(1, unread.length));
+    expect((await list({ conversationId: all[0]!.conversationId })).data).toHaveLength(1);
+  });
+
+  // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311: ghi chú lưu được, đọc lại được, không thành tin nhắn; nhắc người lạ bị chặn.
+  it('ghi chú nội bộ: không thành tin gửi khách, không đổi trạng thái chờ; nhắc người ngoài bị chặn', async () => {
+    const { conversationList, messageList, conversationNotes, conversationNoteAdd, contactTimeline } = await C();
+    const vy = (await c.call(conversationList, { filter: 'all', limit: 50 })).data.find((v) => v.title === 'Lê Thảo Vy')!;
+    const before = (await c.call(messageList, { conversationId: vy.conversationId, limit: 50 })).data.length;
+    await expect(c.call(conversationNoteAdd, { conversationId: vy.conversationId, body: 'x', mentionUserIds: ['999999'] })).rejects.toBeTruthy();
+    await c.call(conversationNoteAdd, { conversationId: vy.conversationId, body: 'Khách hay nhận hàng sau 17 giờ', mentionUserIds: [] });
+    const r = (await c.call(conversationNotes, { conversationId: vy.conversationId })).data;
+    expect(r.notes.map((n) => n.body)).toEqual(['Khách hay nhận hàng sau 17 giờ']);
+    expect((await c.call(messageList, { conversationId: vy.conversationId, limit: 50 })).data).toHaveLength(before);
+    expect((await c.call(conversationList, { filter: 'all', conversationId: vy.conversationId, limit: 1 })).data[0]!.waitingSince).toBe(vy.waitingSince);
+    const tl = (await c.call(contactTimeline, { contactId: vy.contactId, limit: 50 })).data;
+    expect(tl.filter((x) => x.kind === 'note').some((x) => x.summary.includes('17 giờ'))).toBe(false);
+  });
+
   // [2026-11-24 08:49 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — 4 lệnh ghi không cần Cell qua HTTP, đi qua sổ.
   it('gắn nhãn, giao việc, ghép (cần bằng chứng) và tách khách qua API', { timeout: 30_000 }, async () => {
     const { conversationList, conversationTag, conversationAssign, contactList, contactMerge, contactUnmerge, contactGet } = await C();

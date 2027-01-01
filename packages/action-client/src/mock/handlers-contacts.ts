@@ -5,6 +5,7 @@
 import { ApiError } from '../client.js';
 import { sliceCursor } from './handlers-inbox.js';
 import { byTimeDesc, iso, nextId, paged, type Store } from './store.js';
+import { matches } from './handlers-inbox.js';
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- input đã qua zod ở adapter
 const live = (s: Store, id: string) => {
@@ -23,7 +24,7 @@ export const contactHandlers: Record<string, (s: Store, input: Any) => unknown> 
     let xs = s.contacts.filter((c) => c.status === 'active').map((c) => row(s, c.contactId));
     if (i.tag) xs = xs.filter((r) => r.state.tags.includes(i.tag));
     if (i.gender) xs = xs.filter((r) => r.gender === i.gender);
-    if (i.q) { const q = String(i.q).toLowerCase(); xs = xs.filter((r) => r.contact.displayName.toLowerCase().includes(q) || (r.phone ?? '').includes(q)); }
+    if (i.q) xs = xs.filter((r) => matches(s, r.contact.displayName, r.contact.contactId, String(i.q))); // [2027-01-01 10:50 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-304
     if (i.birthday === 'month') { const mm = String(s.now().getMonth() + 1).padStart(2, '0'); xs = xs.filter((r) => r.birthday?.slice(5, 7) === mm); }
     xs.sort((a, b) => (i.sort === 'name' ? a.contact.displayName.localeCompare(b.contact.displayName, 'vi') : byTimeDesc(a.state.lastInAt, b.state.lastInAt)));
     const start = (i.page - 1) * i.pageSize;

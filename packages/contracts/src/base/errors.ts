@@ -36,6 +36,7 @@ export const CAKE_REASONS = {
   CAKE_IDENTITY_CONFLICT: { code: 'CONFLICT', message: 'Danh tính này đang thuộc một khách khác.', hint: 'Dùng Ghép nếu chắc là cùng một người.' },
   CAKE_MERGE_NO_PROOF: { code: 'VALIDATION_ERROR', message: 'Ghép hai khách cần bằng chứng (số điện thoại, email, mã số thuế hoặc người xác nhận).', hint: 'Không ghép chỉ vì trùng tên.' },
   // [2027-01-01 02:45 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-005: khai số / email / MST mà hệ thống không thấy trùng.
+  CAKE_PHONE_INVALID: { code: 'VALIDATION_ERROR', message: 'Số điện thoại không đúng dạng.', hint: 'Nhập số Việt Nam dạng 0xxxxxxxxx; số nước ngoài ghi vào ghi chú.' }, // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006
   CAKE_MERGE_PROOF_UNVERIFIED: { code: 'VALIDATION_ERROR', message: 'Hệ thống không thấy hai khách này trùng theo bằng chứng đã chọn.', hint: 'Chọn “Tôi xác nhận” nếu chắc là cùng một người.' },
   CAKE_MERGE_SELF: { code: 'VALIDATION_ERROR', message: 'Không ghép một khách với chính nó.', hint: 'Chọn khách khác.' },
   // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: ai được ghi lên trục contact_id.

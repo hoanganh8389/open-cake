@@ -3,7 +3,7 @@
 // [2026-11-24 03:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-2: kho trong bộ nhớ của bộ giả lập, nạp từ bộ mẫu "Shop Hoa Mai" (GIẢ LẬP).
 //   Thêm một khách "Hương Nguyễn" đến từ Facebook cá nhân để màn Contact 360 diễn được ca vàng G5 (gợi ý cùng người ⇒ Ghép có bằng chứng).
 import type { z } from 'zod';
-import type { ContactLink, RecordRow, ContactSchema, ContactStateSchema, ConversationSchema, IdentitySchema, MessageSchema, TimelineItemSchema, ChannelAccountSchema } from '@open-cake/contracts';
+import type { ContactLink, FactRow, RecordRow, ContactSchema, ContactStateSchema, ConversationSchema, IdentitySchema, MessageSchema, TimelineItemSchema, ChannelAccountSchema } from '@open-cake/contracts';
 import * as demo from '@open-cake/contracts/demo';
 import { seedCatalog, type CatalogStore } from './handlers-catalog.js';
 
@@ -24,6 +24,9 @@ export type Store = {
   messages: Record<string, In<typeof MessageSchema>[]>;
   timeline: Record<string, In<typeof TimelineItemSchema>[]>;
   merges: Record<string, { into: string; until: string; moved: { identities: string[]; conversations: string[] } }>;
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thuộc tính của khách.
+  notes?: Record<string, import('@open-cake/contracts').Note[]>; // [2027-01-01 11:01 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-311
+  facts?: FactRow[];
   records: RecordRow[];
   catalog: CatalogStore;
   seq: number;
