@@ -21,6 +21,9 @@ export type MessageRow = { messageId: string; touchId: number; conversationId: s
   quote?: { externalMessageId: string; senderExternalId: string | null; text: string | null } | null; mentions?: { externalId: string; pos: number; len: number }[]; revokedAt?: string | null };
 export type StateRow = { contactId: string; tags: string[]; lastInAt: string | null; lastOutAt: string | null; unanswered: boolean; channels: Record<string, number>; rev: number };
 
+/** [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: một dòng contact_facts. */
+export type FactRecord = { factId: number; contactId: string; key: string; value: unknown; confidence: Confidence; source: string; sourceRef: string | null; eventId: string; validFrom: string; validTo: string | null };
+
 /** Cổng kho. Hàm ghi chỉ THÊM, trừ các chỗ được luật cho phép sửa (đóng identity bằng validTo, cập nhật dẫn xuất, trạng thái giao tin). */
 export interface CareRepo {
   tx<T>(fn: () => Promise<T>): Promise<T>;
@@ -63,6 +66,12 @@ export interface CareRepo {
   findMessage(conversationId: string, externalMessageId: string): Promise<MessageRow | undefined>;
   /** [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — delivery.updated: đổi trạng thái giao + gắn mã tin thật của kênh (thay khoá lệnh). */
   setDelivery(messageId: string, delivery: string, externalMessageId?: string): Promise<void>;
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thuộc tính có hiệu lực + ảnh chụp entity_meta (value null ⇒ bỏ ảnh chụp); xác nhận danh tính tại chỗ.
+  factsOf(contactIds: readonly string[]): Promise<FactRecord[]>;
+  insertFact(f: Omit<FactRecord, 'factId' | 'validTo'>): Promise<void>;
+  closeFact(factId: number, at: string): Promise<void>;
+  setMeta(contactId: string, key: string, value: unknown): Promise<void>;
+  proveIdentity(identityId: string, proof: Proof): Promise<void>;
   // dẫn xuất
   getState(contactId: string): Promise<StateRow | undefined>;
   putState(s: StateRow): Promise<void>;

@@ -61,6 +61,10 @@ export const CAKE_META_KEYS: MetaKeySpec[] = [
   { store: 'entity_meta', key: 'cake.contact.real_name', entityType: 'contact', field: { key: 'real_name', label: 'Tên thật', type: 'string', required: false, pii: true, max: 200 }, indexed: false, ownerApp: 'cake' },
   { store: 'entity_meta', key: 'cake.contact.source', entityType: 'contact', field: { key: 'source', label: 'Biết shop qua', type: 'string', required: false, pii: false, max: 100 }, indexed: false, ownerApp: 'cake' },
   { store: 'entity_meta', key: 'cake.contact.size', entityType: 'contact', field: { key: 'size', label: 'Size hay mặc', type: 'string', required: false, pii: false, max: 20 }, indexed: false, ownerApp: 'cake' },
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: địa chỉ, nhu cầu, người nhận hộ — care-kernel ghi cùng contact_facts.
+  { store: 'entity_meta', key: 'cake.contact.address', entityType: 'contact', field: { key: 'address', label: 'Địa chỉ', type: 'text', required: false, pii: true, max: 500 }, indexed: false, ownerApp: 'cake' },
+  { store: 'entity_meta', key: 'cake.contact.need', entityType: 'contact', field: { key: 'need', label: 'Nhu cầu', type: 'text', required: false, pii: false, max: 500 }, indexed: false, ownerApp: 'cake' },
+  { store: 'entity_meta', key: 'cake.contact.recipient', entityType: 'contact', field: { key: 'recipient', label: 'Người nhận hộ', type: 'json', required: false, pii: true }, indexed: false, ownerApp: 'cake' },
   // [2026-11-24 05:44 PM Johnny Chu - Chu Hoàng Anh] PHASE-017 S017-8 — cột riêng của Cake trên hàng (SPINE R-SPINE-5/10): không nằm trong bảng hàng theo chuẩn Kế Toán.
   { store: 'entity_meta', key: 'cake.item.display_name', entityType: 'item', field: { key: 'display_name', label: 'Tên khi chat', type: 'string', required: false, pii: false, max: 200 }, indexed: false, ownerApp: 'cake' },
   { store: 'entity_meta', key: 'cake.item.sellable', entityType: 'item', field: { key: 'sellable', label: 'Bán trong CRM', type: 'bool', required: false, pii: false }, indexed: true, ownerApp: 'cake' },

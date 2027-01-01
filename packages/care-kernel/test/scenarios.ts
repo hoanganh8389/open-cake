@@ -6,7 +6,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { KernelError, recordRefTouch, requestSend, assignConversation, computeState, effectiveRows, mergeContacts, sameState, submitTouchIn, tagContact, unmergeContact, type AccountRow, type KernelDeps, type LedgerRow } from '../src/index.js';
+import type { FactInput } from '@open-cake/contracts';
+import { KernelError, confirmIdentity, recordFacts, recordRefTouch, requestSend, assignConversation, computeState, effectiveRows, mergeContacts, sameState, submitTouchIn, tagContact, unmergeContact, type AccountRow, type KernelDeps, type LedgerRow } from '../src/index.js';
 
 export interface Probe {
   ledger(): Promise<LedgerRow[]>;
@@ -357,6 +358,66 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
       expect(await deps.repo.findMessage(conv.conversationId, ext)).toMatchObject({ text: '', quote: null, mentions: [], revokedAt: expect.stringMatching(/^2026-11-26T08:05/) });
       expect((await probe.ledger()).length).toBe(before.length);
       expect((await probe.ledger()).filter((x) => x.isReversal)).toHaveLength(0);
+    });
+  });
+}
+
+// [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thông tin khách — chạy trên cả MemoryRepo và PgCareRepo.
+export function defineFactsSuite(name: string, make: () => Promise<Harness>) {
+  describe(`${name}: thông tin khách (S020-006)`, () => {
+    let h: Harness;
+    let a: string, b: string;
+    const save = (contactId: string, facts: Partial<FactInput>[], actor = 'user:1') =>
+      recordFacts(h.deps, { contactId, facts: facts.map((f) => ({ role: 'self', remove: false, ...f })) as FactInput[], sourceRef: 'message:V:M', actor });
+    const live = async (id: string) => (await h.deps.repo.factsOf([id])).filter((f) => f.validTo === null);
+    beforeEach(async () => {
+      h = await make();
+      a = (await submitTouchIn(h.deps, fx('touch.page-message.json'))).contactId!;
+      b = h.deps.newId('contact');
+      await h.deps.repo.insertContact({ contactId: b, kind: 'person', displayName: 'Khách Ví Dụ', status: 'active', mergedInto: null, createdAt: h.deps.now() });
+    });
+    it('số của khách ⇒ danh tính "khách khai"; địa chỉ ⇒ thuộc tính giữ tin nguồn; sổ và sự việc không chứa giá trị', async () => {
+      expect(await save(a, [{ kind: 'phone', value: '+84 900 000 001' }, { kind: 'address', value: '12 đường Ví Dụ' }])).toMatchObject({ saved: expect.arrayContaining(['phone', 'cake.contact.address']), conflicts: [] });
+      expect(await h.deps.repo.findIdentity('phone', 'global', '0900000001')).toMatchObject({ contactId: a, confidence: 'asserted' });
+      expect(await live(a)).toMatchObject([{ key: 'cake.contact.address', value: '12 đường Ví Dụ', sourceRef: 'message:V:M' }]);
+      const rows = JSON.stringify(await h.probe.ledger());
+      expect(rows).not.toContain('0900000001');
+      expect(rows).not.toContain('Ví Dụ');
+    });
+    it('sửa ⇒ đóng dòng cũ, thêm dòng mới (đọc lại được lịch sử); lưu y hệt ⇒ không thêm; bỏ được', async () => {
+      await save(a, [{ kind: 'size', value: 'M' }]);
+      await save(a, [{ kind: 'size', value: 'L' }]);
+      expect(await save(a, [{ kind: 'size', value: 'L' }])).toMatchObject({ saved: [] });
+      expect((await h.deps.repo.factsOf([a])).map((f) => [f.value, f.validTo === null])).toEqual([['M', false], ['L', true]]);
+      await save(a, [{ kind: 'size', value: 'L', remove: true }]);
+      expect(await live(a)).toEqual([]);
+    });
+    it('số người nhận hộ là thuộc tính, không thành danh tính của khách', async () => {
+      await save(a, [{ kind: 'phone', value: '0900000002', role: 'recipient' }, { kind: 'address', value: '3 phố Mẫu', role: 'recipient' }]);
+      expect(await h.deps.repo.findIdentity('phone', 'global', '0900000002')).toBeUndefined();
+      expect(await live(a)).toMatchObject([{ key: 'cake.contact.recipient', value: { phone: '0900000002', address: '3 phố Mẫu' } }]);
+    });
+    it('số đã của khách khác ⇒ không ghi, không ghép; trả sự việc identity.conflict dùng được để ghép theo số', async () => {
+      await save(a, [{ kind: 'phone', value: '0900000003' }]);
+      const r = await save(b, [{ kind: 'phone', value: '0900 000 003' }]);
+      expect(r.saved).toEqual([]);
+      expect(r.conflicts).toMatchObject([{ kind: 'phone', contactId: a }]);
+      expect(await h.deps.repo.findIdentity('phone', 'global', '0900000003')).toMatchObject({ contactId: a });
+      expect((await h.deps.repo.getContact(b))!.status).toBe('active');
+      expect((await save(b, [{ kind: 'phone', value: '0900000003' }])).conflicts[0]!.eventId).toBe(r.conflicts[0]!.eventId);
+      await mergeContacts(h.deps, { from: b, into: a, proof: { kind: 'phone', eventId: r.conflicts[0]!.eventId }, actor: 'user:1' });
+      expect((await h.deps.repo.getContact(b))!.mergedInto).toBe(a);
+    });
+    it('xác nhận: chỉ người; khách khai ⇒ đã xác minh; số đã xác minh không bỏ được bằng "bỏ"', async () => {
+      await save(a, [{ kind: 'phone', value: '0900000004' }]);
+      await expect(confirmIdentity(h.deps, { contactId: a, channel: 'phone', externalId: '0900000004', actor: 'auto:x@1' })).rejects.toThrow(KernelError);
+      await confirmIdentity(h.deps, { contactId: a, channel: 'phone', externalId: '0900000004', actor: 'user:9' });
+      expect(await h.deps.repo.findIdentity('phone', 'global', '0900000004')).toMatchObject({ confidence: 'proven', proof: { kind: 'human', userId: '9' } });
+      await save(a, [{ kind: 'phone', value: '0900000004', remove: true }]);
+      expect(await h.deps.repo.findIdentity('phone', 'global', '0900000004')).toBeDefined();
+    });
+    it('số sai dạng ⇒ CAKE_PHONE_INVALID, không đổi gì', async () => {
+      await expect(save(a, [{ kind: 'phone', value: '12345' }])).rejects.toMatchObject({ reason: 'CAKE_PHONE_INVALID' });
     });
   });
 }

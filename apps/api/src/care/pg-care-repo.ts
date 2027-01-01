@@ -5,8 +5,8 @@
 //   kiểm lại. Mọi câu kèm tenant_id (và RLS khi chạy bằng vai ứng dụng). tx(): đang trong giao dịch ⇒ dùng luôn; chưa ⇒ mở một giao dịch.
 import { sql, type Kysely, type Transaction } from 'kysely';
 import type { Database } from '@bizcity/platform/db/types';
-import type { AccountRow, CareRepo, ContactRow, ConversationRow, EventRow, IdentityRow, LedgerRow, MessageRow, StateRow } from '@open-cake/care-kernel';
-import type { Channel } from '@open-cake/contracts';
+import type { AccountRow, CareRepo, ContactRow, ConversationRow, EventRow, FactRecord, IdentityRow, LedgerRow, MessageRow, StateRow } from '@open-cake/care-kernel';
+import type { Channel, Proof } from '@open-cake/contracts';
 import '../db-types.js';
 
 type Conn = Kysely<Database> | Transaction<Database>;
@@ -148,6 +148,26 @@ export class PgCareRepo implements CareRepo {
     const r = await this.t(this.c.selectFrom('messages').selectAll()).where('conversation_id', '=', conv).where('external_message_id', '=', ext).executeTakeFirst();
     return r ? toMessage(r) : undefined;
   }
+
+  // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: thuộc tính có hiệu lực, ảnh chụp entity_meta, xác nhận danh tính.
+  async factsOf(ids: readonly string[]) {
+    if (!ids.length) return [];
+    const rows = await this.t(this.c.selectFrom('contact_facts').selectAll()).where('contact_id', 'in', ids as string[]).orderBy('valid_from').orderBy('fact_id').execute();
+    return rows.map((r): FactRecord => ({ factId: Number(r.fact_id), contactId: r.contact_id, key: r.key, value: r.value, confidence: r.confidence as FactRecord['confidence'], source: r.source, sourceRef: r.source_ref, eventId: r.event_id, validFrom: iso(r.valid_from), validTo: isoN(r.valid_to) }));
+  }
+  async insertFact(f: Omit<FactRecord, 'factId' | 'validTo'>) {
+    await this.c.insertInto('contact_facts').values({ tenant_id: this.tenantId, contact_id: f.contactId, key: f.key, value: js(f.value), confidence: f.confidence, source: f.source, source_ref: f.sourceRef, event_id: f.eventId, valid_from: f.validFrom, valid_to: null, redacted_at: null }).execute();
+  }
+  async closeFact(id: number, at: string) { await this.t(this.c.updateTable('contact_facts').set({ valid_to: at })).where('fact_id', '=', String(id)).execute(); }
+  async setMeta(contactId: string, key: string, value: unknown) {
+    if (value === null) {
+      await this.t(this.c.deleteFrom('entity_meta')).where('entity_type', '=', 'contact').where('entity_id', '=', contactId).where('key', '=', key).execute();
+      return;
+    }
+    await this.c.insertInto('entity_meta').values({ tenant_id: this.tenantId, entity_type: 'contact', entity_id: contactId, key, value: js(value), updated_at: new Date(), updated_by: null })
+      .onConflict((o) => o.columns(['tenant_id', 'entity_type', 'entity_id', 'key']).doUpdateSet({ value: js(value), updated_at: new Date() })).execute();
+  }
+  async proveIdentity(id: string, proof: Proof) { await this.t(this.c.updateTable('contact_identities').set({ confidence: 'proven', proof: js(proof) })).where('identity_id', '=', id).execute(); }
 
   // dẫn xuất
   async getState(id: string) { const r = await this.t(this.c.selectFrom('contact_state').selectAll()).where('contact_id', '=', id).executeTakeFirst(); return r ? toState(r) : undefined; }

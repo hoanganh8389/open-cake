@@ -7,6 +7,7 @@ import { specToAction } from './actions.js';
 import type { Handler } from './runtime.js';
 import { catalogHandlers } from './catalog.js';
 import { careCommandHandlers } from './care/commands.js';
+import { factHandlers } from './care/facts.js'; // [2027-01-01 10:22 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006
 import { memberHandlers } from './care/members.js';
 import { inboxHandlers } from './care/inbox.js';
 import { recordHandlers } from './records.js';
@@ -21,7 +22,7 @@ import { channelLinkHandlers } from './care/channel-link.js';
 import { fileHandlers } from './storage/routes.js';
 
 const HANDLERS: Record<string, Handler> = {
-  ...catalogHandlers, ...inboxHandlers, ...careCommandHandlers, ...memberHandlers, ...staffHandlers, ...apiKeyHandlers, ...recordHandlers,
+  ...catalogHandlers, ...inboxHandlers, ...careCommandHandlers, ...factHandlers, ...memberHandlers, ...staffHandlers, ...apiKeyHandlers, ...recordHandlers,
   ...orderHandlers, ...linkHandlers, ...partnerHandlers, ...sendHandlers, ...channelOpHandlers, ...channelLinkHandlers, ...fileHandlers,
 };
 

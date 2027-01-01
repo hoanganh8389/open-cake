@@ -87,6 +87,22 @@ describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', (
     expect(chans.find((x) => x.channel === 'zalo_personal')!.unread).toBe(2); // Anh Khoa 1 (sau tin ra) + Thảo Vy 1
   });
 
+  // [2027-01-01 10:36 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-006: lưu thông tin từ một tin qua HTTP; tin của hội thoại người khác bị chặn.
+  it('thông tin khách: lưu số từ tin nhắn, đọc lại được; tin không thuộc khách ⇒ bị chặn', async () => {
+    const { conversationList, messageList, contactFacts, contactFactSave, contactGet } = await C();
+    const convs = (await c.call(conversationList, { filter: 'all', limit: 50 })).data;
+    const vy = convs.find((v) => v.title === 'Lê Thảo Vy')!;
+    const khoa = convs.find((v) => v.title === 'Anh Khoa - sỉ HN')!;
+    const msg = (await c.call(messageList, { conversationId: vy.conversationId, limit: 50 })).data[0]!;
+    const facts = [{ kind: 'phone' as const, value: '0912 000 111', role: 'self' as const, remove: false }, { kind: 'address' as const, value: '12 Láng Hạ, Đống Đa', role: 'self' as const, remove: false }];
+    await expect(c.call(contactFactSave, { contactId: khoa.contactId, facts, conversationId: vy.conversationId, sourceMessageId: msg.messageId })).rejects.toBeTruthy();
+    const saved = (await c.call(contactFactSave, { contactId: vy.contactId, facts, conversationId: vy.conversationId, sourceMessageId: msg.messageId })).data;
+    expect(saved.conflicts).toEqual([]);
+    expect((await c.call(contactGet, { contactId: vy.contactId })).data.identities.some((i) => i.channel === 'phone' && i.externalId === '0912000111')).toBe(true);
+    const rows = (await c.call(contactFacts, { contactId: vy.contactId })).data;
+    expect(rows.map((r) => [r.key, r.value, r.sourceRef])).toEqual([['cake.contact.address', '12 Láng Hạ, Đống Đa', `message:${vy.conversationId}:${msg.messageId}`]]);
+  });
+
   // [2026-11-24 08:49 PM Johnny Chu - Chu Hoàng Anh] PHASE-007 — 4 lệnh ghi không cần Cell qua HTTP, đi qua sổ.
   it('gắn nhãn, giao việc, ghép (cần bằng chứng) và tách khách qua API', { timeout: 30_000 }, async () => {
     const { conversationList, conversationTag, conversationAssign, contactList, contactMerge, contactUnmerge, contactGet } = await C();
