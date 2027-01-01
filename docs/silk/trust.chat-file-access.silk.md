@@ -6,7 +6,7 @@ id: trust.chat-file-access
 title: Tệp trong hội thoại chỉ mở được bởi người xem được hội thoại đó
 intent: Ảnh và tệp khách gửi được giữ lại an toàn và chỉ người có quyền xem hội thoại chứa nó mới mở được.
 keywords: [SI-02, tệp đính kèm, ảnh chat, quyền xem tệp, phạm vi hội thoại, đường dẫn ký, tải tệp từ kênh, attachment, S020-203, S020-204]
-version: 0.1.0
+version: 0.1.1
 language: vi
 repo: hoanganh8389/open-cake
 commit: 9bdd6d36861cc6c12b34749ebd3dd3d013d52420
@@ -38,7 +38,7 @@ Ngoài phạm vi: gửi tệp ra kênh và kết quả từng phần khi gửi.
 |---|---|---|---|
 | R01 | Ai xem được hội thoại chứa tệp thì mở được tệp; ngoài phạm vi thì báo không có tệp này, không báo thiếu quyền | invariant | `apps/api/src/care/file-access.ts#assertFileVisible` |
 | R02 | Tệp vừa tải lên chưa gắn tin nào thì chỉ người tải lên (hoặc người có quyền xem mọi hội thoại) mở được | policy | `apps/api/src/care/file-access.ts#assertFileVisible` |
-| R03 | Đường dẫn nguồn của kênh không ra khỏi máy chủ; màn chỉ nhận mã tệp và trạng thái đang tải, hỏng hay xong | invariant | `apps/api/src/care/attachment-fetch.ts#patch` · `apps/api/test/attachment-fetch.http.test.ts#atts` |
+| R03 | Đường dẫn nguồn của kênh không ra khỏi máy chủ; màn chỉ nhận mã tệp và trạng thái đang tải, hỏng hay xong | invariant | `apps/api/src/care/inbox.ts#safeAttachments` · `apps/api/test/attachment-fetch.http.test.ts#atts` |
 | R04 | Tải tệp do kênh đưa chỉ qua https, không tới địa chỉ nội bộ, kiểm lại sau mỗi chuyển hướng, có giới hạn cỡ và thời gian; ngoại lệ duy nhất là đúng nguồn của máy kết nối mà đơn vị đã nối | invariant | `apps/api/src/storage/remote-fetch.ts#fetchRemoteFile` · `apps/api/src/storage/remote-fetch.ts#isInternalAddress` |
 | R05 | Loại tệp xác định theo nội dung, không theo tên; tệp chạy được bị chặn cả khi khách gửi | invariant | `apps/api/src/storage/inbound-sniff.ts#sniffInbound` |
 | R06 | Tải hỏng thì thử lại có giới hạn; hết lượt thì nói rõ là hỏng và cho tải lại, không im lặng mất tệp | policy | `apps/api/src/care/attachment-fetch.ts#FETCH_MAX_ATTEMPTS` · `apps/api/src/care/file-access.ts#fileAccessHandlers` |
@@ -65,4 +65,5 @@ Chưa có test riêng: R02 với người không phải người tải lên; R04
 
 ## Lịch sử
 
+- 0.1.1 (2027-01-01): R03 dẫn đúng hàm che đường dẫn nguồn. Luật không đổi. <!-- [2027-01-01 07:21 PM Johnny Chu - Chu Hoàng Anh] OSFL-F — sửa theo lượt soát độc lập -->
 - 0.1.0 (2027-01-01): hồi cứu từ PR #75.
