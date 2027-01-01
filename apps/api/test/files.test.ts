@@ -45,7 +45,11 @@ describe.skipIf(!url)('lưu / đọc tệp qua bảng files (Postgres thật, b�
   let F: typeof import('../src/storage/files.js');
   let S: typeof import('../src/storage/index.js');
   let sql: (q: string, p?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
-  const tx = async <T>(fn: (t: import('@bizcity/platform/db/client').Db) => Promise<T>) => (await import('@bizcity/platform/db/client')).db.transaction().execute(fn);
+  // [2027-01-01 11:02 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: gọi thẳng tầng lưu tệp ngoài yêu cầu ⇒ phải gắn đơn vị (RLS đóng).
+  const tx = async <T>(fn: (t: import('@bizcity/platform/db/client').Db) => Promise<T>) => {
+    const { db } = await import('@bizcity/platform/db/client');
+    return (await import('../src/with-tenant.js')).withTenant(tenantId, () => db.transaction().execute(fn));
+  };
   const err = async (p: Promise<unknown>) => p.then(() => null, (e: { code?: string; extra?: { reason?: string }; details?: { reason?: string } }) => e.code ?? 'loi');
 
   beforeAll(async () => {

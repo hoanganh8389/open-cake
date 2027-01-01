@@ -72,7 +72,8 @@ describe.skipIf(!url)('đường tệp: tải lên / tải về / đường dẫ
     const f = (await up(Buffer.from('%PDF-1.7 bang gia si'), 'Bảng giá sỉ.pdf')).json().data;
     const { db } = await import('@bizcity/platform/db/client');
     const { fileLink } = await import('../src/storage/routes.js');
-    const link = await db.transaction().execute((tx) => fileLink(tx, tenantId, f.fileId));
+    const { withTenant } = await import('../src/with-tenant.js'); // [2027-01-01 11:02 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: ngoài yêu cầu phải gắn đơn vị (RLS đóng)
+    const link = await withTenant(tenantId, () => db.transaction().execute((tx) => fileLink(tx, tenantId, f.fileId)));
     expect(link.url).toMatch(/^https:\/\/abc\.opencake\.net\/files\/v1\/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
     expect(link.file).toMatchObject({ name: 'Bảng giá sỉ.pdf', contentType: 'application/pdf', kind: 'file' });
     const p = new URL(link.url).pathname;
