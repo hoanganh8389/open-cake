@@ -13,5 +13,6 @@ import { CHANNEL_CONNECT_ACTIONS, CHANNEL_LINK_ACTIONS } from './cake/channel-li
 import { FILE_ACTIONS } from './cake/files.js'; // [2026-11-27 11:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-018 S018-4
 import { ORDER_ACTIONS } from './cake/orders.js'; // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 — luồng đơn xuyên app // [2026-11-24 11:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-3
 
-export const ALL_ACTIONS = [...FILE_ACTIONS, ...CAKE_ACTIONS, ...STAFF_ACTIONS, ...API_KEY_ACTIONS, ...ORDER_ACTIONS, ...PARTNER_ACTIONS, ...CHANNEL_OP_ACTIONS, ...CHANNEL_LINK_ACTIONS, ...CHANNEL_CONNECT_ACTIONS, ...FLEX_ACTIONS, ...CATALOG_ACTIONS] as const;
+import { SALES_ACTIONS } from './cake/sales-actions.js'; // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020
+export const ALL_ACTIONS = [...SALES_ACTIONS, ...FILE_ACTIONS, ...CAKE_ACTIONS, ...STAFF_ACTIONS, ...API_KEY_ACTIONS, ...ORDER_ACTIONS, ...PARTNER_ACTIONS, ...CHANNEL_OP_ACTIONS, ...CHANNEL_LINK_ACTIONS, ...CHANNEL_CONNECT_ACTIONS, ...FLEX_ACTIONS, ...CATALOG_ACTIONS] as const;
 export const appCatalog = createActionCatalog(ALL_ACTIONS);

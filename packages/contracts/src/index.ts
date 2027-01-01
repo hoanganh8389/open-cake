@@ -15,6 +15,12 @@ export * from './cake/contact-contract.js';
 export * from './cake/actions.js';
 export * from './cake/orders.js'; // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010
 export * from './cake/partner.js';
+// [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-410…419: đơn bán
+export * from './cake/order-state.js';
+export * from './cake/sales-lines.js';
+export * from './cake/sales-rules.js';
+export * from './cake/sales.js';
+export * from './cake/sales-actions.js';
 export * from './cake/channel-ops.js';
 export * from './cake/channel-link.js'; // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 // [2026-11-26 08:43 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3 // [2026-11-26 12:05 PM Johnny Chu - Chu Hoàng Anh] PHASE-010 S010-2/3
 export * from './cake/staff.js'; // [2026-11-24 11:39 PM Johnny Chu - Chu Hoàng Anh] PHASE-004 S004-7 — nhân viên + vai & quyền

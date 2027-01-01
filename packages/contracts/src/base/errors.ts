@@ -57,6 +57,17 @@ export const CAKE_REASONS = {
   CAKE_ITEM_NO_PRICE: { code: 'VALIDATION_ERROR', message: 'Mặt hàng chưa có giá bán của công ty.', hint: 'Đặt giá ở Hàng hoá (hoặc ở Kế Toán) rồi thêm lại.' },
   CAKE_KETOAN_REQUIRED: { code: 'CONFLICT', message: 'Tạo khách công nợ cần nối Kế Toán trước.', hint: 'Đổi Nguồn danh mục sang "Lấy từ Open Kế Toán".' },
   CAKE_PARTNER_FAILED: { code: 'CONFLICT', message: 'Kế Toán chưa nhận được khách công nợ.', hint: 'Kiểm tra kết nối Kế Toán (địa chỉ, khoá có quyền ghi danh mục) rồi bấm Tạo lại — gửi lại không tạo trùng.' },
+  // [2027-01-01 10:28 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-413…418: đơn bán của CRM.
+  CAKE_ORDER_STALE: { code: 'CONFLICT', message: 'Đơn vừa được người khác sửa.', hint: 'Mở lại đơn để xem bản mới rồi làm tiếp.' },
+  CAKE_ORDER_TRANSITION: { code: 'CONFLICT', message: 'Đơn đang ở bước này thì không làm được việc đó.', hint: 'Xem lại trạng thái đơn.' },
+  CAKE_ORDER_INCOMPLETE: { code: 'VALIDATION_ERROR', message: 'Chưa chốt được: đơn còn thiếu thông tin giao hàng.', hint: 'Điền người nhận, số điện thoại, địa chỉ giao rồi bấm lại.' },
+  CAKE_ORDER_DRAFT_EXISTS: { code: 'CONFLICT', message: 'Hội thoại này đang có một đơn nháp.', hint: 'Mở đơn nháp đó để sửa, hoặc huỷ nó trước.' },
+  CAKE_ORDER_OVERPAID: { code: 'VALIDATION_ERROR', message: 'Số thu lớn hơn số còn thiếu.', hint: 'Sửa số tiền.' },
+  CAKE_ORDER_HAS_MONEY: { code: 'CONFLICT', message: 'Đơn đã thu tiền: cần chọn hoàn tiền hay giữ làm số dư của khách.', hint: 'Chọn cách hoàn tiền rồi bấm lại.' },
+  CAKE_RETURN_TOO_MANY: { code: 'VALIDATION_ERROR', message: 'Số trả lớn hơn số còn trả được.', hint: 'Sửa số lượng trả.' },
+  CAKE_REFUND_TOO_MUCH: { code: 'VALIDATION_ERROR', message: 'Tiền hoàn lớn hơn số khách đã trả.', hint: 'Sửa số tiền hoàn.' },
+  CAKE_QUOTE_STATE: { code: 'CONFLICT', message: 'Báo giá này không còn làm được việc đó (đã thành đơn hoặc hết hạn).', hint: 'Lập báo giá mới.' },
+  CAKE_REASON_REQUIRED: { code: 'VALIDATION_ERROR', message: 'Cần ghi lý do.', hint: 'Điền lý do rồi bấm lại.' },
   CAKE_RECORD_TYPE_UNKNOWN: { code: 'VALIDATION_ERROR', message: 'Loại bản ghi chưa đăng ký.', hint: 'Thêm record_type vào registry trước khi ghi.' },
 } as const satisfies Record<string, { code: ErrorCode; message: string; hint: string }>;
 
