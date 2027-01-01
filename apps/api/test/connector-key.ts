@@ -6,6 +6,8 @@ export async function linkConnector(connectorUrl: string, slug = 'hoa-mai'): Pro
   const { issueConnectorKey } = await import('../src/care/channel-link.js');
   const { rows: [t] } = await sql<{ id: string }>`SELECT id::text AS id FROM tenants WHERE code = ${slug}`.execute(db);
   const k = issueConnectorKey(t!.id);
-  await db.insertInto('channel_links').values({ tenant_id: t!.id, mode: 'self', connector_url: connectorUrl, updated_by: 'test', updated_at: new Date(), ...k.row } as never).execute();
+  // [2027-01-01 11:15 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: ghi trong đơn vị (RLS đóng).
+  const { withTenant } = await import('../src/with-tenant.js');
+  await withTenant(t!.id, () => db.insertInto('channel_links').values({ tenant_id: t!.id, mode: 'self', connector_url: connectorUrl, updated_by: 'test', updated_at: new Date(), ...k.row } as never).execute());
   return k.issued;
 }

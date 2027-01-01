@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import type { ActionClient } from '@open-cake/action-client';
 import { freshDb } from './fresh-db.js';
+import { sql } from 'kysely';
 import { linkConnector } from './connector-key.js';
 import { clientFor, devToken } from './http-client.js';
 
@@ -108,8 +109,13 @@ describe.skipIf(!url)('cổng nhận + hộp thư / danh bạ trên Postgres', (
     expect((await c.call(contactList, { sort: 'name', page: 1, pageSize: 50 })).meta?.total).toBe(before);
     const m = await c.call(contactMerge, { contactId: khoa.contactId, intoContactId: huong.contactId, proof: { kind: 'human', userId: '999' } });
     const { db } = await import('@bizcity/platform/db/client');
-    const row = await db.selectFrom('touch_ledger').select(['dims', 'event_id']).where('kind', '=', 'merge').orderBy('touch_id', 'desc').executeTakeFirstOrThrow();
-    const ev = await db.selectFrom('touch_events').select(['source', 'actor', 'payload']).where('event_id', '=', row.event_id).executeTakeFirstOrThrow();
+    // [2027-01-01 11:15 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-105: đọc thẳng sổ trong đơn vị (RLS đóng).
+    const { withTenant } = await import('../src/with-tenant.js');
+    const tid = (await db.selectFrom('tenants' as never).select(sql<string>`id::text`.as('id')).where(sql`code`, '=', 'hoa-mai').executeTakeFirstOrThrow() as { id: string }).id;
+    const { row, ev } = await withTenant(tid, async () => {
+      const row = await db.selectFrom('touch_ledger').select(['dims', 'event_id']).where('kind', '=', 'merge').orderBy('touch_id', 'desc').executeTakeFirstOrThrow();
+      return { row, ev: await db.selectFrom('touch_events').select(['source', 'actor', 'payload']).where('event_id', '=', row.event_id).executeTakeFirstOrThrow() };
+    });
     expect([row.dims, ev.source, ev.actor]).toMatchObject([{ by: `user:${me}` }, `user:${me}`, `user:${me}`]);
     expect(ev.payload).toMatchObject({ proof: { kind: 'human', userId: me } });
     expect(m.data.intoContactId).toBe(huong.contactId);

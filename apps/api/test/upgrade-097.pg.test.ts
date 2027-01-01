@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
-// [2027-01-01 11:20 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-106: diễn tập nâng cấp bản cài 0.9.7 (migration lõi ≤ 0027 + cake ≤ 0110, đã có dữ liệu) lên bản hiện tại, và lùi hàm RLS.
+// [2027-01-01 11:15 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-106: diễn tập nâng cấp bản cài 0.9.7 (migration lõi ≤ 0027 + cake ≤ 0110, đã có dữ liệu) lên bản hiện tại, và lùi hàm RLS.
 //   Migration lõi đến 0027 trong bản 0.9.18 giống bản 0.9.7 từng tệp. Sao lưu / khôi phục có ca riêng (restore.pg.test.ts). Không có TEST_DATABASE_URL ⇒ bỏ qua.
 import { createHmac } from 'node:crypto';
 import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
