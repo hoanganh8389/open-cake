@@ -9,7 +9,7 @@
 
 | Mã | Việc | Repo | Chi tiết | Trạng thái |
 |---|---|---|---|---|
-| S020-301 | Mockup HTML năm vùng: 4 tab danh sách, khung chat, thẻ gợi ý lưu, hồ sơ 360, 6 sheet, đơn ở mọi mốc, Cuối ngày, Kết nối Kế toán, 6 trạng thái, điện thoại | open-cake | [L3](30-LANE-3-CHAM-SOC-KHACH.md) | ☐ |
+| S020-301 | Mockup HTML năm vùng: 4 tab danh sách, khung chat, thẻ gợi ý lưu, hồ sơ 360, 6 sheet, đơn ở mọi mốc, Cuối ngày, Kết nối Kế toán, 6 trạng thái, điện thoại | open-cake | [L3](30-LANE-3-CHAM-SOC-KHACH.md) | ✔ chủ duyệt 2027-01-01 |
 | S020-302 | Quan sát 3–5 người trực chat, đếm lại T1–T20 | open-cake | [L3](30-LANE-3-CHAM-SOC-KHACH.md) | ☐ |
 
 ## Đ1 — Sửa chỗ ghi sai, gỡ Open POS
