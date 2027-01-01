@@ -141,6 +141,12 @@ export class PgCareRepo implements CareRepo {
       // [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: ghi tệp của tin (trước đây bị bỏ); không truyền thì giữ nguyên cột.
       ...(m.attachments ? { attachments: js(m.attachments) } : {}) };
     await this.c.insertInto('messages').values(v).onConflict((o) => o.columns(['tenant_id', 'conversation_id', 'external_message_id']).doUpdateSet({ touch_id: v.touch_id, body: v.body, delivery: v.delivery, e2ee: v.e2ee, quote: v.quote, mentions: v.mentions, revoked_at: v.revoked_at, ...(v.attachments !== undefined ? { attachments: v.attachments } : {}) })).execute();
+    // [2027-01-01 10:53 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: tệp còn là URL nguồn ⇒ xếp hàng tải (cùng giao dịch); đổi nguồn ⇒ tải lại từ đầu.
+    for (const [idx, a] of (m.attachments ?? []).entries()) {
+      if (!/^https?:\/\//i.test(a.ref)) continue;
+      await this.c.insertInto('attachment_fetches').values({ tenant_id: this.tenantId, message_id: m.messageId, idx, url: a.ref })
+        .onConflict((o) => o.columns(['tenant_id', 'message_id', 'idx']).doUpdateSet({ url: a.ref, state: 'pending', attempts: 0, next_at: new Date(), last_error: null }).where('attachment_fetches.url', '!=', a.ref)).execute();
+    }
   }
   // [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — báo giao: đổi trạng thái + thay khoá lệnh bằng mã tin thật của kênh.
   async setDelivery(id: string, delivery: string, ext?: string) {

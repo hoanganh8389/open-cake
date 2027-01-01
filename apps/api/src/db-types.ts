@@ -71,6 +71,11 @@ export interface FilesTable {
   file_id: string; tenant_id: string; area: string; storage_key: string; driver: string; sha256: string; size_bytes: ColumnType<string, string | number, string | number>;
   kind: string; content_type: string; original_name: string; created_by: string; created_at: ColumnType<Date, Date | undefined, Date>; archived_at: ColumnType<Date | null, Date | null | undefined, Date | null>;
 }
+// [2027-01-01 10:55 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: khớp 0131 attachment_fetches
+export interface AttachmentFetchesTable {
+  tenant_id: string; message_id: string; idx: number; url: string; state: ColumnType<string, string | undefined, string>; attempts: ColumnType<number, number | undefined, number>;
+  next_at: ColumnType<Date, Date | undefined, Date>; last_error: string | null | undefined;
+}
 // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 — khớp 0108 channel_links
 export interface ChannelLinksTable {
   tenant_id: string; mode: ColumnType<string, string | undefined, string>; connector_url: string | null; key_sealed: string | null; key_prefix: string | null; secret_sealed: string | null;
@@ -83,6 +88,7 @@ declare module '@bizcity/platform/db/types' {
     order_request_events: OrderRequestEventsTable;
     contact_links: ContactLinksTable;
     channel_links: ChannelLinksTable;
+    attachment_fetches: AttachmentFetchesTable;
     files: FilesTable;
     channel_commands: ChannelCommandsTable;
     channel_account_members: ChannelAccountMembersTable;

@@ -19,7 +19,7 @@ describe.skipIf(!url)('UAR-05A open-cake trên runner của lõi', () => {
     await freshDb(url!, 'runner');
     const { cakeLoops } = await import('../src/loops.js');
     const { createCakeServer } = await import('../src/server-uar.js');
-    const jobs = { retryChannelCommands: async () => { runs.retryChannelCommands++; slowDone = false; await sleep(400); slowDone = true; } };
+    const jobs = { fetchPendingAttachments: async () => 0, retryChannelCommands: async () => { runs.retryChannelCommands++; slowDone = false; await sleep(400); slowDone = true; } };
     const { pool } = await import('@bizcity/platform/db/client');
     expect((await pool.query('SELECT current_database() AS db')).rows[0].db).toMatch(/test/); // không bao giờ chạy vòng nền trên CSDL thật
     server = await createCakeServer({ logger: false, loops: cakeLoops({ jobs }).map((l) => ({ ...l, everyMs: 100 })) });
@@ -30,7 +30,7 @@ describe.skipIf(!url)('UAR-05A open-cake trên runner của lõi', () => {
 
   it('vòng nền thật: đúng tên và chu kỳ', async () => {
     const { cakeLoops } = await import('../src/loops.js');
-    expect(cakeLoops().map((l) => [l.name, l.everyMs])).toEqual([['cake.channel-command-retry', 15_000]]);
+    expect(cakeLoops().map((l) => [l.name, l.everyMs])).toEqual([['cake.channel-command-retry', 15_000], ['cake.attachment-fetch', 5_000]]);
   });
 
   it('nghe cổng, sẵn sàng; health giữ app + version; bảng tuyến cho web còn nguyên khuôn', async () => {

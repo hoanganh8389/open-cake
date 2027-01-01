@@ -17,6 +17,8 @@ import { LIMITS } from './sniff.js';
 
 export const UPLOAD_MAX_BYTES = LIMITS.file + 1024 * 1024; // tệp lớn nhất + khoảng dư; quá trần ⇒ 413 trước khi đọc hết thân
 const EXT_TYPE: Record<string, string> = {
+  // [2027-01-01 10:53 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-203: thêm loại của tin đến (video, âm thanh, GIF).
+  gif: 'image/gif', mp4: 'video/mp4', m4a: 'audio/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', aac: 'audio/aac', amr: 'audio/amr',
   jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', doc: 'application/msword', xls: 'application/vnd.ms-excel',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };

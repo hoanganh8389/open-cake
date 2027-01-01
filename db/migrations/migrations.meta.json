@@ -78,6 +78,12 @@
       "since": "0.2.0",
       "reversible": false,
       "sha256": "8df6f9d2c98c6799f6bb04e37dd63571fa1ef3fff5af280004f54a84fe62f437"
+    },
+    {
+      "file": "0131_attachment_fetches.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "784803ebba08d9478e7d2ec72b34021e2c086aaa9c1648bab202237e74a517cd"
     }
   ]
 }

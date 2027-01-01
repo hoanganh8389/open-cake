@@ -124,7 +124,7 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
 /** [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: bản mới không mang tệp thì giữ tệp cũ; tệp Cake đã tải về (file:) không bị URL nguồn ghi đè. */
 function keepAttachments(old: MessageRow['attachments'], next: Touch['content']['attachments']): NonNullable<MessageRow['attachments']> {
   if (!next.length) return old ?? [];
-  return next.map(({ ttlSeconds: _ttl, state: _state, ...a }, i) => { const o = old?.[i]; return o && o.type === a.type && o.ref.startsWith('file:') ? o : a; });
+  return next.map(({ ttlSeconds: _ttl, state: _state, ...a }, i) => { const o = old?.[i]; return o && o.type === a.type && (o.ref.startsWith('file:') || o.ref === a.ref) ? o : a; });
 }
 
 const extOf = (t: Touch) => t.docKey.split('|')[3]!;
