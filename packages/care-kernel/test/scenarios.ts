@@ -296,6 +296,20 @@ export function defineKernelSuite(label: string, make: () => Promise<Harness>, o
       expect(await outs()).toHaveLength(1);
       expect((await probe.ledger()).filter((x) => x.isReversal)).toHaveLength(0);
     });
+    // [2027-01-01 11:19 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — ca thật trên Zalo: tiếng dội của chính tin vừa gửi tới TRƯỚC báo giao ⇒ trước đây thành hai tin, báo giao bị 409.
+    it('tiếng dội của kênh tới trước báo giao ⇒ gộp làm một: giữ tin Cake gửi, gắn mã thật, đảo lượt chạm của bản dội', async () => {
+      const a = await submit(zIn());
+      const conv = (await deps.repo.conversationsOf(a.contactId!))[0]!;
+      const r = await requestSend(deps, { conversationId: conv.conversationId, text: 'Dạ còn ạ', actor: 'user:7', userId: '7' });
+      await submit({ ...dlv(), eventId: '01JDAB0000000000000000T021', type: 'message.sent', version: 1, docKey: 'zalo_personal|7350219485123001001|u_8812|m_echo', content: { type: 'text', text: 'Dạ còn ạ', attachments: [] }, hints: {}, delivery: null });
+      expect(await outs()).toHaveLength(2);
+      const d = { ...dlv(), hints: { commandKey: r.commandKey }, delivery: { status: 'sent', externalMessageId: 'm_echo' } };
+      expect(await submit(d)).toMatchObject({ status: 'accepted', touchId: r.touchId });
+      expect(await deps.repo.findMessage(conv.conversationId, 'm_echo')).toMatchObject({ messageId: r.messageId, delivery: 'sent', sentBy: '7' });
+      expect(await deps.repo.findMessage(conv.conversationId, r.commandKey)).toBeUndefined();
+      expect((await outs()).map((x) => x.touchId)).toEqual([r.touchId]);
+      expect((await submit(d)).status).toBe('unchanged');
+    });
     it('báo giao cho tin không có trong Cake ⇒ chỉ lưu sự việc, không dòng sổ', async () => {
       await submit(zIn());
       const before = (await probe.ledger()).length;

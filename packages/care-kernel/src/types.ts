@@ -61,6 +61,8 @@ export interface CareRepo {
   upsertConversation(c: ConversationRow): Promise<void>;
   upsertMessage(m: MessageRow): Promise<void>;
   findMessage(conversationId: string, externalMessageId: string): Promise<MessageRow | undefined>;
+  /** [2027-01-01 11:19 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — bỏ dòng tin là bản dội trùng của một tin đã gửi (sổ chạm khách không xoá, chỉ đảo). */
+  deleteMessage(messageId: string): Promise<void>;
   /** [2026-11-26 12:54 AM Johnny Chu - Chu Hoàng Anh] PHASE-006 S006-3 — delivery.updated: đổi trạng thái giao + gắn mã tin thật của kênh (thay khoá lệnh). */
   setDelivery(messageId: string, delivery: string, externalMessageId?: string): Promise<void>;
   // dẫn xuất

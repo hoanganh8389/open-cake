@@ -144,6 +144,7 @@ export class PgCareRepo implements CareRepo {
   async setDelivery(id: string, delivery: string, ext?: string) {
     await this.t(this.c.updateTable('messages').set({ delivery, ...(ext ? { external_message_id: ext } : {}) })).where('message_id', '=', id).execute();
   }
+  async deleteMessage(id: string) { await this.t(this.c.deleteFrom('messages')).where('message_id', '=', id).execute(); }
   async findMessage(conv: string, ext: string) {
     const r = await this.t(this.c.selectFrom('messages').selectAll()).where('conversation_id', '=', conv).where('external_message_id', '=', ext).executeTakeFirst();
     return r ? toMessage(r) : undefined;

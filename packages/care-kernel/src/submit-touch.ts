@@ -180,8 +180,20 @@ async function applyRevoke({ repo }: KernelDeps, t: Touch): Promise<SubmitResult
 async function findOwn({ repo }: KernelDeps, conversationId: string, t: Touch) {
   const key = t.hints.commandKey ?? null;
   const realExt = t.delivery?.externalMessageId ?? extOf(t);
-  const m = (key ? await repo.findMessage(conversationId, key) : undefined) ?? (await repo.findMessage(conversationId, realExt));
+  const byKey = key ? await repo.findMessage(conversationId, key) : undefined;
+  const echo = await repo.findMessage(conversationId, realExt);
+  const m = byKey ?? echo;
   if (!m) return undefined;
+  // [2027-01-01 11:19 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — kênh dội tin của chính mình về trước báo giao: bản dội đã chiếm mã thật. Giữ tin Cake gửi (người gửi, khoá lệnh),
+  //   đảo lượt chạm của bản dội (sổ không xoá) rồi bỏ dòng tin thừa — sau đó mới gắn được mã thật.
+  if (byKey && echo && echo.messageId !== byKey.messageId && echo.direction === 'out') {
+    const conv = await repo.getConversation(conversationId);
+    if (conv) await lockContacts(repo, [conv.contactId]);
+    const extra = conv ? effectiveRows(await repo.ledgerByContact(conv.contactId)).find((x) => x.touchId === echo.touchId) : undefined;
+    if (extra) await repo.appendLedger({ ...extra, qty: -1, isReversal: true, reversesId: extra.touchId, at: new Date().toISOString(), dims: { ...extra.dims, reason: 'echo' } });
+    await repo.deleteMessage(echo.messageId);
+    if (conv) await refreshState(repo, conv.contactId);
+  }
   const status = t.delivery?.status ?? (t.type === 'message.sent' ? 'sent' : null);
   const attach = m.externalMessageId.startsWith('cake:') && !realExt.startsWith('cake:') ? realExt : undefined;
   if ((status && deliveryAdvances(m.delivery, status)) || attach) await repo.setDelivery(m.messageId, status && deliveryAdvances(m.delivery, status) ? status : (m.delivery ?? 'sent'), attach);

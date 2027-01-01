@@ -83,6 +83,7 @@ export class MemoryRepo implements CareRepo {
     const i = this.d.messages.findIndex((x) => x.conversationId === m.conversationId && x.externalMessageId === m.externalMessageId);
     if (i >= 0) this.d.messages[i] = m; else this.d.messages.push(m);
   }
+  async deleteMessage(id: string) { this.d.messages = this.d.messages.filter((x) => x.messageId !== id); }
   async findMessage(conv: string, ext: string) { return this.d.messages.find((m) => m.conversationId === conv && m.externalMessageId === ext); }
   async setDelivery(id: string, delivery: string, ext?: string) { const m = this.d.messages.find((x) => x.messageId === id); if (m) { m.delivery = delivery; if (ext) m.externalMessageId = ext; } }
 
