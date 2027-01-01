@@ -9,7 +9,7 @@
 <!-- [2027-01-01 02:21 AM Johnny Chu - Chu Hoàng Anh] CAKE-DIRECT -->
 > **Cập nhật 2027-01-01 — [ADR-0005](../adr/ADR-0005-noi-kenh-truc-tiep.md):** người gửi duy nhất là máy kết nối của đơn vị.
 
-Máy kết nối `POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Contract: bizcity_touch@1` · `Idempotency-Key: <docKey>|<version>` · `traceparent` · `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(bí mật, t + "." + thân)>` · `Authorization: Bearer ckn.<đơn vị>.…`. Lệch giờ tối đa 300 giây. Tài khoản kênh chưa được ghi ⇒ 503, người gửi thử lại.
+Máy kết nối `POST https://<site>/ingress/v1/touch`. Header: `X-Bizcity-Contract: bizcity_touch@1` · `Idempotency-Key: <docKey>|<version>` · `traceparent` · `X-Bizcity-Signature: t=<unix>,v1=<hex hmac-sha256(bí mật, t + "." + thân)>` · `Authorization: Bearer ckn.<đơn vị>.…`. Lệch giờ tối đa 300 giây. Tài khoản kênh chưa được ghi ⇒ 503 `NOT_READY` (`details.reason = CAKE_CHANNEL_NOT_CONNECTED`), người gửi giữ tin và thử lại (ít nhất 48 giờ); ghi số xong, gửi lại đúng thân cũ thì được nhận một lần.
 
 ## 2. Thân
 
