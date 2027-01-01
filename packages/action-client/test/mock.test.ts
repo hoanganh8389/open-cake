@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   channelList, channelTest, contactGet, contactList, contactMerge, contactSuggestions, contactTimeline, contactUnmerge,
-  conversationList, conversationTag, messageList, messageSend,
+  conversationAssign, conversationAssignees, conversationList, conversationTag, messageList, messageSend,
 } from '@open-cake/contracts';
 import { fid } from '@open-cake/contracts/demo';
 import { ApiError, buildRequest, createMockClient, linkCatalogToKetoan, missingMockHandlers } from '../src/index.js';
@@ -143,5 +143,27 @@ describe('danh mục độc lập sẵn ánh xạ (ADR-0004)', async () => {
     const { catalogPriceList, catalogSourceGet } = await import('@open-cake/contracts');
     expect((await c.call(catalogPriceList, { priceListCode: 'CONGTY', page: 1, pageSize: 200 })).data.length).toBeGreaterThanOrEqual(3);
     expect((await c.call(catalogSourceGet, {})).data).toMatchObject({ tenant: 'hoa-mai', catalogSource: 'ketoan', branchCode: 'CN01' });
+  });
+});
+
+// [2027-01-01 10:37 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314 / S020-315: bộ giả lập giữ cùng luật với máy chủ thật.
+describe('làm chung một hộp thư (giả lập)', () => {
+  const V = fid('V', 1);
+  it('còn biến ⇒ CAKE_TEMPLATE_MISSING', async () => {
+    await expect(createMockClient().call(messageSend, { conversationId: V, text: 'Đơn {so_don}', attachments: [] })).rejects.toMatchObject({ reason: 'CAKE_TEMPLATE_MISSING' });
+  });
+  it('người giao không có ⇒ từ chối; người có quyền thì giao được', async () => {
+    const c = createMockClient();
+    const who = (await c.call(conversationAssignees, { conversationId: V })).data;
+    expect(who.length).toBeGreaterThan(0);
+    await expect(c.call(conversationAssign, { conversationId: V, userId: '987654321' })).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+    await c.call(conversationAssign, { conversationId: V, userId: who[0]!.userId });
+  });
+  it('có người khác trả lời sau tin đã xem ⇒ CAKE_REPLY_COLLISION', async () => {
+    const c = createMockClient();
+    const seen = (await c.call(messageList, { conversationId: V, limit: 50 })).data.at(-1)!.messageId;
+    const m = await c.call(messageSend, { conversationId: V, text: 'Dạ', attachments: [], seenMessageId: seen });
+    c.store.messages[V]!.find((x) => x.messageId === m.data.messageId)!.sentByUserId = null;
+    await expect(c.call(messageSend, { conversationId: V, text: 'Dạ nữa', attachments: [], seenMessageId: seen })).rejects.toMatchObject({ reason: 'CAKE_REPLY_COLLISION' });
   });
 });

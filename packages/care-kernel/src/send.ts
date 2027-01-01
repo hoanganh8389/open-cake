@@ -11,13 +11,15 @@ import type { ConversationRow, KernelDeps } from './types.js';
 
 export type SendResult = { messageId: string; touchId: number; commandKey: string; at: string; conversation: ConversationRow };
 
-export async function requestSend(deps: KernelDeps, input: { conversationId: string; text: string; operation?: 'send' | 'reply' | 'private_reply'; actor: string; userId: string | null }): Promise<SendResult> {
+export async function requestSend(deps: KernelDeps, input: { conversationId: string; text: string; operation?: 'send' | 'reply' | 'private_reply'; actor: string; userId: string | null; guard?: () => Promise<void> }): Promise<SendResult> {
   const { repo, now, newId } = deps;
   // [2027-01-01 02:38 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-001: actor là nguồn đã dựng sẵn.
   assertSource(input.actor, 'send');
   return repo.tx(async () => {
     // [2027-01-01 02:31 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-002: khoá khách của hội thoại trước khi ghi sổ và dựng lại trạng thái.
     const conv = await lockConversation(repo, input.conversationId);
+    // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-314: kiểm của người gọi chạy sau khoá khách, trước khi ghi sổ ⇒ hai người gửi cùng lúc không lọt cả hai.
+    await input.guard?.();
     const at = now();
     const messageId = newId('message');
     const op = input.operation ?? 'send';

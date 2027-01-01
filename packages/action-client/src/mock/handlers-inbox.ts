@@ -3,6 +3,7 @@
 // [2026-11-24 03:52 PM Johnny Chu - Chu Hoàng Anh] PHASE-003 — S003-2: handler giả lập cho kênh + hộp thư — làm đúng luật hợp đồng để giao diện gặp đúng lỗi
 //   sẽ gặp ở máy chủ thật (CAKE_CHANNEL_NOT_CONNECTED, CAKE_WINDOW_CLOSED); không thay được máy chủ, chỉ thay được dữ liệu.
 import * as demo from '@open-cake/contracts/demo';
+import { missingVarsMessage, TYPING_TTL_MS, unresolvedVars } from '@open-cake/contracts';
 import { ApiError } from '../client.js';
 import { byTimeDesc, iso, nextId, paged, type Store } from './store.js';
 
@@ -25,6 +26,13 @@ const flow = (id: string) => {
   if (!f) throw new ApiError({ code: 'NOT_FOUND', message: 'Không có phiên quét QR này — bấm Bắt đầu lại.' });
   return f;
 };
+// [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314: cùng luật như máy chủ. Người đang dùng bản giả lập là '7' (thấy mọi hộp thư); chủ / quản lý thấy hết; còn lại phải là thành viên tài khoản kênh
+//   (tài khoản chưa ai đặt thành viên trong giả lập ⇒ ai cũng thấy).
+const ME = '7';
+const assignables = (s: Store) => [{ userId: ME, name: 'Tôi (giả lập)', role: 'owner', active: true }, ...(s.staff ?? STAFF.map((x) => ({ ...x, active: true })))];
+const seesConv = (s: Store, p: { userId: string; role: string }, channelAccountId: string) =>
+  p.userId === ME || p.role === 'owner' || p.role === 'manager' || (s.members[channelAccountId]?.includes(p.userId) ?? true);
+const TYPING = new WeakMap<Store, Map<string, Map<string, number>>>();
 const accountOf = (s: Store, channelAccountId: string) => s.accounts.find((a) => a.channelAccountId === channelAccountId)!;
 
 /** Phân trang con trỏ đơn giản: con trỏ = vị trí. */
@@ -121,7 +129,28 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     const end = i.cursor ? Number(i.cursor) : xs.length, from = Math.max(0, end - (i.limit ?? 50));
     return paged(xs.slice(from, end), { nextCursor: from > 0 ? String(from) : null });
   },
-  'cake.message.send': (s, i) => appendOut(s, i.conversationId, i.text, i.attachments, 'message'),
+  'cake.message.send': (s, i) => {
+    const missing = unresolvedVars(i.text);
+    if (missing.length) throw new ApiError({ ...ApiError.reason('CAKE_TEMPLATE_MISSING'), code: 'VALIDATION_ERROR', message: missingVarsMessage(missing), reason: 'CAKE_TEMPLATE_MISSING' });
+    const xs = s.messages[i.conversationId] ?? [];
+    const seen = i.seenMessageId ? xs.findIndex((m) => m.messageId === i.seenMessageId) : -1;
+    if (seen >= 0 && xs.slice(seen + 1).some((m) => m.direction === 'out' && m.sentByUserId !== ME && m.delivery !== 'failed' && !m.revokedAt)) throw ApiError.reason('CAKE_REPLY_COLLISION');
+    return appendOut(s, i.conversationId, i.text, i.attachments, 'message');
+  },
+  'cake.conversation.assignees': (s, i) => {
+    const c = conv(s, i.conversationId);
+    return assignables(s).filter((p) => p.active && seesConv(s, p, c.channelAccountId)).map((p) => ({ userId: p.userId, name: p.name, me: p.userId === ME }));
+  },
+  'cake.conversation.presence': (s, i) => {
+    conv(s, i.conversationId);
+    const all = TYPING.get(s) ?? new Map<string, Map<string, number>>();
+    TYPING.set(s, all);
+    const here = all.get(i.conversationId) ?? new Map<string, number>();
+    all.set(i.conversationId, here);
+    const now = s.now().getTime();
+    if (i.typing) here.set(ME, now + TYPING_TTL_MS); else here.delete(ME);
+    return [...here].filter(([id, until]) => id !== ME && until > now).map(([userId]) => ({ userId, name: assignables(s).find((p) => p.userId === userId)?.name ?? '' }));
+  },
   // [2026-11-26 08:46 PM Johnny Chu - Chu Hoàng Anh] KN K2b-3 — giả lập không có kênh thật ⇒ áp ngay điều kênh sẽ báo lại (thu hồi / thả tim)
   'cake.message.revoke': (s, i) => {
     const m = Object.values(s.messages).flat().find((x) => x.messageId === i.messageId);
@@ -162,7 +191,17 @@ export const inboxHandlers: Record<string, (s: Store, input: Any) => unknown> = 
     if (c.kind !== 'comment_thread') throw new ApiError({ code: 'VALIDATION_ERROR', message: 'Hội thoại này không phải bình luận.', field: 'conversationId' });
     return appendOut(s, i.conversationId, i.text, [], 'comment');
   },
-  'cake.conversation.assign': (s, i) => { conv(s, i.conversationId).assigneeUserId = i.userId; return { ok: true }; },
+  'cake.conversation.assign': (s, i) => {
+    const c = conv(s, i.conversationId);
+    if (i.userId !== null) {
+      const p = assignables(s).find((x) => x.userId === i.userId);
+      if (!p) throw new ApiError({ code: 'VALIDATION_ERROR', message: 'Không có nhân viên này trong đơn vị.', field: 'userId' });
+      if (!p.active) throw ApiError.reason('CAKE_ASSIGNEE_INACTIVE');
+      if (!seesConv(s, p, c.channelAccountId)) throw ApiError.reason('CAKE_ASSIGNEE_NO_ACCESS');
+    }
+    c.assigneeUserId = i.userId;
+    return { ok: true };
+  },
   'cake.conversation.tag': (s, i) => {
     const c = conv(s, i.conversationId);
     c.tags = [...new Set([...c.tags.filter((t) => !i.remove.includes(t)), ...i.add])];

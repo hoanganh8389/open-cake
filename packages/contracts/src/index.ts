@@ -13,6 +13,8 @@ export * from './cake/touch.js';
 export * from './cake/channel-command.js';
 export * from './cake/contact-contract.js';
 export * from './cake/actions.js';
+export * from './cake/templates.js'; // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-315
+export * from './cake/team.js'; // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-312 / S020-314
 export * from './cake/orders.js'; // [2026-11-25 06:45 PM Johnny Chu - Chu Hoàng Anh] PHASE-010
 export * from './cake/partner.js';
 export * from './cake/channel-ops.js';

@@ -10,13 +10,14 @@ import { sql } from 'kysely';
 import { db, type Db } from '@bizcity/platform/db/client';
 import { withRequestContext } from '@bizcity/platform/core/request-context';
 import { requestSend, type KernelDeps } from '@open-cake/care-kernel';
-import { ChannelCommandSchema, type ChannelCommand } from '@open-cake/contracts';
+import { ChannelCommandSchema, missingVarsMessage, unresolvedVars, type ChannelCommand } from '@open-cake/contracts';
 import { cakeError, failure, newUlid, type Ctx, type Handler } from '../runtime.js';
 import { signBody } from '../orders/clients.js';
 import { notifyChanged } from '../stream.js';
 import { PgCareRepo } from './pg-care-repo.js';
 import { channelTarget, type ChannelTarget } from './channel-link.js'; // [2026-11-26 09:55 PM Johnny Chu - Chu Hoàng Anh] KN K5 — máy kết nối của đơn vị
 import { assertConversationVisible } from './scope.js';
+import { assertNoNewerReply } from './team.js';
 import { resolveOutgoing, withFileLinks } from '../storage/attach.js';
 
 const GIVE_UP_MS = 10 * 60_000;
@@ -104,6 +105,9 @@ const deps = ({ tx, tenantId }: Ctx): KernelDeps => ({ repo: new PgCareRepo(tena
 export const sendHandlers: Record<string, Handler> = {
   'cake.message.send': async (ctx, i) => {
     await assertConversationVisible(ctx, i.conversationId);
+    // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-315: chữ còn biến chưa điền ⇒ không gửi cho khách.
+    const missing = unresolvedVars(i.text);
+    if (missing.length) throw cakeError('CAKE_TEMPLATE_MISSING', missingVarsMessage(missing));
     const { tx, tenantId } = ctx;
     const conv = await tx.selectFrom('conversations').select(['channel_account_id', 'external_thread_id', 'kind', 'window_until']).where('tenant_id', '=', tenantId).where('conversation_id', '=', i.conversationId).executeTakeFirstOrThrow();
     const acc = await accountOf(tx, tenantId, conv.channel_account_id);
@@ -112,7 +116,8 @@ export const sendHandlers: Record<string, Handler> = {
     // [2026-11-27 01:26 PM Johnny Chu - Chu Hoàng Anh] PHASE-018 / S007-3 — tệp phải là file:<id> đã tải lên của đơn vị (thông tin lấy từ bảng files); kiểm TRƯỚC khi ghi tin ⇒ lỗi không để tin treo
     const attachments = await resolveOutgoing(tx, tenantId, acc.channel, i.attachments as ChannelCommand['content']['attachments']);
     await channelTarget(tx, tenantId); // chưa có đích lệnh ⇒ báo ngay, không ghi tin "đang gửi" mãi
-    const r = await requestSend(deps(ctx), { conversationId: i.conversationId, text: i.text, actor: ctx.actor, userId: ctx.userId });
+    const r = await requestSend(deps(ctx), { conversationId: i.conversationId, text: i.text, actor: ctx.actor, userId: ctx.userId,
+      ...(i.seenMessageId ? { guard: () => assertNoNewerReply(ctx, i.conversationId, i.seenMessageId) } : {}) }); // [2027-01-01 10:21 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-314
     const body = ChannelCommandSchema.parse({
       contract: 'bizcity_channel_command@1', operation: 'message.send', idempotencyKey: r.commandKey, channel: acc.channel,
       channelAccount: { cellRef: acc.cell_ref, externalAccountId: acc.external_account_id }, target: { externalThreadId: conv.external_thread_id, anchor: null },
