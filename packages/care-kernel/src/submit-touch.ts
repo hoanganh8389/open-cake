@@ -9,7 +9,7 @@ import { KernelError } from './errors.js';
 import { lockContacts, lockPeople } from './locks.js';
 import { resolveIdentity, type ResolveResult } from './identity.js';
 import { effectiveRows, refreshState } from './state.js';
-import type { ConversationRow, KernelDeps, LedgerRow } from './types.js';
+import type { ConversationRow, KernelDeps, LedgerRow, MessageRow } from './types.js';
 import { deliveryAdvances } from './send.js';
 
 export type SubmitResult = { status: 'accepted' | 'unchanged'; touchId: number | null; contactId: string | null; resolved?: ResolveResult['how'] };
@@ -113,11 +113,18 @@ export async function submitTouchIn(deps: KernelDeps, raw: unknown): Promise<Sub
       messageId: old?.messageId ?? newId('message'), touchId: row.touchId, conversationId: conv.conversationId, externalMessageId: extId, direction: dir,
       text: t.content.text ?? old?.text ?? '', e2ee: t.encryption.e2ee, delivery: t.delivery?.status ?? old?.delivery ?? (dir === 'out' ? 'sent' : null), at: old?.at ?? t.occurredAt,
       quote: t.content.quote ?? old?.quote ?? null, mentions: t.content.mentions ?? old?.mentions ?? [], revokedAt: old?.revokedAt ?? null,
+      attachments: keepAttachments(old?.attachments, t.content.attachments),
     });
 
     await refreshState(repo, contactId);
     return { status: 'accepted', touchId: row.touchId, contactId, resolved: how };
   });
+}
+
+/** [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: bản mới không mang tệp thì giữ tệp cũ; tệp Cake đã tải về (file:) không bị URL nguồn ghi đè. */
+function keepAttachments(old: MessageRow['attachments'], next: Touch['content']['attachments']): NonNullable<MessageRow['attachments']> {
+  if (!next.length) return old ?? [];
+  return next.map(({ ttlSeconds: _ttl, state: _state, ...a }, i) => { const o = old?.[i]; return o && o.type === a.type && o.ref.startsWith('file:') ? o : a; });
 }
 
 const extOf = (t: Touch) => t.docKey.split('|')[3]!;
@@ -173,7 +180,7 @@ async function applyRevoke({ repo }: KernelDeps, t: Touch): Promise<SubmitResult
   const account = await repo.findAccount(t.channelAccount.externalAccountId, t.channelAccount.kind);
   const conv = account ? await repo.findConversation(account.channelAccountId, t.thread.externalThreadId) : undefined;
   const m = conv ? await repo.findMessage(conv.conversationId, extOf(t)) : undefined;
-  if (m && !m.revokedAt) await repo.upsertMessage({ ...m, text: '', quote: null, mentions: [], revokedAt: t.occurredAt });
+  if (m && !m.revokedAt) await repo.upsertMessage({ ...m, text: '', quote: null, mentions: [], attachments: [], revokedAt: t.occurredAt });
   return { status: 'accepted', touchId: m?.touchId ?? null, contactId: conv?.contactId ?? null };
 }
 

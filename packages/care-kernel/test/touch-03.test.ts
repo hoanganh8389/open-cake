@@ -31,3 +31,23 @@ describe('bizcity_touch@1 0.3', () => {
     expect(cmd('comment.hide', { target: { externalThreadId: null, anchor: { postId: 'p', commentId: 'c' }, threadKind: 'comment_thread' } }).success).toBe(true);
   });
 });
+
+// [2027-01-01 10:41 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: tệp của tin đến được ghi; bản sau không mang tệp thì giữ; thu hồi thì xoá.
+describe('tệp của tin đến', () => {
+  it('ghi, giữ qua bản sau, không bị URL nguồn đè sau khi đã tải, xoá khi thu hồi', async () => {
+    const repo = new MemoryRepo({ accounts: structuredClone(ACCOUNTS) });
+    const deps = { repo, ...testClockAndIds() };
+    const msg = base();
+    const att = { type: 'image', ref: 'https://cdn.example/a.jpg', ttlSeconds: 60 };
+    await submitTouchIn(deps, { ...msg, content: { type: 'image', text: null, attachments: [att] } });
+    const stored = () => repo.data.messages[0]!;
+    expect(stored().attachments).toEqual([{ type: 'image', ref: att.ref }]);
+    stored().attachments = [{ type: 'image', ref: 'file:01JDAB0000000000000000F001' }];
+    await submitTouchIn(deps, { ...msg, version: 2, content: { type: 'image', text: null, attachments: [att] } });
+    expect(stored().attachments![0]!.ref).toMatch(/^file:/);
+    await submitTouchIn(deps, { ...msg, version: 3, content: { type: 'image', text: 'x', attachments: [] } });
+    expect(stored().attachments).toHaveLength(1);
+    await submitTouchIn(deps, { ...msg, version: 4, content: { type: 'revoked', text: null, attachments: [] } });
+    expect(stored().attachments).toEqual([]);
+  });
+});

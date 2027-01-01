@@ -72,6 +72,12 @@
       "since": "0.2.0",
       "reversible": false,
       "sha256": "cf3d493615fdc04d13c08d3510273418dced452b9b79e7eb1e08f22b8e324f36"
+    },
+    {
+      "file": "0130_message_attachments_backfill.sql",
+      "since": "0.2.0",
+      "reversible": false,
+      "sha256": "8df6f9d2c98c6799f6bb04e37dd63571fa1ef3fff5af280004f54a84fe62f437"
     }
   ]
 }

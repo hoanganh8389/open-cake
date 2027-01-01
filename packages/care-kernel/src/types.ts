@@ -5,7 +5,7 @@
 //   trong MỘT giao dịch: CareRepo.tx(fn) — bản PG khoá pg_advisory_xact_lock theo doc_key.
 // [2026-11-24 08:20 PM Johnny Chu - Chu Hoàng Anh] PHASE-005 — cổng BẤT ĐỒNG BỘ (Promise): bản PostgreSQL không hiện thực được cổng đồng bộ;
 //   bản bộ nhớ và bản PG cùng chạy một bộ test kịch bản (test/scenarios.ts).
-import type { Channel, Confidence, Proof } from '@open-cake/contracts';
+import type { Attachment, Channel, Confidence, Proof } from '@open-cake/contracts';
 
 export type ContactRow = { contactId: string; kind: 'person' | 'org'; displayName: string; status: 'active' | 'merged' | 'archived'; mergedInto: string | null; createdAt: string; nameSource?: 'channel' | 'staff' };
 export type IdentityRow = { identityId: string; contactId: string; channel: Channel; scope: string; externalId: string; displayName: string | null; confidence: Confidence; proof: Proof | null; validFrom: string; validTo: string | null; avatarRef?: string | null };
@@ -18,7 +18,9 @@ export type LedgerRow = {
   kind: string; direction: 'in' | 'out' | 'none'; qty: 1 | -1; isReversal: boolean; reversesId: number | null; dims: Record<string, unknown>; at: string;
 };
 export type MessageRow = { messageId: string; touchId: number; conversationId: string; externalMessageId: string; direction: 'in' | 'out'; text: string; e2ee: boolean; delivery: string | null; at: string; sentBy?: string | null;
-  quote?: { externalMessageId: string; senderExternalId: string | null; text: string | null } | null; mentions?: { externalId: string; pos: number; len: number }[]; revokedAt?: string | null };
+  quote?: { externalMessageId: string; senderExternalId: string | null; text: string | null } | null; mentions?: { externalId: string; pos: number; len: number }[]; revokedAt?: string | null;
+  // [2027-01-01 10:40 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-202: tệp của tin (ref = URL nguồn cho tới khi Cake tải xong, rồi file:<mã>).
+  attachments?: Attachment[] };
 export type StateRow = { contactId: string; tags: string[]; lastInAt: string | null; lastOutAt: string | null; unanswered: boolean; channels: Record<string, number>; rev: number };
 
 /** Cổng kho. Hàm ghi chỉ THÊM, trừ các chỗ được luật cho phép sửa (đóng identity bằng validTo, cập nhật dẫn xuất, trạng thái giao tin). */

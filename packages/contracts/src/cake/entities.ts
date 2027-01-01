@@ -79,6 +79,7 @@ export const AttachmentSchema = z.object({
   // [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201: chỉ Cake đặt khi trả tin: tệp đến đang tải / tải hỏng (ref rỗng). Máy kết nối không gửi.
   state: z.enum(['pending', 'failed']).optional(),
 });
+export type Attachment = z.infer<typeof AttachmentSchema>;
 
 // [2027-01-01 10:30 AM Johnny Chu - Chu Hoàng Anh] PHASE-020 — S020-201: 0.3 — tài khoản làm được gì (máy kết nối khai trong account.status). Khoá = tên việc của bizcity_channel_command@1.
 export const CapabilitiesSchema = z.object({
